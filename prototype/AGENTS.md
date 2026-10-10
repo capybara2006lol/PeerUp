@@ -5,6 +5,7 @@
 - Use the first selected PeerUp concept as the visual source: warm off-white academic editorial style, navy serif display type, royal-blue primary actions, and notebook photography.
 - The initial product is a desktop website for first- and second-year students studying Fundamental of Statistics.
 - The design covers the complete student learning-to-question journey and a mentor workspace. Lesson content and questions are demonstrative until the trusted course base is connected.
+- The student starts by finding a book chapter or topic, reads the available PeerUp material, and only then asks a mentor from that topic. Keep the topic library prominent on the home page and show clearly which sections have full lessons versus brief guides.
 
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
 

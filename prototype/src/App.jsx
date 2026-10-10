@@ -22,10 +22,35 @@ const questionContext = q => q?.section && getSection(q.section)
   : { title: getLesson(q?.lesson).title, lead: getLesson(q?.lesson).lead, route: `/lesson/${q?.lesson || 'mean'}` };
 
 function Logo(){ return <button className="logo" onClick={()=>go('/')}>Peer<span>Up</span></button> }
-function Header({route}){ const mentor=route.startsWith('/mentor'); return <header className="header"><Logo/><nav>{mentor?<><button onClick={()=>go('/mentor')}>Вопросы</button><button onClick={()=>go('/topics')}>Содержание курса</button><button onClick={()=>go('/')}>Режим студента</button></>:<><button onClick={()=>go('/#how')}>Как это работает</button><button onClick={()=>go('/topics')}>Содержание</button><button onClick={()=>go('/my-questions')}>Мои вопросы</button><button onClick={()=>go('/mentor')}>Для наставников</button></>}</nav></header> }
+function Header({route}){ const mentor=route.startsWith('/mentor'); return <header className="header"><Logo/><nav>{mentor?<><button onClick={()=>go('/mentor')}>Вопросы</button><button onClick={()=>go('/topics')}>Библиотека тем</button><button onClick={()=>go('/')}>Режим студента</button></>:<><button className="nav-library" onClick={()=>go('/topics')}>Библиотека тем</button><button onClick={()=>go('/#how')}>Как это работает</button><button onClick={()=>go('/my-questions')}>Мои вопросы</button><button onClick={()=>go('/mentor')}>Для наставников</button></>}</nav></header> }
 function CTA({children,onClick,type='button',light=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick}>{children}<ArrowRight size={20}/></button>}
 
-function Home({draft,setDraft}){return <><section className="hero"><div className="hero-copy"><p className="eyebrow">Поддержка студентов в изучении</p><p className="course">Fundamental of Statistics</p><h1>Разберись<br/>со статистикой<br/>без паники</h1><p className="lead">Изучай тему шаг за шагом. Если застрял — задай вопрос и получи понятное объяснение от проверенного студента-наставника.</p><label htmlFor="hero-q">Что именно не получается?</label><textarea id="hero-q" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Например: «Почему среднее может быть больше большинства значений?»"/><div className="hero-buttons"><CTA onClick={()=>go('/ask')}>Задать вопрос</CTA><button className="link" onClick={()=>go('/topics')}>Сначала изучить темы <ArrowRight size={18}/></button></div></div><img className="hero-photo" src="/assets/hero-statistics.png" alt="Учебная тетрадь со схемами по статистике"/></section><section id="how" className="steps"><div><BookOpen size={30}/><h3>1. Изучи тему</h3><p>Короткие уроки с примерами и проверкой понимания.</p></div><div><ChatCircleText size={30}/><h3>2. Задай вопрос</h3><p>Расскажи, какой шаг остался непонятным.</p></div><div><Lightbulb size={30}/><h3>3. Разберись вместе</h3><p>Наставник увидит урок и объяснит ход решения.</p></div></section><section className="bottom-promo"><div><p className="eyebrow">Начни с основ</p><h2>Одна тема — понятный путь от теории к практике</h2></div><CTA light onClick={()=>go('/topics')}>Посмотреть программу</CTA></section></>}
+function Home(){
+  const [query,setQuery]=useState('');
+  const normalized=query.trim().toLocaleLowerCase('ru');
+  const suggested=['1.1','2.2','2.4','2.5'].map(getSection);
+  const matches=normalized
+    ? sections.filter(section=>`${section.number} ${section.title} ${section.summary} ${getChapter(section.chapterId).title}`.toLocaleLowerCase('ru').includes(normalized)).slice(0,5)
+    : suggested;
+  return <>
+    <section className="hero home-hero"><div className="hero-copy">
+      <p className="eyebrow">Библиотека PeerUp · 1–2 курс</p>
+      <p className="course">Fundamental of Statistics</p>
+      <h1>Найди тему.<br/>Разберись<br/>в статистике.</h1>
+      <p className="lead">Выбери раздел по содержанию курса, прочитай объяснение и пример. Если останется непонятный шаг, задай вопрос наставнику прямо из темы.</p>
+      <label htmlFor="hero-topic-search">Какую тему хочешь изучить?</label>
+      <div className="home-topic-search"><MagnifyingGlass size={22}/><input id="hero-topic-search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Например: среднее, вероятность или § 2.4"/></div>
+      <div className="home-topic-results" aria-label={normalized?'Найденные темы':'Темы для начала'}>
+        <p>{normalized?'Результаты поиска':'Можно начать с этих тем'}</p>
+        {matches.length?matches.map(section=><button key={section.number} onClick={()=>go(`/section/${section.number}`)}><span>{section.number}</span><strong>{section.title}</strong><small>{relatedLessons[section.number]?'Есть подробный урок':'Краткий ориентир'}</small><ArrowRight size={17}/></button>):<span className="home-no-results">Такая тема не найдена. Открой полное содержание.</span>}
+      </div>
+      <div className="hero-buttons"><CTA onClick={()=>go('/topics')}>Открыть все темы</CTA><span className="home-count">13 глав · 88 разделов</span></div>
+    </div><div className="hero-visual"><img className="hero-photo" src="/assets/hero-statistics.png" alt="Учебная тетрадь со схемами по статистике"/><div className="hero-book-card"><BookOpen size={25}/><div><small>КНИГА-ОСНОВА КУРСА</small><strong>McClave & Sincich<br/>Statistics, 12th edition</strong><span>Содержание связано с разделами книги</span></div></div></div></section>
+    <section className="home-library"><div className="home-library-head"><div><p className="eyebrow">Учебные материалы</p><h2>Начни с нужной главы</h2><p>В библиотеке собраны все разделы книги. Подробные уроки пока готовы для первых тем; остальные разделы содержат краткий ориентир и место для вопроса.</p></div><button className="outline-button" onClick={()=>go('/topics')}>Всё содержание <ArrowRight size={18}/></button></div><div className="home-chapters">{chapters.slice(0,3).map(chapter=><button key={chapter.id} onClick={()=>go(`/chapter/${chapter.id}`)}><span>ГЛАВА {String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><p>{chapter.summary}</p><em>{chapter.sections.length} разделов <ArrowRight size={18}/></em></button>)}</div></section>
+    <section id="how" className="steps"><div><BookOpen size={30}/><h3>1. Найди тему</h3><p>Выбери главу и раздел в библиотеке курса.</p></div><div><Lightbulb size={30}/><h3>2. Изучи материал</h3><p>Прочитай объяснение, пример и проверь понимание.</p></div><div><ChatCircleText size={30}/><h3>3. Спроси наставника</h3><p>Если остался вопрос, наставник увидит связанную тему.</p></div></section>
+    <section className="bottom-promo"><div><p className="eyebrow">Твой путь в статистике</p><h2>От содержания книги — к понятному решению</h2></div><CTA light onClick={()=>go('/topics')}>Перейти к темам</CTA></section>
+  </>;
+}
 
 function Catalog(){
   const [query,setQuery]=useState('');
@@ -36,10 +61,10 @@ function Catalog(){
     return `${section.number} ${section.title} ${section.summary} ${chapter.title}`.toLocaleLowerCase('ru').includes(normalized);
   }) : [];
   return <main className="page catalog-page">
-    <p className="eyebrow">Путеводитель по книге Макклейва и Синсича</p>
+    <div className="catalog-book"><BookOpen size={34}/><div><p className="eyebrow">Книга-основа курса</p><strong>McClave & Sincich · Statistics, 12th edition</strong><span>Оглавление связано с разделами книги; объяснения PeerUp написаны отдельно.</span></div></div>
     <p className="course">Fundamental of Statistics</p>
-    <h1>Содержание курса</h1>
-    <p className="lead">Найди нужный раздел, прочитай краткий ориентир и открой урок. Если останется вопрос, отправь его наставнику прямо со страницы темы.</p>
+    <h1>Библиотека тем</h1>
+    <p className="lead">Выбери главу и раздел. Для первых тем доступны подробные уроки; для остальных пока есть краткий ориентир. Со страницы каждой темы можно задать вопрос наставнику.</p>
     <div className="catalog-stats"><span><strong>{chapters.length}</strong> глав</span><span><strong>{sections.length}</strong> разделов</span><span><strong>{lessons.length}</strong> подробных урока сейчас</span></div>
     <label className="catalog-search"><MagnifyingGlass size={23}/><span className="sr-only">Поиск темы</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти тему: медиана, вероятность, p-value…"/></label>
     <div className="catalog-layout"><aside className="catalog-side"><p className="eyebrow">Главы книги</p>{chapters.map(chapter=><button key={chapter.id} className={!normalized&&openId===chapter.id?'active':''} onClick={()=>{setQuery('');setOpenId(chapter.id);document.getElementById(`chapter-${chapter.id}`)?.scrollIntoView({behavior:'smooth',block:'start'})}}><span>{String(chapter.id).padStart(2,'0')}</span>{chapter.title}</button>)}</aside>
@@ -61,7 +86,21 @@ function SectionPage({number,onAsk}){
   const lessonId=relatedLessons[number];
   const index=chapter.sections.findIndex(item=>item.number===number);
   const next=chapter.sections[index+1];
-  return <main className="lesson-page section-page"><div className="crumb"><button onClick={()=>go('/topics')}>Содержание</button><span>/</span><button onClick={()=>go(`/chapter/${chapter.id}`)}>Глава {chapter.id}</button><span>/</span>Раздел {number}</div><div className="section-layout"><aside className="section-nav"><p className="eyebrow">Глава {chapter.id}</p><h2>{chapter.title}</h2>{chapter.sections.map(item=><button key={item.number} className={number===item.number?'selected':''} onClick={()=>go(`/section/${item.number}`)}><span>{item.number}</span>{item.title}</button>)}</aside><article className="section-content"><p className="eyebrow">Раздел {number} · Краткий ориентир</p><h1>{section.title}</h1><p className="lead">{section.summary}</p><div className="section-explainer"><Lightbulb size={27}/><div><strong>Что даст эта глава</strong><p>{chapter.goal}</p></div></div><div className="section-source"><span>СООТВЕТСТВИЕ КНИГЕ</span><strong>McClave & Sincich · Statistics, 12th edition · § {number}</strong><p>Страница {section.page} в книге · страница {section.page + 27} в PDF</p><p>Здесь показан ориентир PeerUp. Полный текст книги не размещён в приложении.</p></div>{lessonId ? <div className="section-lesson"><BookOpen size={27}/><div><span>ПОДРОБНЫЙ УРОК PEERUP</span><h2>{getLesson(lessonId).title}</h2><p>{getLesson(lessonId).lead}</p><button className="outline-button" onClick={()=>go(`/lesson/${lessonId}`)}>Изучить урок <ArrowRight size={17}/></button></div></div> : <div className="section-lesson pending"><BookOpen size={27}/><div><span>УЧЕБНЫЙ МАТЕРИАЛ</span><h2>Краткая страница темы</h2><p>Подробный урок для этого раздела появится после проверки материалов учебной базы. Уже сейчас можно задать вопрос наставнику с привязкой к разделу.</p></div></div>}<div className="section-footer"><button className="link" onClick={()=>onAsk(number)}>Остался вопрос по теме? <ArrowRight size={18}/></button>{next&&<button className="outline-button" onClick={()=>go(`/section/${next.number}`)}>Следующий раздел: {next.number} <ArrowRight size={17}/></button>}</div></article><aside className="blue-panel help"><ChatCircleText size={31}/><h2>Нужна помощь?</h2><p>Наставник увидит номер и название этого раздела вместе с твоим вопросом.</p><CTA onClick={()=>onAsk(number)}>Задать вопрос</CTA></aside></div></main>;
+  const lesson=lessonId?getLesson(lessonId):null;
+  return <main className="lesson-page section-page">
+    <div className="crumb"><button onClick={()=>go('/topics')}>Библиотека тем</button><span>/</span><button onClick={()=>go(`/chapter/${chapter.id}`)}>Глава {chapter.id}</button><span>/</span>Раздел {number}</div>
+    <div className="section-layout">
+      <aside className="section-nav"><p className="eyebrow">Глава {chapter.id}</p><h2>{chapter.title}</h2>{chapter.sections.map(item=><button key={item.number} className={number===item.number?'selected':''} onClick={()=>go(`/section/${item.number}`)}><span>{item.number}</span>{item.title}</button>)}</aside>
+      <article className="section-content">
+        <p className="eyebrow">Раздел {number} · {lesson?'Материал и пример':'Краткий ориентир'}</p>
+        <h1>{section.title}</h1><p className="lead">{section.summary}</p>
+        {lesson ? <div className="section-reading"><p className="eyebrow">Объяснение PeerUp</p><h2>{lesson.title}</h2><p>{lesson.body}</p>{lessonId==='mean'&&<div className="reading-example"><strong>Пример: 2, 3, 3, 4, 18</strong><span>Одно большое значение поднимает среднее, а медиана остаётся равной 3.</span></div>}<button className="outline-button" onClick={()=>go(`/lesson/${lessonId}`)}>Открыть урок и проверить себя <ArrowRight size={17}/></button></div> : <div className="section-explainer"><Lightbulb size={27}/><div><strong>Что изучить в этой теме</strong><p>{section.summary} {chapter.goal}</p><p>Подробное объяснение для этого раздела появится после проверки учебных материалов.</p></div></div>}
+        <div className="section-source"><span>СООТВЕТСТВИЕ КНИГЕ</span><strong>McClave & Sincich · Statistics, 12th edition · § {number}</strong><p>Страница {section.page} в книге · страница {section.page + 27} в PDF</p><p>PeerUp показывает собственное объяснение. Полный текст книги в приложении не размещён.</p></div>
+        <div className="section-footer"><button className="link" onClick={()=>onAsk(number)}>Остался вопрос по теме? <ArrowRight size={18}/></button>{next&&<button className="outline-button" onClick={()=>go(`/section/${next.number}`)}>Следующий раздел: {next.number} <ArrowRight size={17}/></button>}</div>
+      </article>
+      <aside className="blue-panel help"><ChatCircleText size={31}/><h2>Нужна помощь?</h2><p>Наставник увидит номер и название этого раздела вместе с твоим вопросом.</p><CTA onClick={()=>onAsk(number)}>Задать вопрос</CTA></aside>
+    </div>
+  </main>;
 }
 
 function Lesson({id,onAsk}){const lesson=getLesson(id);const [choice,setChoice]=useState(-1);const [checked,setChecked]=useState(false);useEffect(()=>{setChoice(-1);setChecked(false)},[id]);const next=lessons.findIndex(x=>x.id===id)+1;return <main className="lesson-page"><div className="crumb"><button onClick={()=>go('/topics')}>Темы</button><span>/</span><button onClick={()=>go('/lesson/intro')}>Описательная статистика</button><span>/</span>{lesson.title}</div><div className="lesson-layout"><aside className="lesson-nav"><p className="eyebrow">Fundamental of Statistics</p><h2>Описательная статистика</h2>{lessons.map((l,i)=><button className={id===l.id?'selected':''} key={l.id} onClick={()=>go('/lesson/'+l.id)}><span>{i+1}</span>{l.title}</button>)}</aside><article className="lesson-content"><p className="eyebrow">Урок {next} из 4 · 5–8 минут</p><h1>{lesson.title}</h1><p className="lead">{lesson.lead}</p><hr/><h2>{id==='mean'?'Пример из жизни':'Главная идея'}</h2><p>{lesson.body}</p>{id==='mean'&&<div className="example"><div><small>НАБОР ДАННЫХ</small><strong>2, 3, 3, 4, 18</strong><p>Одно значение сильно отличается от остальных.</p></div><img src="/assets/lesson-outlier.png" alt="Тетрадь с графиком, на котором одно значение выбивается из ряда"/></div>}<div className="takeaway"><Lightbulb size={24}/><p><strong>Запомни:</strong> {id==='mean'?'При сильном выбросе медиана часто лучше показывает типичное значение.':lesson.lead}</p></div><div className="quiz"><h2>Проверь себя</h2><p>{lesson.quiz}</p>{lesson.choices.map((c,i)=><label key={c} className={choice===i?'picked':''}><input type="radio" checked={choice===i} onChange={()=>{setChoice(i);setChecked(false)}}/>{c}</label>)}<button disabled={choice<0} onClick={()=>setChecked(true)}>Проверить ответ</button>{checked&&<p className={choice===lesson.right?'correct':'incorrect'}>{choice===lesson.right?'Верно! Можно продолжать.':'Попробуй ещё раз после повторного чтения примера.'}</p>}</div><div className="lesson-next"><button className="link" onClick={()=>onAsk(id)}>Остался вопрос по уроку? <ArrowRight size={18}/></button>{next<lessons.length&&<CTA light onClick={()=>go('/lesson/'+lessons[next].id)}>Следующий урок</CTA>}</div></article><aside className="blue-panel help"><Lightbulb size={32}/><h2>Не понял этот шаг?</h2><p>Задай вопрос по этому уроку — наставник увидит контекст.</p><CTA onClick={()=>onAsk(id)}>Задать вопрос</CTA></aside></div></main>}
@@ -152,7 +191,7 @@ export function App(){
     setApiError('');
   }
   let page;
-  if(route==='/'||route==='/#how')page=<Home draft={draft} setDraft={setDraft}/>;
+  if(route==='/'||route==='/#how')page=<Home/>;
   else if(route==='/topics')page=<Catalog/>;
   else if(route.startsWith('/chapter/'))page=<ChapterPage id={id}/>;
   else if(route.startsWith('/section/'))page=<SectionPage number={id} onAsk={number=>go(`/ask-topic/${number}`)}/>;
