@@ -1,4 +1,4 @@
-# Design QA — MindBoost MVP
+# Design QA — PeerUp MVP
 
 ## Evidence
 

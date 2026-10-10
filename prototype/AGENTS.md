@@ -2,7 +2,7 @@
 
 ## Product decisions from the user
 
-- Use the first selected MindBoost concept as the visual source: warm off-white academic editorial style, navy serif display type, royal-blue primary actions, and notebook photography.
+- Use the first selected PeerUp concept as the visual source: warm off-white academic editorial style, navy serif display type, royal-blue primary actions, and notebook photography.
 - The initial product is a desktop website for first- and second-year students studying Fundamental of Statistics.
 - The design covers the complete student learning-to-question journey and a mentor workspace. Lesson content and questions are demonstrative until the trusted course base is connected.
 
