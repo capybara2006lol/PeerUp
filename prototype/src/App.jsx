@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { ArrowRight, ArrowLeft, BookOpen, ChatCircleText, CheckCircle, MagnifyingGlass } from '@phosphor-icons/react';
-import { chapters, sections, getChapter, getSection, relatedLessons } from './bookCatalog';
-import { apiEnabled, createQuestion, loadMentorQuestions, loadStudentQuestions, answerQuestion, savedMentorKey, saveMentorKey } from './api';
+import { chapters as initialChapters, relatedLessons } from './bookCatalog';
+import { apiEnabled, createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, savedMentorKey, saveMentorKey } from './api';
 
 const lessons = [
   { id:'intro', title:'Что такое описательная статистика?', lead:'Как превратить набор чисел в понятную картину.', body:'Описательная статистика помогает увидеть типичное значение, разброс и необычные наблюдения. Она не объясняет причину результата, но помогает задать правильные вопросы.', quiz:'Что помогает заметить необычное значение?', choices:['Распределение данных','Название курса','Цвет таблицы'], right:0 },
@@ -17,7 +17,17 @@ const routeNow = () => decodeURIComponent(location.hash.slice(1) || '/');
 const go = (path) => { location.hash = path; scrollTo(0,0); };
 const getLesson = (id) => lessons.find(x=>x.id===id) || lessons[1];
 const short = (text) => text.length > 90 ? text.slice(0,90)+'…' : text;
-const questionContext = q => q?.section && getSection(q.section)
+const makeCatalog = chapters => {
+  const sections = chapters.flatMap(chapter => chapter.sections);
+  return { chapters, sections,
+    getChapter: id => chapters.find(chapter => chapter.id === Number(id)),
+    getSection: number => sections.find(section => section.number === number) };
+};
+const CatalogContext = createContext(makeCatalog(initialChapters));
+const useCatalog = () => useContext(CatalogContext);
+const hasReading = section => Object.hasOwn(section, 'contentBody')
+  ? Boolean(section.contentBody) : Boolean(relatedLessons[section.number]);
+const questionContext = (q, getSection) => q?.section && getSection(q.section)
   ? { title: `${q.section} · ${getSection(q.section).title}`, lead: getSection(q.section).summary, route: `/section/${q.section}` }
   : { title: getLesson(q?.lesson).title, lead: getLesson(q?.lesson).lead, route: `/lesson/${q?.lesson || 'mean'}` };
 
@@ -26,6 +36,7 @@ function Header({route}){ const mentor=route.startsWith('/mentor'); return <head
 function CTA({children,onClick,type='button',light=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick}>{children}<ArrowRight size={20}/></button>}
 
 function Home(){
+  const {chapters, sections, getChapter, getSection}=useCatalog();
   const [query,setQuery]=useState('');
   const normalized=query.trim().toLocaleLowerCase('ru');
   const suggested=['1.1','2.2','2.4','2.5'].map(getSection);
@@ -40,14 +51,15 @@ function Home(){
       <div className="home-topic-search"><MagnifyingGlass size={22}/><input id="hero-topic-search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Например: среднее, вероятность или § 2.4"/></div>
       <div className="home-topic-results" aria-label={normalized?'Найденные темы':'Темы для начала'}>
         <p>{normalized?'Найденные темы':'Начни с темы'}</p>
-        {matches.length?matches.map(section=><button key={section.number} onClick={()=>go(`/section/${section.number}`)}><span>{section.number}</span><strong>{section.title}</strong><small>{relatedLessons[section.number]?'Есть подробный урок':'Краткий ориентир'}</small><ArrowRight size={17}/></button>):<span className="home-no-results">Такая тема не найдена. Открой полное содержание.</span>}
+        {matches.length?matches.map(section=><button key={section.number} onClick={()=>go(`/section/${section.number}`)}><span>{section.number}</span><strong>{section.title}</strong><small>{hasReading(section)?'Есть материал':'Краткий ориентир'}</small><ArrowRight size={17}/></button>):<span className="home-no-results">Такая тема не найдена. Открой полное содержание.</span>}
       </div>
-      <div className="hero-buttons"><CTA onClick={()=>go('/topics')}>Все темы</CTA><span className="home-count">13 глав · 88 тем</span></div>
+      <div className="hero-buttons"><CTA onClick={()=>go('/topics')}>Все темы</CTA><span className="home-count">{chapters.length} глав · {sections.length} тем</span></div>
     </div><div className="hero-visual"><img className="hero-photo" src="/assets/hero-statistics.png" alt="Учебная тетрадь со схемами по статистике"/><div className="hero-book-card"><BookOpen size={25}/><div><small>ОСНОВА КУРСА</small><strong>McClave & Sincich<br/>Statistics, 12th edition</strong></div></div></div></section>
   </>;
 }
 
 function Catalog(){
+  const {chapters, sections, getChapter}=useCatalog();
   const [query,setQuery]=useState('');
   const [openId,setOpenId]=useState(1);
   const normalized=query.trim().toLocaleLowerCase('ru');
@@ -57,21 +69,23 @@ function Catalog(){
   }) : [];
   return <main className="page catalog-page">
     <h1>Темы курса</h1>
-    <p className="catalog-meta">{chapters.length} глав · {sections.length} тем · {lessons.length} подробных урока</p>
+    <p className="catalog-meta">{chapters.length} глав · {sections.length} тем · {sections.filter(hasReading).length} материалов</p>
     <label className="catalog-search"><MagnifyingGlass size={23}/><span className="sr-only">Поиск темы</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти тему: медиана, вероятность, p-value…"/></label>
-    <div className="catalog-main compact-catalog">{normalized ? <>{matches.length ? <div className="search-results">{matches.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>{getChapter(section.chapterId).title}</em></span><ArrowRight size={20}/></button>)}</div> : <div className="catalog-empty">Тема не найдена.</div>}</> : chapters.map(chapter=><section className="chapter-card" key={chapter.id}><button className="chapter-toggle" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span className="chapter-index">{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><small>{chapter.sections.length} тем</small><ArrowRight size={19}/></button>{openId===chapter.id&&<div className="chapter-sections">{chapter.sections.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong>{relatedLessons[section.number]&&<em>Подробный урок</em>}</span><ArrowRight size={19}/></button>)}</div>}</section>)}
+    <div className="catalog-main compact-catalog">{normalized ? <>{matches.length ? <div className="search-results">{matches.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>{getChapter(section.chapterId).title}</em></span><ArrowRight size={20}/></button>)}</div> : <div className="catalog-empty">Тема не найдена.</div>}</> : chapters.map(chapter=><section className="chapter-card" key={chapter.id}><button className="chapter-toggle" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span className="chapter-index">{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><small>{chapter.sections.length} тем</small><ArrowRight size={19}/></button>{openId===chapter.id&&<div className="chapter-sections">{chapter.sections.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong>{hasReading(section)&&<em>Есть материал</em>}</span><ArrowRight size={19}/></button>)}</div>}</section>)}
     </div>
     <p className="catalog-reference">По книге McClave & Sincich, <i>Statistics</i>, 12th edition. Текст книги в приложении не опубликован.</p>
   </main>;
 }
 
 function ChapterPage({id}){
+  const {getChapter}=useCatalog();
   const chapter=getChapter(id);
   if(!chapter)return <main className="page"><h1>Глава не найдена</h1><button className="back" onClick={()=>go('/topics')}>К содержанию</button></main>;
-  return <main className="page chapter-page"><button className="back" onClick={()=>go('/topics')}><ArrowLeft size={18}/>Все темы</button><p className="eyebrow">Глава {chapter.id}</p><h1>{chapter.title}</h1><div className="chapter-page-list">{chapter.sections.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong>{relatedLessons[section.number]&&<em>Подробный урок</em>}</span><ArrowRight size={20}/></button>)}</div></main>;
+  return <main className="page chapter-page"><button className="back" onClick={()=>go('/topics')}><ArrowLeft size={18}/>Все темы</button><p className="eyebrow">Глава {chapter.id}</p><h1>{chapter.title}</h1><div className="chapter-page-list">{chapter.sections.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong>{hasReading(section)&&<em>Есть материал</em>}</span><ArrowRight size={20}/></button>)}</div></main>;
 }
 
 function SectionPage({number,onAsk}){
+  const {getChapter,getSection}=useCatalog();
   const section=getSection(number);
   if(!section)return <main className="page"><h1>Тема не найдена</h1><button className="back" onClick={()=>go('/topics')}>К содержанию</button></main>;
   const chapter=getChapter(section.chapterId);
@@ -79,14 +93,15 @@ function SectionPage({number,onAsk}){
   const index=chapter.sections.findIndex(item=>item.number===number);
   const next=chapter.sections[index+1];
   const lesson=lessonId?getLesson(lessonId):null;
+  const reading=Object.hasOwn(section,'contentBody')?section.contentBody:lesson?.body;
   return <main className="lesson-page section-page">
     <div className="crumb"><button onClick={()=>go('/topics')}>Темы</button><span>/</span><button onClick={()=>go(`/chapter/${chapter.id}`)}>Глава {chapter.id}</button><span>/</span>§ {number}</div>
     <div className="section-layout">
       <aside className="section-nav"><p className="eyebrow">Глава {chapter.id}</p><h2>{chapter.title}</h2>{chapter.sections.map(item=><button key={item.number} className={number===item.number?'selected':''} onClick={()=>go(`/section/${item.number}`)}><span>{item.number}</span>{item.title}</button>)}</aside>
       <article className="section-content">
-        <p className="eyebrow">§ {number} · {lesson?'Урок готов':'Краткое описание'}</p>
+        <p className="eyebrow">§ {number} · {reading?'Материал':'Краткое описание'}</p>
         <h1>{section.title}</h1>
-        {lesson ? <div className="section-reading"><p>{lesson.body}</p><button className="outline-button" onClick={()=>go(`/lesson/${lessonId}`)}>Проверить себя <ArrowRight size={17}/></button></div> : <div className="section-reading"><p>{section.summary}</p><p className="pending-note">Подробный урок готовится.</p></div>}
+        {reading ? <div className="section-reading"><p>{reading}</p>{lesson&&<button className="outline-button" onClick={()=>go(`/lesson/${lessonId}`)}>Проверить себя <ArrowRight size={17}/></button>}</div> : <div className="section-reading"><p>{section.summary}</p><p className="pending-note">Подробный урок готовится.</p></div>}
         <p className="source-note">Книга: McClave & Sincich, § {number}, с. {section.page}</p>
         <div className="section-footer"><CTA onClick={()=>onAsk(number)}>Задать вопрос</CTA>{next&&<button className="outline-button" onClick={()=>go(`/section/${next.number}`)}>Следующая тема: {next.number} <ArrowRight size={17}/></button>}</div>
       </article>
@@ -113,6 +128,7 @@ function Ask({draft,lessonId,onSend}){
 }
 
 function AskTopic({number,onSend}){
+  const {getSection}=useCatalog();
   const section=getSection(number);
   const [message,setMessage]=useState('');
   const [error,setError]=useState('');
@@ -121,11 +137,11 @@ function AskTopic({number,onSend}){
   return <main className="page"><button className="back" onClick={()=>go(`/section/${number}`)}><ArrowLeft size={18}/>К теме</button><div className="form-layout single"><div><p className="eyebrow">§ {number} · {section.title}</p><h1>Задать вопрос</h1><form className="form" onSubmit={submit}><label htmlFor="topic-question">Что непонятно?</label><textarea id="topic-question" rows="7" value={message} onChange={event=>{setMessage(event.target.value);setError('')}} placeholder="Укажи формулу, задачу или шаг решения"/>{error&&<p className="error" role="alert">{error}</p>}<CTA type="submit">Отправить вопрос</CTA></form></div></div></main>;
 }
 
-function MyQuestions({questions}){return <main className="page"><h1>Мои вопросы</h1><div className="rows question-rows">{questions.length?questions.map(question=><button className="question-row" key={question.id} onClick={()=>go('/question/'+question.id)}><div><small>{questionContext(question).title}</small><h2>{short(question.text)}</h2></div><span className={'status '+(question.answer?'done':'')}>{question.answer?'Есть ответ':'Ожидает ответа'}</span><ArrowRight size={22}/></button>):<div className="empty"><ChatCircleText size={35}/><h2>Вопросов пока нет</h2><CTA onClick={()=>go('/topics')}>Открыть темы</CTA></div>}</div></main>}
-function StudentQuestion({question}){if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;return <main className="page"><button className="back" onClick={()=>go('/my-questions')}><ArrowLeft size={18}/>Мои вопросы</button><div className="detail-layout single"><article><p className="eyebrow">{questionContext(question).title}</p><h1>Вопрос</h1><p className="detail-text">{question.text}</p><div className="answer"><span className={'status '+(question.answer?'done':'')}>{question.answer?'Ответ наставника':'Ожидает ответа'}</span>{question.answer&&<p>{question.answer}</p>}</div><button className="link" onClick={()=>go(questionContext(question).route)}>К теме <ArrowRight size={18}/></button></article></div></main>}
+function MyQuestions({questions}){const {getSection}=useCatalog();return <main className="page"><h1>Мои вопросы</h1><div className="rows question-rows">{questions.length?questions.map(question=><button className="question-row" key={question.id} onClick={()=>go('/question/'+question.id)}><div><small>{questionContext(question,getSection).title}</small><h2>{short(question.text)}</h2></div><span className={'status '+(question.answer?'done':'')}>{question.answer?'Есть ответ':'Ожидает ответа'}</span><ArrowRight size={22}/></button>):<div className="empty"><ChatCircleText size={35}/><h2>Вопросов пока нет</h2><CTA onClick={()=>go('/topics')}>Открыть темы</CTA></div>}</div></main>}
+function StudentQuestion({question}){const {getSection}=useCatalog();if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;return <main className="page"><button className="back" onClick={()=>go('/my-questions')}><ArrowLeft size={18}/>Мои вопросы</button><div className="detail-layout single"><article><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Вопрос</h1><p className="detail-text">{question.text}</p><div className="answer"><span className={'status '+(question.answer?'done':'')}>{question.answer?'Ответ наставника':'Ожидает ответа'}</span>{question.answer&&<p>{question.answer}</p>}</div><button className="link" onClick={()=>go(questionContext(question,getSection).route)}>К теме <ArrowRight size={18}/></button></article></div></main>}
 
-function MentorQueue({questions}){const open=questions.filter(question=>!question.answer);const [id,setId]=useState(open[0]?.id);const selected=open.find(question=>question.id===id)||open[0];return <main className="page"><h1>Вопросы студентов</h1><div className="mentor-layout"><div className="rows">{open.length?open.map(question=><button key={question.id} className={'mentor-row '+(selected?.id===question.id?'selected':'')} onClick={()=>setId(question.id)}><small>{questionContext(question).title}</small><h2>{short(question.text)}</h2><ArrowRight size={22}/></button>):<div className="empty"><CheckCircle size={35}/><h2>Новых вопросов нет</h2></div>}</div>{selected&&<aside className="blue-panel mentor-preview"><span className="pill">{questionContext(selected).title}</span><p>{selected.text}</p><button className="link" onClick={()=>go(questionContext(selected).route)}>Открыть тему <ArrowRight size={18}/></button><CTA onClick={()=>go('/mentor/question/'+selected.id)}>Ответить</CTA></aside>}</div></main>}
-function MentorAnswer({question,onAnswer}){const [answer,setAnswer]=useState('');const [error,setError]=useState('');if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;async function submit(event){event.preventDefault();if(answer.trim().length<25){setError('Напиши ответ подробнее.');return}try{await onAnswer(question.id,answer.trim())}catch(problem){setError(problem.message)}}return <main className="page"><button className="back" onClick={()=>go('/mentor')}><ArrowLeft size={18}/>Все вопросы</button><div className="form-layout single"><div><p className="eyebrow">{questionContext(question).title}</p><h1>Ответ студенту</h1><div className="student-message">{question.text}</div><button className="link" onClick={()=>go(questionContext(question).route)}>Открыть тему <ArrowRight size={18}/></button><form className="form" onSubmit={submit}><label htmlFor="answer-text">Ответ</label><textarea id="answer-text" rows="8" value={answer} onChange={event=>setAnswer(event.target.value)} placeholder="Объясни решение и следующий шаг"/>{error&&<p role="alert" className="error">{error}</p>}<CTA type="submit">Отправить ответ</CTA></form></div></div></main>}
+function MentorQueue({questions}){const {getSection}=useCatalog();const open=questions.filter(question=>!question.answer);const [id,setId]=useState(open[0]?.id);const selected=open.find(question=>question.id===id)||open[0];return <main className="page"><h1>Вопросы студентов</h1><div className="mentor-layout"><div className="rows">{open.length?open.map(question=><button key={question.id} className={'mentor-row '+(selected?.id===question.id?'selected':'')} onClick={()=>setId(question.id)}><small>{questionContext(question,getSection).title}</small><h2>{short(question.text)}</h2><ArrowRight size={22}/></button>):<div className="empty"><CheckCircle size={35}/><h2>Новых вопросов нет</h2></div>}</div>{selected&&<aside className="blue-panel mentor-preview"><span className="pill">{questionContext(selected,getSection).title}</span><p>{selected.text}</p><button className="link" onClick={()=>go(questionContext(selected,getSection).route)}>Открыть тему <ArrowRight size={18}/></button><CTA onClick={()=>go('/mentor/question/'+selected.id)}>Ответить</CTA></aside>}</div></main>}
+function MentorAnswer({question,onAnswer}){const {getSection}=useCatalog();const [answer,setAnswer]=useState('');const [error,setError]=useState('');if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;async function submit(event){event.preventDefault();if(answer.trim().length<25){setError('Напиши ответ подробнее.');return}try{await onAnswer(question.id,answer.trim())}catch(problem){setError(problem.message)}}return <main className="page"><button className="back" onClick={()=>go('/mentor')}><ArrowLeft size={18}/>Все вопросы</button><div className="form-layout single"><div><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Ответ студенту</h1><div className="student-message">{question.text}</div><button className="link" onClick={()=>go(questionContext(question,getSection).route)}>Открыть тему <ArrowRight size={18}/></button><form className="form" onSubmit={submit}><label htmlFor="answer-text">Ответ</label><textarea id="answer-text" rows="8" value={answer} onChange={event=>setAnswer(event.target.value)} placeholder="Объясни решение и следующий шаг"/>{error&&<p role="alert" className="error">{error}</p>}<CTA type="submit">Отправить ответ</CTA></form></div></div></main>}
 
 function MentorGate({onUnlock}) {
   const [key,setKey]=useState('');
@@ -143,6 +159,7 @@ function MentorGate({onUnlock}) {
 }
 
 export function App(){
+  const [catalog,setCatalog]=useState(()=>makeCatalog(initialChapters));
   const [route,setRoute]=useState(routeNow);
   const [draft,setDraft]=useState('');
   const [askLesson,setAskLesson]=useState('mean');
@@ -150,6 +167,14 @@ export function App(){
   const [mentorQuestions,setMentorQuestions]=useState(apiEnabled?[]:initialQuestions);
   const [mentorKey,setMentorKey]=useState(apiEnabled?savedMentorKey():'');
   const [apiError,setApiError]=useState('');
+  const [catalogError,setCatalogError]=useState('');
+  useEffect(()=>{
+    if(!apiEnabled)return;
+    let active=true;
+    loadCatalog().then(chapters=>{if(active){setCatalog(makeCatalog(chapters));setCatalogError('')}})
+      .catch(problem=>{if(active)setCatalogError(problem.message)});
+    return ()=>{active=false};
+  },[]);
   useEffect(()=>{const fn=()=>setRoute(routeNow());addEventListener('hashchange',fn);return()=>removeEventListener('hashchange',fn)},[]);
   useEffect(()=>{
     if(!apiEnabled||!(route==='/my-questions'||route.startsWith('/question/')))return;
@@ -207,5 +232,5 @@ export function App(){
   else if(route==='/mentor')page=apiEnabled&&!mentorKey?<MentorGate onUnlock={unlockMentor}/>:<MentorQueue questions={apiEnabled?mentorQuestions:questions}/>;
   else if(route.startsWith('/mentor/question/'))page=apiEnabled&&!mentorKey?<MentorGate onUnlock={unlockMentor}/>:<MentorAnswer question={question} onAnswer={answer}/>;
   else page=<Catalog/>;
-  return <div><Header route={route}/>{apiError&&<p className="api-error" role="alert">{apiError}</p>}{page}</div>;
+  return <CatalogContext.Provider value={catalog}><div><Header route={route}/>{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div></CatalogContext.Provider>;
 }

@@ -46,6 +46,7 @@ async function request(path, { mentorKey, ...options } = {}) {
 }
 
 export const loadStudentQuestions = () => request(`/questions?studentId=${encodeURIComponent(studentId())}`);
+export const loadCatalog = () => request('/chapters');
 export const createQuestion = ({ text, lesson, section }) => request('/questions', {
   method: 'POST',
   body: JSON.stringify({ studentId: studentId(), text, lesson, section }),
