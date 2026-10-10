@@ -3,3 +3,4 @@ prototype/dist/
 prototype/.env
 prototype/.env.*
 *.log
+backend/
