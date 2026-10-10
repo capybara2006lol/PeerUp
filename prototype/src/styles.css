@@ -67,6 +67,57 @@
 .reading-example{display:flex;flex-direction:column;gap:7px;border-left:3px solid var(--blue);background:#f2f7ff;padding:18px 20px;color:var(--navy)}
 .reading-example strong{font-size:16px}
 .reading-example span{color:var(--muted);font-size:15px;line-height:1.5}
+
+/* Keep each screen focused on its next action. */
+.home-hero{min-height:600px}
+.home-hero .hero-copy{justify-content:center}
+.home-hero .hero-copy h1{font-size:clamp(54px,4.4vw,70px);margin:0 0 26px}
+.home-hero .course{margin-bottom:13px}
+.hero-visual,.hero-visual .hero-photo{min-height:600px}
+.hero-book-card{padding:16px 19px}
+.hero-book-card strong{font-size:20px}
+.catalog-page{max-width:1120px;margin:0 auto}
+.catalog-page>h1{margin-bottom:7px}
+.catalog-meta{color:var(--muted);font-size:15px;margin:0 0 24px}
+.catalog-search{width:100%;margin-bottom:24px}
+.compact-catalog{max-width:none}
+.compact-catalog .chapter-card{padding:0;margin-bottom:9px;box-shadow:none;overflow:hidden}
+.chapter-toggle{display:flex;width:100%;align-items:center;gap:15px;padding:17px 20px;border:0;background:white;color:var(--navy);text-align:left}
+.chapter-toggle:hover{background:#f4f8ff}
+.chapter-toggle .chapter-index{width:38px;height:38px;font-size:13px}
+.chapter-toggle strong{font-family:'Playfair Display',Georgia,serif;font-size:22px;line-height:1.15;flex:1}
+.chapter-toggle small{letter-spacing:0;text-transform:none;font-size:12px;white-space:nowrap}
+.chapter-toggle svg{color:#7b8aac;transition:transform .2s}
+.chapter-toggle[aria-expanded="true"] svg{transform:rotate(90deg)}
+.compact-catalog .chapter-sections{margin:0;padding:0 20px 10px 73px}
+.compact-catalog .section-row{padding:10px 3px}
+.catalog-reference{color:#7885a1;font-size:12px;margin:24px 0 0}
+.chapter-page-list{max-width:860px;margin-top:25px}
+.section-layout{grid-template-columns:220px minmax(0,760px)}
+.section-content .section-reading{border-top:0;padding-top:0;margin-top:0}
+.section-content .section-reading>p:not(.eyebrow){font-size:17px;line-height:1.7;color:#3b496c}
+.section-content .pending-note{font-size:14px!important;color:#7c88a1!important}
+.source-note{color:#7785a0;font-size:12px;margin:30px 0 0}
+.section-footer{justify-content:flex-start;gap:20px}
+.lesson-layout{grid-template-columns:220px minmax(0,760px)}
+.lesson-content>p:not(.lead):not(.eyebrow){font-size:18px;line-height:1.72;margin:20px 0 0}
+.lesson-content .quiz{margin-top:30px}
+.quiz-page{max-width:900px;margin:0 auto}
+.quiz-page .quiz{margin-top:24px}
+.quiz-page>.link{margin-top:22px}
+.form-layout.single,.detail-layout.single{display:block;max-width:760px}
+.form-layout.single .form{max-width:none}
+.form-layout.single .form>label{margin-top:18px}
+.form-layout.single .form>.cta{margin-top:20px}
+.form-layout.single .student-message{margin-bottom:6px}
+.page .empty{padding:55px 0}
+.page .empty h2{margin:12px 0 22px}
+.question-row h2{font-size:24px}
+.mentor-row h2{font-size:23px;margin-bottom:0}
+.mentor-preview>p{font-size:16px;line-height:1.55;color:#3f4b69;margin:22px 0}
+.mentor-preview .link{display:flex;margin-bottom:18px}
+@media(max-width:800px){.home-hero .hero-copy{padding-top:35px}.hero-visual,.hero-visual .hero-photo{min-height:280px;height:280px}.section-layout,.lesson-layout{grid-template-columns:1fr}.compact-catalog .chapter-sections{padding-left:20px}}
+@media(max-width:520px){.home-hero .hero-copy h1{font-size:44px}.catalog-page>h1{font-size:46px}.chapter-toggle{padding:14px}.chapter-toggle strong{font-size:18px}.chapter-toggle .chapter-index{width:32px;height:32px}.compact-catalog .chapter-sections{padding:0 13px 8px}.hero-visual,.hero-visual .hero-photo{min-height:240px;height:240px}.hero-book-card{left:14px;right:14px;bottom:14px;padding:12px 15px}}
 @media(max-width:1050px){.home-hero{grid-template-columns:minmax(0,60%) minmax(0,40%)}.home-hero .hero-copy h1{font-size:57px}.home-topic-results button small{display:none}}
 @media(max-width:800px){.home-hero{grid-template-columns:1fr}.home-hero .hero-copy{padding:38px 24px 40px}.home-hero .hero-copy h1{font-size:clamp(49px,8vw,65px)}.hero-visual,.hero-visual .hero-photo{min-height:330px;height:380px}.hero-book-card{left:24px;right:24px;bottom:24px}.home-library{padding:48px 24px}.home-chapters{grid-template-columns:1fr}.home-chapters button{min-height:170px}.home-library-head{align-items:flex-start;flex-direction:column}}
 @media(max-width:520px){.home-hero .hero-copy h1{font-size:43px}.home-hero .hero-copy .lead{font-size:16px}.home-topic-results button strong{font-size:12px}.home-library-head h2{font-size:37px}.hero-visual,.hero-visual .hero-photo{height:330px;min-height:330px}}
