@@ -137,6 +137,7 @@ function PdfPage({document,page,zoom}){
     observer.observe(scrollRef.current);
     return ()=>observer.disconnect();
   },[]);
+  useEffect(()=>{scrollRef.current?.scrollTo(0,0)},[page]);
   useEffect(()=>{
     let cancelled=false;
     let renderTask;
@@ -146,7 +147,7 @@ function PdfPage({document,page,zoom}){
       if(cancelled)return;
       const canvas=canvasRef.current;
       const base=pdfPage.getViewport({scale:1});
-      const available=Math.max(200,containerWidth||canvas.parentElement.clientWidth-36);
+      const available=Math.max(200,Math.min(900,containerWidth||canvas.parentElement.clientWidth-36));
       const viewport=pdfPage.getViewport({scale:Math.min(2.6,available/base.width)*zoom});
       const pixelRatio=Math.min(window.devicePixelRatio||1,2);
       canvas.width=Math.floor(viewport.width*pixelRatio);
@@ -162,10 +163,8 @@ function PdfPage({document,page,zoom}){
 }
 
 function BookReader({initialNumber=null}){
-  const {chapters, getSection}=useCatalog();
+  const {getSection}=useCatalog();
   const initialSection=initialNumber?getSection(initialNumber):null;
-  const [openId,setOpenId]=useState(initialSection?.chapterId||1);
-  const [selectedNumber,setSelectedNumber]=useState(initialSection?.number||null);
   const [page,setPage]=useState(pdfPageFor(initialSection));
   const [zoom,setZoom]=useState(1);
   const [pdfDoc,setPdfDoc]=useState(null);
@@ -181,23 +180,23 @@ function BookReader({initialNumber=null}){
     }).then(document=>{if(document&&!cancelled)setPdfDoc(document);else document?.destroy()}).catch(()=>{if(!cancelled)setPdfError(true)});
     return ()=>{cancelled=true;loadingTask?.destroy()};
   },[]);
-  const selected=selectedNumber?getSection(selectedNumber):null;
-  function openSection(section){setSelectedNumber(section.number);setPage(pdfPageFor(section))}
-  function turnPage(next){setSelectedNumber(null);setPage(Math.max(1,Math.min(pdfDoc?.numPages||904,next)))}
-  return <main className="book-reader-page">
-    <div className="book-reader-head"><button className="back" onClick={()=>go('/book/statistics')}><ArrowLeft size={18}/>О книге</button><div><div><p className="eyebrow">MCCLAVE & SINCICH · 12-Е ИЗДАНИЕ</p><h1>Statistics</h1></div><button className="outline-button" onClick={()=>go('/topics')}>Темы на PeerUp <ArrowRight size={17}/></button></div></div>
-    <div className="book-reader-layout">
-      <aside className="book-reader-toc" aria-label="Содержание книги"><h2>Содержание</h2>{chapters.map(chapter=><div className="reader-chapter" key={chapter.id}>
-        <button className="reader-chapter-toggle" type="button" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span>{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><ArrowRight size={17}/></button>
-        {openId===chapter.id&&<div className="reader-section-list">{chapter.sections.map(section=><button type="button" key={section.number} className={selectedNumber===section.number?'is-selected':''} onClick={()=>openSection(section)}><span>{section.number}</span>{section.title}</button>)}</div>}
-      </div>)}</aside>
-      <section className="book-reader-content" aria-label="Страницы книги">
-        <div className="book-reader-toolbar"><div><strong>{selected?`§ ${selected.number} ${selected.title}`:'Книга Statistics'}</strong><span>{selected?`Печатная страница ${selected.page}`:'Выберите тему в содержании или листайте книгу'}</span></div>{selected&&<button type="button" onClick={()=>go(`/section/${selected.number}`)}>Объяснение и вопрос <ArrowRight size={16}/></button>}</div>
-        {pdfDoc&&<div className="book-page-controls"><div><button type="button" aria-label="Предыдущая страница" disabled={page<=1} onClick={()=>turnPage(page-1)}><ArrowLeft size={17}/></button><span className="book-page-count">Страница {page} из {pdfDoc.numPages}</span><span className="book-page-count-short">{page} / {pdfDoc.numPages}</span><button type="button" aria-label="Следующая страница" disabled={page>=pdfDoc.numPages} onClick={()=>turnPage(page+1)}><ArrowRight size={17}/></button></div><div><button type="button" aria-label="Уменьшить масштаб" disabled={zoom<=.75} onClick={()=>setZoom(value=>Math.max(.75,value-.25))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" aria-label="Увеличить масштаб" disabled={zoom>=2.5} onClick={()=>setZoom(value=>Math.min(2.5,value+.25))}>+</button></div></div>}
-        {pdfError?<div className="book-reader-state"><p>PDF пока недоступен здесь.</p><button className="outline-button" onClick={()=>go('/topics')}>Открыть содержание <ArrowRight size={17}/></button></div>:pdfDoc?<PdfPage document={pdfDoc} page={page} zoom={zoom}/>:<div className="book-reader-state">Открываем книгу…</div>}
-        {pdfDoc&&<a className="book-reader-open" href={`${bookPdfUrl}#page=${page}`} target="_blank" rel="noreferrer">Открыть оригинал PDF <ArrowRight size={15}/></a>}
-      </section>
+  function turnPage(next){setPage(Math.max(1,Math.min(pdfDoc?.numPages||904,next)))}
+  function jumpToPage(input){
+    const requested=Number(input.value);
+    const next=Number.isInteger(requested)&&requested>=1?Math.min(pdfDoc?.numPages||904,requested):page;
+    input.value=String(next);
+    turnPage(next);
+  }
+  return <main className="pdf-viewer-page" aria-label="PDF книги Statistics">
+    <div className="pdf-viewer-bar">
+      <button className="pdf-viewer-back" type="button" onClick={()=>go('/book/statistics')}><ArrowLeft size={18}/>О книге</button>
+      <strong>Statistics.pdf</strong>
+      {pdfDoc&&<div className="book-page-controls">
+        <div className="pdf-page-navigation"><button type="button" aria-label="Предыдущая страница" disabled={page<=1} onClick={()=>turnPage(page-1)}><ArrowLeft size={17}/></button><input key={page} aria-label="Номер страницы" type="number" min="1" max={pdfDoc.numPages} defaultValue={page} onBlur={event=>jumpToPage(event.currentTarget)} onKeyDown={event=>{if(event.key==='Enter')event.currentTarget.blur()}}/><span>из {pdfDoc.numPages}</span><button type="button" aria-label="Следующая страница" disabled={page>=pdfDoc.numPages} onClick={()=>turnPage(page+1)}><ArrowRight size={17}/></button></div>
+        <div className="pdf-zoom-controls"><button type="button" aria-label="Уменьшить масштаб" disabled={zoom<=.75} onClick={()=>setZoom(value=>Math.max(.75,value-.25))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" aria-label="Увеличить масштаб" disabled={zoom>=2.5} onClick={()=>setZoom(value=>Math.min(2.5,value+.25))}>+</button></div>
+      </div>}
     </div>
+    {pdfError?<div className="book-reader-state"><p>PDF пока недоступен здесь.</p><button className="outline-button" onClick={()=>go('/book/statistics')}>О книге <ArrowRight size={17}/></button></div>:pdfDoc?<PdfPage document={pdfDoc} page={page} zoom={zoom}/>:<div className="book-reader-state">Открываем PDF…</div>}
   </main>;
 }
 
@@ -382,9 +381,10 @@ export function App(){
   else if(route==='/mentor')page=apiEnabled&&!mentorKey?<MentorGate onUnlock={unlockMentor}/>:<MentorQueue questions={apiEnabled?mentorQuestions:questions}/>;
   else if(route.startsWith('/mentor/question/'))page=apiEnabled&&!mentorKey?<MentorGate onUnlock={unlockMentor}/>:<MentorAnswer question={question} onAnswer={answer}/>;
   else page=<Catalog/>;
-  return <CatalogContext.Provider value={catalog}><div className="app-shell">
-    <Sidebar route={route} open={navOpen} onClose={()=>setNavOpen(false)}/>
-    {navOpen&&<button type="button" className="sidebar-backdrop" onClick={()=>setNavOpen(false)} aria-label="Закрыть меню"/>}
-    <div className="app-main"><Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)}/>{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
+  const pdfRoute=route.startsWith('/book/statistics/');
+  return <CatalogContext.Provider value={catalog}><div className={'app-shell'+(pdfRoute?' pdf-mode':'')}>
+    {!pdfRoute&&<Sidebar route={route} open={navOpen} onClose={()=>setNavOpen(false)}/>}
+    {!pdfRoute&&navOpen&&<button type="button" className="sidebar-backdrop" onClick={()=>setNavOpen(false)} aria-label="Закрыть меню"/>}
+    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)}/>}{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
   </div></CatalogContext.Provider>;
 }
