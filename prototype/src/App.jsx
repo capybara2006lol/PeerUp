@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { ArrowRight, ArrowLeft, BookOpen, ChatCircleText, CheckCircle, MagnifyingGlass } from '@phosphor-icons/react';
+import { ArrowRight, ArrowLeft, BookOpen, BookBookmark, ChatCircleDots, ChatCircleText, CheckCircle, House, List, MagnifyingGlass, UsersThree, X } from '@phosphor-icons/react';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
 import { apiEnabled, createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, savedMentorKey, saveMentorKey } from './api';
 
@@ -32,7 +32,36 @@ const questionContext = (q, getSection) => q?.section && getSection(q.section)
   : { title: getLesson(q?.lesson).title, lead: getLesson(q?.lesson).lead, route: `/lesson/${q?.lesson || 'mean'}` };
 
 function Logo(){ return <button className="logo" onClick={()=>go('/')}>Peer<span>Up</span></button> }
-function Header({route}){ const mentor=route.startsWith('/mentor'); return <header className="header"><Logo/><nav>{mentor?<><button onClick={()=>go('/mentor')}>Вопросы</button><button onClick={()=>go('/topics')}>Темы</button><button onClick={()=>go('/')}>Студентам</button></>:<><button className="nav-library" onClick={()=>go('/topics')}>Темы</button><button onClick={()=>go('/my-questions')}>Мои вопросы</button><button onClick={()=>go('/mentor')}>Наставникам</button></>}</nav></header> }
+const sidebarGroups = [
+  { label: 'ОСНОВНОЕ', items: [
+    { id: 'home', label: 'Главная', path: '/', icon: House },
+    { id: 'topics', label: 'Темы', path: '/topics', icon: BookBookmark },
+  ] },
+  { label: 'ОБУЧЕНИЕ', items: [
+    { id: 'questions', label: 'Мои вопросы', path: '/my-questions', icon: ChatCircleDots },
+  ] },
+  { label: 'СВЯЗЬ', items: [
+    { id: 'mentor', label: 'Наставникам', path: '/mentor', icon: UsersThree },
+  ] },
+];
+const activeNav = route => route === '/' ? 'home' : route.startsWith('/mentor') ? 'mentor'
+  : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : 'topics';
+function Sidebar({route,open,onClose}) {
+  const selected=activeNav(route);
+  return <aside id="peerup-sidebar" className={'app-sidebar'+(open?' is-open':'')} aria-label="Основная навигация">
+    <div className="sidebar-mobile-head"><span>Навигация</span><button type="button" onClick={onClose} aria-label="Закрыть меню"><X size={23}/></button></div>
+    <nav>{sidebarGroups.map(group=><div className="sidebar-group" key={group.label}>
+      <p className="sidebar-group-label">{group.label}</p>
+      {group.items.map(item=>{
+        const Icon=item.icon;
+        return <button key={item.id} type="button" className={'sidebar-link'+(selected===item.id?' is-active':'')} aria-current={selected===item.id?'page':undefined} onClick={()=>{go(item.path);onClose()}}>
+          <Icon size={26} weight="regular" aria-hidden="true"/><span>{item.label}</span>
+        </button>;
+      })}
+    </div>)}</nav>
+  </aside>;
+}
+function Header({menuOpen,onMenuToggle}){ return <header className="header"><Logo/><button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button></header> }
 function CTA({children,onClick,type='button',light=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick}>{children}<ArrowRight size={20}/></button>}
 
 function Home(){
@@ -161,6 +190,7 @@ function MentorGate({onUnlock}) {
 export function App(){
   const [catalog,setCatalog]=useState(()=>makeCatalog(initialChapters));
   const [route,setRoute]=useState(routeNow);
+  const [navOpen,setNavOpen]=useState(false);
   const [draft,setDraft]=useState('');
   const [askLesson,setAskLesson]=useState('mean');
   const [questions,setQuestions]=useState(apiEnabled?[]:initialQuestions);
@@ -176,6 +206,7 @@ export function App(){
     return ()=>{active=false};
   },[]);
   useEffect(()=>{const fn=()=>setRoute(routeNow());addEventListener('hashchange',fn);return()=>removeEventListener('hashchange',fn)},[]);
+  useEffect(()=>{if(!navOpen)return;const close=event=>{if(event.key==='Escape')setNavOpen(false)};addEventListener('keydown',close);return()=>removeEventListener('keydown',close)},[navOpen]);
   useEffect(()=>{
     if(!apiEnabled||!(route==='/my-questions'||route.startsWith('/question/')))return;
     let active=true;
@@ -232,5 +263,9 @@ export function App(){
   else if(route==='/mentor')page=apiEnabled&&!mentorKey?<MentorGate onUnlock={unlockMentor}/>:<MentorQueue questions={apiEnabled?mentorQuestions:questions}/>;
   else if(route.startsWith('/mentor/question/'))page=apiEnabled&&!mentorKey?<MentorGate onUnlock={unlockMentor}/>:<MentorAnswer question={question} onAnswer={answer}/>;
   else page=<Catalog/>;
-  return <CatalogContext.Provider value={catalog}><div><Header route={route}/>{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div></CatalogContext.Provider>;
+  return <CatalogContext.Provider value={catalog}><div className="app-shell">
+    <Sidebar route={route} open={navOpen} onClose={()=>setNavOpen(false)}/>
+    {navOpen&&<button type="button" className="sidebar-backdrop" onClick={()=>setNavOpen(false)} aria-label="Закрыть меню"/>}
+    <div className="app-main"><Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)}/>{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
+  </div></CatalogContext.Provider>;
 }

@@ -1,0 +1,106 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: 306px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.app-main { min-width: 0; }
+
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid #f0f1f4;
+  padding: 22px 0 28px;
+  z-index: 80;
+}
+
+.sidebar-group { margin-bottom: 22px; }
+.sidebar-group-label {
+  margin: 0 0 9px 28px;
+  color: #98a1b2;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .025em;
+  line-height: 20px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: calc(100% - 13px);
+  min-height: 58px;
+  margin-left: 13px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 29px;
+  background: transparent;
+  color: #0b1939;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: background .16s, color .16s;
+}
+
+.sidebar-link svg { flex: none; color: #70798b; }
+.sidebar-link:hover { background: #f8f9fb; }
+.sidebar-link.is-active { background: #f6f7f9; color: #07153f; font-weight: 600; }
+.sidebar-link.is-active svg { color: #17243d; }
+.sidebar-mobile-head, .mobile-menu-toggle, .sidebar-backdrop { display: none; }
+
+@media (max-width: 1100px) {
+  .app-shell { display: block; }
+  .app-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(306px, calc(100vw - 52px));
+    height: 100vh;
+    visibility: hidden;
+    transform: translateX(-104%);
+    transition: transform .22s ease, visibility .22s;
+    box-shadow: 14px 0 40px rgba(7, 21, 63, .08);
+  }
+  .app-sidebar.is-open { visibility: visible; transform: translateX(0); }
+  .sidebar-mobile-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: -7px 18px 18px 28px;
+    color: #68748d;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .sidebar-mobile-head button, .mobile-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--navy);
+  }
+  .sidebar-mobile-head button:hover, .mobile-menu-toggle:hover { background: #f1f5fb; }
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: rgba(7, 21, 63, .28);
+  }
+}
+
+@media (max-width: 800px) {
+  .header { flex-direction: row; align-items: center; min-height: 76px; padding: 12px 22px; }
+}
