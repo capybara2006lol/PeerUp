@@ -35,7 +35,7 @@ function Logo(){ return <button className="logo" onClick={()=>go('/')}>Peer<span
 const sidebarGroups = [
   { label: 'ОСНОВНОЕ', items: [
     { id: 'home', label: 'Главная', path: '/', icon: House },
-    { id: 'topics', label: 'Темы', path: '/topics', icon: BookBookmark },
+    { id: 'topics', label: 'Книги', path: '/books', icon: BookBookmark },
   ] },
   { label: 'ОБУЧЕНИЕ', items: [
     { id: 'questions', label: 'Мои вопросы', path: '/my-questions', icon: ChatCircleDots },
@@ -82,9 +82,25 @@ function Home(){
         <p>{normalized?'Найденные темы':'Начни с темы'}</p>
         {matches.length?matches.map(section=><button key={section.number} onClick={()=>go(`/section/${section.number}`)}><span>{section.number}</span><strong>{section.title}</strong><small>{hasReading(section)?'Есть материал':'Краткий ориентир'}</small><ArrowRight size={17}/></button>):<span className="home-no-results">Такая тема не найдена. Открой полное содержание.</span>}
       </div>
-      <div className="hero-buttons"><CTA onClick={()=>go('/topics')}>Все темы</CTA><span className="home-count">{chapters.length} глав · {sections.length} тем</span></div>
+      <div className="hero-buttons"><CTA onClick={()=>go('/books')}>Открыть книгу</CTA><span className="home-count">{chapters.length} глав · {sections.length} тем</span></div>
     </div><div className="hero-visual"><img className="hero-photo" src="/assets/hero-statistics.png" alt="Учебная тетрадь со схемами по статистике"/><div className="hero-book-card"><BookOpen size={25}/><div><small>ОСНОВА КУРСА</small><strong>McClave & Sincich<br/>Statistics, 12th edition</strong></div></div></div></section>
   </>;
+}
+
+function Books(){
+  const {chapters,sections}=useCatalog();
+  return <main className="books-page">
+    <div className="books-heading"><h1>Книги</h1></div>
+    <div className="books-inner">
+      <section className="books-collection" aria-label="Книги по статистике">
+        <div className="books-collection-head"><div><p className="eyebrow">FUNDAMENTAL OF STATISTICS</p><h2>Статистика</h2><p>1 книга</p></div><span className="books-level">1–2 курс</span></div>
+        <div className="books-grid"><article className="book-card">
+          <button className="book-cover-button" type="button" onClick={()=>go('/topics')} aria-label="Открыть содержание книги Statistics"><img src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/></button>
+          <div className="book-card-body"><h3>Statistics</h3><p>James T. McClave · Terry Sincich</p><span>12-е издание · {chapters.length} глав · {sections.length} тем</span><button type="button" onClick={()=>go('/topics')}><BookOpen size={18}/>Открыть содержание</button></div>
+        </article></div>
+      </section>
+    </div>
+  </main>;
 }
 
 function Catalog(){
@@ -97,7 +113,9 @@ function Catalog(){
     return `${section.number} ${section.title} ${section.summary} ${chapter.title}`.toLocaleLowerCase('ru').includes(normalized);
   }) : [];
   return <main className="page catalog-page">
-    <h1>Темы курса</h1>
+    <button className="back" onClick={()=>go('/books')}><ArrowLeft size={18}/>К книгам</button>
+    <h1>Содержание</h1>
+    <p className="catalog-book-title">McClave & Sincich · Statistics, 12th edition</p>
     <p className="catalog-meta">{chapters.length} глав · {sections.length} тем · {sections.filter(hasReading).length} материалов</p>
     <label className="catalog-search"><MagnifyingGlass size={23}/><span className="sr-only">Поиск темы</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти тему: медиана, вероятность, p-value…"/></label>
     <div className="catalog-main compact-catalog">{normalized ? <>{matches.length ? <div className="search-results">{matches.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>{getChapter(section.chapterId).title}</em></span><ArrowRight size={20}/></button>)}</div> : <div className="catalog-empty">Тема не найдена.</div>}</> : chapters.map(chapter=><section className="chapter-card" key={chapter.id}><button className="chapter-toggle" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span className="chapter-index">{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><small>{chapter.sections.length} тем</small><ArrowRight size={19}/></button>{openId===chapter.id&&<div className="chapter-sections">{chapter.sections.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong>{hasReading(section)&&<em>Есть материал</em>}</span><ArrowRight size={19}/></button>)}</div>}</section>)}
@@ -124,7 +142,7 @@ function SectionPage({number,onAsk}){
   const lesson=lessonId?getLesson(lessonId):null;
   const reading=Object.hasOwn(section,'contentBody')?section.contentBody:lesson?.body;
   return <main className="lesson-page section-page">
-    <div className="crumb"><button onClick={()=>go('/topics')}>Темы</button><span>/</span><button onClick={()=>go(`/chapter/${chapter.id}`)}>Глава {chapter.id}</button><span>/</span>§ {number}</div>
+    <div className="crumb"><button onClick={()=>go('/books')}>Книги</button><span>/</span><button onClick={()=>go('/topics')}>Содержание</button><span>/</span><button onClick={()=>go(`/chapter/${chapter.id}`)}>Глава {chapter.id}</button><span>/</span>§ {number}</div>
     <div className="section-layout">
       <aside className="section-nav"><p className="eyebrow">Глава {chapter.id}</p><h2>{chapter.title}</h2>{chapter.sections.map(item=><button key={item.number} className={number===item.number?'selected':''} onClick={()=>go(`/section/${item.number}`)}><span>{item.number}</span>{item.title}</button>)}</aside>
       <article className="section-content">
@@ -252,6 +270,7 @@ export function App(){
   }
   let page;
   if(route==='/'||route==='/#how')page=<Home/>;
+  else if(route==='/books')page=<Books/>;
   else if(route==='/topics')page=<Catalog/>;
   else if(route.startsWith('/chapter/'))page=<ChapterPage id={id}/>;
   else if(route.startsWith('/section/'))page=<SectionPage number={id} onAsk={number=>go(`/ask-topic/${number}`)}/>;
