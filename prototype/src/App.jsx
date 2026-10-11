@@ -99,11 +99,30 @@ function Books(){
       <section className="books-collection" aria-label="Книги по статистике">
         <div className="books-collection-head"><div><p className="eyebrow">FUNDAMENTAL OF STATISTICS</p><h2>Статистика</h2><p>1 книга</p></div><span className="books-level">1–2 курс</span></div>
         <div className="books-grid"><article className="book-card">
-          <button className="book-cover-button" type="button" onClick={()=>go('/book/statistics')} aria-label="Читать книгу Statistics"><img src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/></button>
-          <div className="book-card-body"><h3>Statistics</h3><p>James T. McClave · Terry Sincich</p><span>12-е издание · {chapters.length} глав · {sections.length} тем</span><button type="button" onClick={()=>go('/book/statistics')}><BookOpen size={18}/>Читать книгу</button></div>
+          <button className="book-cover-button" type="button" onClick={()=>go('/book/statistics')} aria-label="Открыть книгу Statistics"><img src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/></button>
+          <div className="book-card-body"><h3>Statistics</h3><p>James T. McClave · Terry Sincich</p><span>12-е издание · {chapters.length} глав · {sections.length} тем</span><button type="button" onClick={()=>go('/book/statistics')}><BookOpen size={18}/>Открыть книгу</button></div>
         </article></div>
       </section>
     </div>
+  </main>;
+}
+
+function BookDetail(){
+  const {chapters}=useCatalog();
+  return <main className="book-detail-page">
+    <button className="back" onClick={()=>go('/books')}><ArrowLeft size={18}/>К книгам</button>
+    <section className="book-detail-layout" aria-label="О книге Statistics">
+      <img className="book-detail-cover" src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/>
+      <div className="book-detail-copy">
+        <p className="eyebrow">FUNDAMENTAL OF STATISTICS</p>
+        <h1>Statistics</h1>
+        <p className="book-detail-authors">James T. McClave · Terry Sincich</p>
+        <p className="book-detail-meta">12-е издание · 904 страницы · {chapters.length} глав</p>
+        <h2>О книге</h2>
+        <p className="book-detail-description">Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.</p>
+        <CTA onClick={()=>go('/book/statistics/read')}>Читать книгу</CTA>
+      </div>
+    </section>
   </main>;
 }
 
@@ -166,7 +185,7 @@ function BookReader({initialNumber=null}){
   function openSection(section){setSelectedNumber(section.number);setPage(pdfPageFor(section))}
   function turnPage(next){setSelectedNumber(null);setPage(Math.max(1,Math.min(pdfDoc?.numPages||904,next)))}
   return <main className="book-reader-page">
-    <div className="book-reader-head"><button className="back" onClick={()=>go('/books')}><ArrowLeft size={18}/>К книгам</button><div><div><p className="eyebrow">MCCLAVE & SINCICH · 12-Е ИЗДАНИЕ</p><h1>Statistics</h1></div><button className="outline-button" onClick={()=>go('/topics')}>Темы на PeerUp <ArrowRight size={17}/></button></div></div>
+    <div className="book-reader-head"><button className="back" onClick={()=>go('/book/statistics')}><ArrowLeft size={18}/>О книге</button><div><div><p className="eyebrow">MCCLAVE & SINCICH · 12-Е ИЗДАНИЕ</p><h1>Statistics</h1></div><button className="outline-button" onClick={()=>go('/topics')}>Темы на PeerUp <ArrowRight size={17}/></button></div></div>
     <div className="book-reader-layout">
       <aside className="book-reader-toc" aria-label="Содержание книги"><h2>Содержание</h2>{chapters.map(chapter=><div className="reader-chapter" key={chapter.id}>
         <button className="reader-chapter-toggle" type="button" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span>{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><ArrowRight size={17}/></button>
@@ -228,7 +247,7 @@ function SectionPage({number,onAsk}){
         <p className="eyebrow">§ {number} · {reading?'Материал':'Краткое описание'}</p>
         <h1>{section.title}</h1>
         {reading ? <div className="section-reading"><p>{reading}</p>{lesson&&<button className="outline-button" onClick={()=>go(`/lesson/${lessonId}`)}>Проверить себя <ArrowRight size={17}/></button>}</div> : <div className="section-reading"><p>{section.summary}</p><p className="pending-note">Подробный урок готовится.</p></div>}
-        <button className="source-note book-source-link" type="button" onClick={()=>go(`/book/statistics/${number}`)}>Книга: McClave & Sincich, § {number}, с. {section.page} · Читать страницу <ArrowRight size={14}/></button>
+        <button className="source-note book-source-link" type="button" onClick={()=>go(`/book/statistics/read/${number}`)}>Книга: McClave & Sincich, § {number}, с. {section.page} · Читать страницу <ArrowRight size={14}/></button>
         <div className="section-footer"><CTA onClick={()=>onAsk(number)}>Задать вопрос</CTA>{next&&<button className="outline-button" onClick={()=>go(`/section/${next.number}`)}>Следующая тема: {next.number} <ArrowRight size={17}/></button>}</div>
       </article>
     </div>
@@ -350,7 +369,8 @@ export function App(){
   let page;
   if(route==='/'||route==='/#how')page=<Home/>;
   else if(route==='/books')page=<Books/>;
-  else if(route==='/book/statistics'||route.startsWith('/book/statistics/'))page=<BookReader key={route} initialNumber={route.startsWith('/book/statistics/')?id:null}/>;
+  else if(route==='/book/statistics')page=<BookDetail/>;
+  else if(route.startsWith('/book/statistics/'))page=<BookReader key={route} initialNumber={/^\d+\.\d+$/.test(id)?id:null}/>;
   else if(route==='/topics')page=<Catalog/>;
   else if(route.startsWith('/chapter/'))page=<ChapterPage id={id}/>;
   else if(route.startsWith('/section/'))page=<SectionPage number={id} onAsk={number=>go(`/ask-topic/${number}`)}/>;

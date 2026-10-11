@@ -8,8 +8,8 @@
 - The student starts by finding a book chapter or topic, reads the available PeerUp material, and only then asks a mentor from that topic. Keep the topic library prominent on the home page and show clearly which sections have full lessons versus brief guides.
 - Keep copy direct and sparse across every page. Avoid repeating the same explanation, question text, source note, or call to action within a screen. Show one clear next action per step.
 - Keep a left sidebar modeled on the supplied reference: grouped labels, outline icons, generous rows, and a light pill for the active page. Use Russian labels and include only working destinations. On narrow screens, open it as a drawer from the header menu.
-- Name the library destination "Книги". Show available books as cover cards before students enter a book's table of contents; currently there is one book, McClave & Sincich's Statistics. Opening its card leads to the book reader.
-- The Statistics card opens an in-app PDF reader with the book's contents, page controls, zoom, and a route from each PeerUp topic to its printed page. The supplied PDF is staged locally at `public/books/statistics-12th-edition.pdf` and ignored by Git; deploy a rights-cleared copy through `VITE_STATISTICS_PDF_URL` for hosted reading.
+- Name the library destination "Книги". Show available books as cover cards; currently there is one book, McClave & Sincich's Statistics. Opening its card shows a short description without a table of contents, then a "Читать книгу" action opens the reader.
+- The in-app PDF reader has the book's contents, page controls, zoom, and a route from each PeerUp topic to its printed page. The supplied PDF is staged locally at `public/books/statistics-12th-edition.pdf` and ignored by Git; deploy a rights-cleared copy through `VITE_STATISTICS_PDF_URL` for hosted reading.
 
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
 
