@@ -69,26 +69,26 @@ function Header({menuOpen,onMenuToggle}){ return <header className="header"><Log
 function CTA({children,onClick,type='button',light=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick}>{children}<ArrowRight size={20}/></button>}
 
 function Home(){
-  const {chapters, sections, getChapter, getSection}=useCatalog();
+  const {sections, getChapter}=useCatalog();
   const [query,setQuery]=useState('');
   const normalized=query.trim().toLocaleLowerCase('ru');
-  const suggested=['1.1','2.2','2.4','2.5'].map(getSection);
-  const matches=normalized
-    ? sections.filter(section=>`${section.number} ${section.title} ${section.summary} ${getChapter(section.chapterId).title}`.toLocaleLowerCase('ru').includes(normalized)).slice(0,5)
-    : suggested;
-  return <>
-    <section className="hero home-hero"><div className="hero-copy">
-      <p className="course">Fundamental of Statistics · 1–2 курс</p>
-      <h1>Найди тему<br/>и изучи её.</h1>
-      <label htmlFor="hero-topic-search">Поиск по темам</label>
-      <div className="home-topic-search"><MagnifyingGlass size={22}/><input id="hero-topic-search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Например: среднее, вероятность или § 2.4"/></div>
-      <div className="home-topic-results" aria-label={normalized?'Найденные темы':'Темы для начала'}>
-        <p>{normalized?'Найденные темы':'Начни с темы'}</p>
-        {matches.length?matches.map(section=><button key={section.number} onClick={()=>go(`/section/${section.number}`)}><span>{section.number}</span><strong>{section.title}</strong><small>{hasReading(section)?'Есть материал':'Краткий ориентир'}</small><ArrowRight size={17}/></button>):<span className="home-no-results">Такая тема не найдена. Открой полное содержание.</span>}
+  const matches=normalized?sections.filter(section=>`${section.number} ${section.title} ${section.summary} ${getChapter(section.chapterId).title}`.toLocaleLowerCase('ru').includes(normalized)).slice(0,5):[];
+  return <main className="welcome-page">
+    <section className="welcome-hero">
+      <div className="welcome-copy">
+        <p className="welcome-kicker">ДОБРО ПОЖАЛОВАТЬ В PEERUP</p>
+        <h1>Учись в своём темпе.</h1>
+        <p className="welcome-lead">Выбирай книгу, изучай темы и спрашивай наставника, когда нужна помощь.</p>
+        <CTA onClick={()=>go('/books')}>Открыть книги</CTA>
       </div>
-      <div className="hero-buttons"><CTA onClick={()=>go('/books')}>Открыть книгу</CTA><span className="home-count">{chapters.length} глав · {sections.length} тем</span></div>
-    </div><div className="hero-visual"><img className="hero-photo" src="/assets/hero-statistics.png" alt="Учебная тетрадь со схемами по статистике"/><div className="hero-book-card"><BookOpen size={25}/><div><small>ОСНОВА КУРСА</small><strong>McClave & Sincich<br/>Statistics, 12th edition</strong></div></div></div></section>
-  </>;
+      <img className="welcome-photo" src="/assets/hero-study.png" alt="Открытая тетрадь на учебном столе"/>
+    </section>
+    <section className="welcome-find" aria-label="Поиск темы">
+      <div className="welcome-find-heading"><h2>Найти тему</h2><p>Поиск по доступным материалам</p></div>
+      <label className="welcome-search" htmlFor="welcome-topic-search"><MagnifyingGlass size={22}/><input id="welcome-topic-search" aria-label="Поиск темы" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Название или номер темы"/></label>
+      {normalized&&<div className="welcome-results" aria-live="polite">{matches.length?matches.map(section=><button key={section.number} type="button" onClick={()=>go(`/section/${section.number}`)}><span>{section.number}</span><strong>{section.title}</strong><small>{hasReading(section)?'Есть материал':'Краткий ориентир'}</small><ArrowRight size={17}/></button>):<p>Тема не найдена.</p>}</div>}
+    </section>
+  </main>;
 }
 
 function Books(){
