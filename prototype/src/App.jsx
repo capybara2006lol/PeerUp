@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft, BookOpen, BookBookmark, ChatCircleDots, ChatCircleText, CheckCircle, House, List, MagnifyingGlass, UsersThree, X } from '@phosphor-icons/react';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
 import { apiEnabled, createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, savedMentorKey, saveMentorKey } from './api';
 
@@ -30,6 +31,9 @@ const hasReading = section => Object.hasOwn(section, 'contentBody')
 const questionContext = (q, getSection) => q?.section && getSection(q.section)
   ? { title: `${q.section} · ${getSection(q.section).title}`, lead: getSection(q.section).summary, route: `/section/${q.section}` }
   : { title: getLesson(q?.lesson).title, lead: getLesson(q?.lesson).lead, route: `/lesson/${q?.lesson || 'mean'}` };
+const bookPdfUrl = import.meta.env.VITE_STATISTICS_PDF_URL || '/books/statistics-12th-edition.pdf';
+// The PDF includes 27 front-matter pages before the book's printed page 1.
+const pdfPageFor = section => section?.page ? Number(section.page) + 27 : 1;
 
 function Logo(){ return <button className="logo" onClick={()=>go('/')}>Peer<span>Up</span></button> }
 const sidebarGroups = [
@@ -95,9 +99,84 @@ function Books(){
       <section className="books-collection" aria-label="Книги по статистике">
         <div className="books-collection-head"><div><p className="eyebrow">FUNDAMENTAL OF STATISTICS</p><h2>Статистика</h2><p>1 книга</p></div><span className="books-level">1–2 курс</span></div>
         <div className="books-grid"><article className="book-card">
-          <button className="book-cover-button" type="button" onClick={()=>go('/topics')} aria-label="Открыть содержание книги Statistics"><img src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/></button>
-          <div className="book-card-body"><h3>Statistics</h3><p>James T. McClave · Terry Sincich</p><span>12-е издание · {chapters.length} глав · {sections.length} тем</span><button type="button" onClick={()=>go('/topics')}><BookOpen size={18}/>Открыть содержание</button></div>
+          <button className="book-cover-button" type="button" onClick={()=>go('/book/statistics')} aria-label="Читать книгу Statistics"><img src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/></button>
+          <div className="book-card-body"><h3>Statistics</h3><p>James T. McClave · Terry Sincich</p><span>12-е издание · {chapters.length} глав · {sections.length} тем</span><button type="button" onClick={()=>go('/book/statistics')}><BookOpen size={18}/>Читать книгу</button></div>
         </article></div>
+      </section>
+    </div>
+  </main>;
+}
+
+function PdfPage({document,page,zoom}){
+  const canvasRef=useRef(null);
+  const scrollRef=useRef(null);
+  const [error,setError]=useState('');
+  const [rendering,setRendering]=useState(true);
+  const [containerWidth,setContainerWidth]=useState(0);
+  useEffect(()=>{
+    const observer=new ResizeObserver(entries=>setContainerWidth(Math.round(entries[0].contentRect.width)));
+    observer.observe(scrollRef.current);
+    return ()=>observer.disconnect();
+  },[]);
+  useEffect(()=>{
+    let cancelled=false;
+    let renderTask;
+    setError('');
+    setRendering(true);
+    document.getPage(page).then(pdfPage=>{
+      if(cancelled)return;
+      const canvas=canvasRef.current;
+      const base=pdfPage.getViewport({scale:1});
+      const available=Math.max(200,containerWidth||canvas.parentElement.clientWidth-36);
+      const viewport=pdfPage.getViewport({scale:Math.min(2.6,available/base.width)*zoom});
+      const pixelRatio=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=Math.floor(viewport.width*pixelRatio);
+      canvas.height=Math.floor(viewport.height*pixelRatio);
+      canvas.style.width=`${viewport.width}px`;
+      canvas.style.height=`${viewport.height}px`;
+      renderTask=pdfPage.render({canvasContext:canvas.getContext('2d'),viewport,transform:pixelRatio===1?undefined:[pixelRatio,0,0,pixelRatio,0,0]});
+      return renderTask.promise;
+    }).then(()=>{if(!cancelled)setRendering(false)}).catch(problem=>{if(!cancelled&&problem.name!=='RenderingCancelledException'){setError('Не удалось показать страницу.');setRendering(false)}});
+    return ()=>{cancelled=true;renderTask?.cancel()};
+  },[document,page,zoom,containerWidth]);
+  return <div className="book-pdf-scroll" ref={scrollRef}>{error?<p role="alert">{error}</p>:<>{rendering&&<span className="book-pdf-loading">Загружаем страницу…</span>}<canvas key={`${page}-${zoom}-${containerWidth}`} ref={canvasRef} aria-label={`Страница ${page} книги Statistics`}/></>}</div>;
+}
+
+function BookReader({initialNumber=null}){
+  const {chapters, getSection}=useCatalog();
+  const initialSection=initialNumber?getSection(initialNumber):null;
+  const [openId,setOpenId]=useState(initialSection?.chapterId||1);
+  const [selectedNumber,setSelectedNumber]=useState(initialSection?.number||null);
+  const [page,setPage]=useState(pdfPageFor(initialSection));
+  const [zoom,setZoom]=useState(1);
+  const [pdfDoc,setPdfDoc]=useState(null);
+  const [pdfError,setPdfError]=useState(false);
+  useEffect(()=>{
+    let cancelled=false;
+    let loadingTask;
+    import('pdfjs-dist').then(pdfjs=>{
+      if(cancelled)return null;
+      pdfjs.GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
+      loadingTask=pdfjs.getDocument({url:bookPdfUrl});
+      return loadingTask.promise;
+    }).then(document=>{if(document&&!cancelled)setPdfDoc(document);else document?.destroy()}).catch(()=>{if(!cancelled)setPdfError(true)});
+    return ()=>{cancelled=true;loadingTask?.destroy()};
+  },[]);
+  const selected=selectedNumber?getSection(selectedNumber):null;
+  function openSection(section){setSelectedNumber(section.number);setPage(pdfPageFor(section))}
+  function turnPage(next){setSelectedNumber(null);setPage(Math.max(1,Math.min(pdfDoc?.numPages||904,next)))}
+  return <main className="book-reader-page">
+    <div className="book-reader-head"><button className="back" onClick={()=>go('/books')}><ArrowLeft size={18}/>К книгам</button><div><div><p className="eyebrow">MCCLAVE & SINCICH · 12-Е ИЗДАНИЕ</p><h1>Statistics</h1></div><button className="outline-button" onClick={()=>go('/topics')}>Темы на PeerUp <ArrowRight size={17}/></button></div></div>
+    <div className="book-reader-layout">
+      <aside className="book-reader-toc" aria-label="Содержание книги"><h2>Содержание</h2>{chapters.map(chapter=><div className="reader-chapter" key={chapter.id}>
+        <button className="reader-chapter-toggle" type="button" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span>{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><ArrowRight size={17}/></button>
+        {openId===chapter.id&&<div className="reader-section-list">{chapter.sections.map(section=><button type="button" key={section.number} className={selectedNumber===section.number?'is-selected':''} onClick={()=>openSection(section)}><span>{section.number}</span>{section.title}</button>)}</div>}
+      </div>)}</aside>
+      <section className="book-reader-content" aria-label="Страницы книги">
+        <div className="book-reader-toolbar"><div><strong>{selected?`§ ${selected.number} ${selected.title}`:'Книга Statistics'}</strong><span>{selected?`Печатная страница ${selected.page}`:'Выберите тему в содержании или листайте книгу'}</span></div>{selected&&<button type="button" onClick={()=>go(`/section/${selected.number}`)}>Объяснение и вопрос <ArrowRight size={16}/></button>}</div>
+        {pdfDoc&&<div className="book-page-controls"><div><button type="button" aria-label="Предыдущая страница" disabled={page<=1} onClick={()=>turnPage(page-1)}><ArrowLeft size={17}/></button><span className="book-page-count">Страница {page} из {pdfDoc.numPages}</span><span className="book-page-count-short">{page} / {pdfDoc.numPages}</span><button type="button" aria-label="Следующая страница" disabled={page>=pdfDoc.numPages} onClick={()=>turnPage(page+1)}><ArrowRight size={17}/></button></div><div><button type="button" aria-label="Уменьшить масштаб" disabled={zoom<=.75} onClick={()=>setZoom(value=>Math.max(.75,value-.25))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" aria-label="Увеличить масштаб" disabled={zoom>=2.5} onClick={()=>setZoom(value=>Math.min(2.5,value+.25))}>+</button></div></div>}
+        {pdfError?<div className="book-reader-state"><p>PDF пока недоступен здесь.</p><button className="outline-button" onClick={()=>go('/topics')}>Открыть содержание <ArrowRight size={17}/></button></div>:pdfDoc?<PdfPage document={pdfDoc} page={page} zoom={zoom}/>:<div className="book-reader-state">Открываем книгу…</div>}
+        {pdfDoc&&<a className="book-reader-open" href={`${bookPdfUrl}#page=${page}`} target="_blank" rel="noreferrer">Открыть оригинал PDF <ArrowRight size={15}/></a>}
       </section>
     </div>
   </main>;
@@ -120,7 +199,7 @@ function Catalog(){
     <label className="catalog-search"><MagnifyingGlass size={23}/><span className="sr-only">Поиск темы</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти тему: медиана, вероятность, p-value…"/></label>
     <div className="catalog-main compact-catalog">{normalized ? <>{matches.length ? <div className="search-results">{matches.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>{getChapter(section.chapterId).title}</em></span><ArrowRight size={20}/></button>)}</div> : <div className="catalog-empty">Тема не найдена.</div>}</> : chapters.map(chapter=><section className="chapter-card" key={chapter.id}><button className="chapter-toggle" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span className="chapter-index">{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><small>{chapter.sections.length} тем</small><ArrowRight size={19}/></button>{openId===chapter.id&&<div className="chapter-sections">{chapter.sections.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong>{hasReading(section)&&<em>Есть материал</em>}</span><ArrowRight size={19}/></button>)}</div>}</section>)}
     </div>
-    <p className="catalog-reference">По книге McClave & Sincich, <i>Statistics</i>, 12th edition. Текст книги в приложении не опубликован.</p>
+    <p className="catalog-reference">По книге McClave & Sincich, <i>Statistics</i>, 12th edition. Оригинал можно читать в разделе «Книги».</p>
   </main>;
 }
 
@@ -149,7 +228,7 @@ function SectionPage({number,onAsk}){
         <p className="eyebrow">§ {number} · {reading?'Материал':'Краткое описание'}</p>
         <h1>{section.title}</h1>
         {reading ? <div className="section-reading"><p>{reading}</p>{lesson&&<button className="outline-button" onClick={()=>go(`/lesson/${lessonId}`)}>Проверить себя <ArrowRight size={17}/></button>}</div> : <div className="section-reading"><p>{section.summary}</p><p className="pending-note">Подробный урок готовится.</p></div>}
-        <p className="source-note">Книга: McClave & Sincich, § {number}, с. {section.page}</p>
+        <button className="source-note book-source-link" type="button" onClick={()=>go(`/book/statistics/${number}`)}>Книга: McClave & Sincich, § {number}, с. {section.page} · Читать страницу <ArrowRight size={14}/></button>
         <div className="section-footer"><CTA onClick={()=>onAsk(number)}>Задать вопрос</CTA>{next&&<button className="outline-button" onClick={()=>go(`/section/${next.number}`)}>Следующая тема: {next.number} <ArrowRight size={17}/></button>}</div>
       </article>
     </div>
@@ -271,6 +350,7 @@ export function App(){
   let page;
   if(route==='/'||route==='/#how')page=<Home/>;
   else if(route==='/books')page=<Books/>;
+  else if(route==='/book/statistics'||route.startsWith('/book/statistics/'))page=<BookReader key={route} initialNumber={route.startsWith('/book/statistics/')?id:null}/>;
   else if(route==='/topics')page=<Catalog/>;
   else if(route.startsWith('/chapter/'))page=<ChapterPage id={id}/>;
   else if(route.startsWith('/section/'))page=<SectionPage number={id} onAsk={number=>go(`/ask-topic/${number}`)}/>;
