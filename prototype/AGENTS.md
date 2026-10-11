@@ -11,6 +11,7 @@
 - Keep a left sidebar modeled on the supplied reference: grouped labels, outline icons, generous rows, and a light pill for the active page. Use Russian labels and include only working destinations. On narrow screens, open it as a drawer from the header menu.
 - Name the library destination "Книги". Show available books as cover cards; currently there is one book, McClave & Sincich's Statistics. Opening its card shows a short description without a table of contents, then a "Читать книгу" action opens the reader.
 - "Читать книгу" opens the PDF directly in a full-screen reader with page and zoom controls, without a separate table-of-contents panel or the site navigation. Each PeerUp topic can jump to its printed page. The supplied PDF is staged locally at `public/books/statistics-12th-edition.pdf` and ignored by Git; deploy a rights-cleared copy through `VITE_STATISTICS_PDF_URL` for hosted reading.
+- Authentication has four roles: student/question asker, mentor, teacher, and superadmin. Students register themselves; privileged roles are assigned by the superadmin. Questions belong to the signed-in student, while mentor and teacher share the answer workspace.
 
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
 

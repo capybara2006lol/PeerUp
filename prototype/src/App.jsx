@@ -2,17 +2,14 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft, BookOpen, BookBookmark, ChatCircleDots, ChatCircleText, CheckCircle, House, List, MagnifyingGlass, UsersThree, X } from '@phosphor-icons/react';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
-import { apiEnabled, createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, savedMentorKey, saveMentorKey } from './api';
+import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole } from './api';
+import { AccessGate, AdminUsers, AuthPage, canAnswer, roleLabels } from './AuthUI';
 
 const lessons = [
   { id:'intro', title:'Что такое описательная статистика?', lead:'Как превратить набор чисел в понятную картину.', body:'Описательная статистика помогает увидеть типичное значение, разброс и необычные наблюдения. Она не объясняет причину результата, но помогает задать правильные вопросы.', quiz:'Что помогает заметить необычное значение?', choices:['Распределение данных','Название курса','Цвет таблицы'], right:0 },
   { id:'mean', title:'Среднее и медиана: в чём разница?', lead:'Две характеристики центра данных, которые могут сильно отличаться.', body:'Пять студентов решали задачу 2, 3, 3, 4 и 18 минут. Среднее время: (2 + 3 + 3 + 4 + 18) ÷ 5 = 6 минут. Медиана — число в середине упорядоченного ряда: 3 минуты. Значение 18 повышает среднее, но не меняет медиану.', quiz:'Для набора 1, 2, 2, 3, 10 чему равны среднее и медиана?', choices:['Среднее 3,6; медиана 2','Среднее 2; медиана 3,6','Среднее 10; медиана 2'], right:0 },
   { id:'spread', title:'Разброс данных', lead:'Почему одного среднего недостаточно.', body:'В двух группах средний балл может быть одинаковым. Но если в первой все набрали около 70, а во второй часть получила 40 и часть 100, группы сильно различаются. Размах и стандартное отклонение помогают описать эту разницу.', quiz:'У какой группы разброс больше?', choices:['68, 70, 72','40, 70, 100','Одинаковый'], right:1 },
   { id:'charts', title:'Как читать графики и диаграммы', lead:'Подписи, масштаб и форма распределения.', body:'Сначала проверь подписи осей и единицы измерения. Гистограмма показывает, как часто значения попадают в интервалы. Изменение во времени удобнее читать по линии, а распределение — по гистограмме.', quiz:'Что проверить перед сравнением столбцов?', choices:['Цвет заголовка','Масштаб и подписи осей','Имя автора'], right:1 },
-];
-const initialQuestions = [
-  {id:'demo-1',lesson:'mean',text:'Почему среднее равно 6, если большинство значений меньше 5? У меня данные 2, 3, 3, 4, 18.',answer:''},
-  {id:'demo-2',lesson:'charts',text:'Как выбрать подходящее число интервалов для гистограммы?',answer:''},
 ];
 const routeNow = () => decodeURIComponent(location.hash.slice(1) || '/');
 const go = (path) => { location.hash = path; scrollTo(0,0); };
@@ -36,25 +33,26 @@ const bookPdfUrl = import.meta.env.VITE_STATISTICS_PDF_URL || '/books/statistics
 const pdfPageFor = section => section?.page ? Number(section.page) + 27 : 1;
 
 function Logo(){ return <button className="logo" onClick={()=>go('/')}>Peer<span>Up</span></button> }
-const sidebarGroups = [
+const sidebarGroups = user => [
   { label: 'ОСНОВНОЕ', items: [
     { id: 'home', label: 'Главная', path: '/', icon: House },
     { id: 'topics', label: 'Книги', path: '/books', icon: BookBookmark },
   ] },
-  { label: 'ОБУЧЕНИЕ', items: [
+  ...(user?.role === 'STUDENT' ? [{ label: 'ОБУЧЕНИЕ', items: [
     { id: 'questions', label: 'Мои вопросы', path: '/my-questions', icon: ChatCircleDots },
-  ] },
-  { label: 'СВЯЗЬ', items: [
-    { id: 'mentor', label: 'Наставникам', path: '/mentor', icon: UsersThree },
-  ] },
+  ] }] : []),
+  ...(canAnswer(user?.role) ? [{ label: 'РАБОТА', items: [
+    { id: 'mentor', label: 'Вопросы студентов', path: '/mentor', icon: UsersThree },
+    ...(user.role === 'SUPERADMIN' ? [{ id: 'admin', label: 'Пользователи', path: '/admin/users', icon: UsersThree }] : []),
+  ] }] : []),
 ];
 const activeNav = route => route === '/' ? 'home' : route.startsWith('/mentor') ? 'mentor'
-  : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : 'topics';
-function Sidebar({route,open,onClose}) {
+  : route.startsWith('/admin') ? 'admin' : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : 'topics';
+function Sidebar({route,open,onClose,user}) {
   const selected=activeNav(route);
   return <aside id="peerup-sidebar" className={'app-sidebar'+(open?' is-open':'')} aria-label="Основная навигация">
     <div className="sidebar-mobile-head"><span>Навигация</span><button type="button" onClick={onClose} aria-label="Закрыть меню"><X size={23}/></button></div>
-    <nav>{sidebarGroups.map(group=><div className="sidebar-group" key={group.label}>
+    <nav>{sidebarGroups(user).map(group=><div className="sidebar-group" key={group.label}>
       <p className="sidebar-group-label">{group.label}</p>
       {group.items.map(item=>{
         const Icon=item.icon;
@@ -65,7 +63,7 @@ function Sidebar({route,open,onClose}) {
     </div>)}</nav>
   </aside>;
 }
-function Header({menuOpen,onMenuToggle}){ return <header className="header"><Logo/><button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button></header> }
+function Header({menuOpen,onMenuToggle,user,onLogout}){ return <header className="header"><Logo/><div className="header-actions">{user?<><div className="header-user"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></div><button type="button" onClick={onLogout}>Выйти</button></>:<button type="button" onClick={()=>go('/login')}>Войти</button>}<button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button></div></header> }
 function CTA({children,onClick,type='button',light=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick}>{children}<ArrowRight size={20}/></button>}
 
 function Home(){
@@ -287,104 +285,122 @@ function StudentQuestion({question}){const {getSection}=useCatalog();if(!questio
 function MentorQueue({questions}){const {getSection}=useCatalog();const open=questions.filter(question=>!question.answer);const [id,setId]=useState(open[0]?.id);const selected=open.find(question=>question.id===id)||open[0];return <main className="page"><h1>Вопросы студентов</h1><div className="mentor-layout"><div className="rows">{open.length?open.map(question=><button key={question.id} className={'mentor-row '+(selected?.id===question.id?'selected':'')} onClick={()=>setId(question.id)}><small>{questionContext(question,getSection).title}</small><h2>{short(question.text)}</h2><ArrowRight size={22}/></button>):<div className="empty"><CheckCircle size={35}/><h2>Новых вопросов нет</h2></div>}</div>{selected&&<aside className="blue-panel mentor-preview"><span className="pill">{questionContext(selected,getSection).title}</span><p>{selected.text}</p><button className="link" onClick={()=>go(questionContext(selected,getSection).route)}>Открыть тему <ArrowRight size={18}/></button><CTA onClick={()=>go('/mentor/question/'+selected.id)}>Ответить</CTA></aside>}</div></main>}
 function MentorAnswer({question,onAnswer}){const {getSection}=useCatalog();const [answer,setAnswer]=useState('');const [error,setError]=useState('');if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;async function submit(event){event.preventDefault();if(answer.trim().length<25){setError('Напиши ответ подробнее.');return}try{await onAnswer(question.id,answer.trim())}catch(problem){setError(problem.message)}}return <main className="page"><button className="back" onClick={()=>go('/mentor')}><ArrowLeft size={18}/>Все вопросы</button><div className="form-layout single"><div><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Ответ студенту</h1><div className="student-message">{question.text}</div><button className="link" onClick={()=>go(questionContext(question,getSection).route)}>Открыть тему <ArrowRight size={18}/></button><form className="form" onSubmit={submit}><label htmlFor="answer-text">Ответ</label><textarea id="answer-text" rows="8" value={answer} onChange={event=>setAnswer(event.target.value)} placeholder="Объясни решение и следующий шаг"/>{error&&<p role="alert" className="error">{error}</p>}<CTA type="submit">Отправить ответ</CTA></form></div></div></main>}
 
-function MentorGate({onUnlock}) {
-  const [key,setKey]=useState('');
-  const [error,setError]=useState('');
-  const [busy,setBusy]=useState(false);
-  async function submit(event) {
-    event.preventDefault();
-    setBusy(true);
-    setError('');
-    try { await onUnlock(key.trim()); }
-    catch (problem) { setError(problem.message); }
-    finally { setBusy(false); }
-  }
-  return <main className="page compact"><h1>Кабинет наставника</h1><form className="form mentor-gate" onSubmit={submit}><label htmlFor="mentor-key">Код наставника</label><input id="mentor-key" type="password" autoComplete="off" value={key} onChange={event=>setKey(event.target.value)} required/>{error&&<p className="error" role="alert">{error}</p>}<CTA type="submit">{busy?'Проверяем…':'Открыть вопросы'}</CTA></form></main>;
-}
-
 export function App(){
   const [catalog,setCatalog]=useState(()=>makeCatalog(initialChapters));
   const [route,setRoute]=useState(routeNow);
   const [navOpen,setNavOpen]=useState(false);
   const [draft,setDraft]=useState('');
   const [askLesson,setAskLesson]=useState('mean');
-  const [questions,setQuestions]=useState(apiEnabled?[]:initialQuestions);
-  const [mentorQuestions,setMentorQuestions]=useState(apiEnabled?[]:initialQuestions);
-  const [mentorKey,setMentorKey]=useState(apiEnabled?savedMentorKey():'');
+  const [questions,setQuestions]=useState([]);
+  const [mentorQuestions,setMentorQuestions]=useState([]);
+  const [users,setUsers]=useState([]);
+  const [user,setUser]=useState(null);
+  const [authReady,setAuthReady]=useState(!savedToken());
+  const [returnTo,setReturnTo]=useState('');
   const [apiError,setApiError]=useState('');
   const [catalogError,setCatalogError]=useState('');
   useEffect(()=>{
-    if(!apiEnabled)return;
     let active=true;
     loadCatalog().then(chapters=>{if(active){setCatalog(makeCatalog(chapters));setCatalogError('')}})
       .catch(problem=>{if(active)setCatalogError(problem.message)});
     return ()=>{active=false};
   },[]);
+  useEffect(()=>{
+    let active=true;
+    loadMe().then(account=>{if(active)setUser(account)}).catch(()=>{if(active)setUser(null)})
+      .finally(()=>{if(active)setAuthReady(true)});
+    return ()=>{active=false};
+  },[]);
+  useEffect(()=>{
+    const expired=()=>{setUser(null);setQuestions([]);setMentorQuestions([]);setUsers([])};
+    addEventListener('peerup:auth-expired',expired);
+    return ()=>removeEventListener('peerup:auth-expired',expired);
+  },[]);
   useEffect(()=>{const fn=()=>setRoute(routeNow());addEventListener('hashchange',fn);return()=>removeEventListener('hashchange',fn)},[]);
   useEffect(()=>{if(!navOpen)return;const close=event=>{if(event.key==='Escape')setNavOpen(false)};addEventListener('keydown',close);return()=>removeEventListener('keydown',close)},[navOpen]);
   useEffect(()=>{
-    if(!apiEnabled||!(route==='/my-questions'||route.startsWith('/question/')))return;
+    if(user?.role!=='STUDENT'||!(route==='/my-questions'||route.startsWith('/question/')))return;
     let active=true;
     loadStudentQuestions().then(items=>{if(active){setQuestions(items);setApiError('')}}).catch(problem=>{if(active)setApiError(problem.message)});
     return ()=>{active=false};
-  },[route]);
+  },[route,user?.id]);
   useEffect(()=>{
-    if(!apiEnabled||!mentorKey||!route.startsWith('/mentor'))return;
+    if(!canAnswer(user?.role)||!route.startsWith('/mentor'))return;
     let active=true;
-    loadMentorQuestions(mentorKey).then(items=>{if(active){setMentorQuestions(items);setApiError('')}}).catch(problem=>{
-      if(!active)return;
-      if(problem.message==='Неверный код наставника.'){saveMentorKey('');setMentorKey('')}
-      setApiError(problem.message);
-    });
+    loadMentorQuestions().then(items=>{if(active){setMentorQuestions(items);setApiError('')}}).catch(problem=>{if(active)setApiError(problem.message)});
     return ()=>{active=false};
-  },[route,mentorKey]);
+  },[route,user?.id,user?.role]);
+  useEffect(()=>{
+    if(user?.role!=='SUPERADMIN'||route!=='/admin/users')return;
+    let active=true;
+    loadUsers().then(items=>{if(active){setUsers(items);setApiError('')}}).catch(problem=>{if(active)setApiError(problem.message)});
+    return ()=>{active=false};
+  },[route,user?.id,user?.role]);
   const id=route.split('/').at(-1);
   const question=(route.startsWith('/mentor/question/')?mentorQuestions:questions).find(q=>q.id===id);
   function ask(id){setDraft('');setAskLesson(id);go('/ask')}
   async function send(text,lesson,section){
-    const item=apiEnabled?await createQuestion({text,lesson,section}):{id:'q-'+Date.now(),text,lesson,section,answer:''};
+    const item=await createQuestion({text,lesson,section});
     setQuestions(q=>[item,...q]);
     setDraft('');
     go('/question/'+item.id);
   }
   async function answer(id,text){
-    if(apiEnabled){
-      const item=await answerQuestion(id,text,mentorKey);
-      setMentorQuestions(q=>q.filter(question=>question.id!==id));
-      setQuestions(q=>q.map(question=>question.id===id?item:question));
-      go('/mentor');
-    }else{
-      setQuestions(q=>q.map(item=>item.id===id?{...item,answer:text}:item));
-      go('/question/'+id);
-    }
+    const item=await answerQuestion(id,text);
+    setMentorQuestions(q=>q.filter(question=>question.id!==id));
+    setQuestions(q=>q.map(question=>question.id===id?item:question));
+    go('/mentor');
   }
-  async function unlockMentor(key){
-    const items=await loadMentorQuestions(key);
-    saveMentorKey(key);
-    setMentorKey(key);
-    setMentorQuestions(items);
+  async function signIn(fields){
+    const account=route==='/register'?await register(fields):await login(fields);
+    setUser(account);
+    setAuthReady(true);
     setApiError('');
+    const destination=returnTo||(account.role==='SUPERADMIN'?'/admin/users':canAnswer(account.role)?'/mentor':'/books');
+    setReturnTo('');
+    go(destination);
+  }
+  async function signOut(){
+    try { await logout(); } catch { /* The local token is cleared even if the server is offline. */ }
+    setUser(null);
+    setQuestions([]);
+    setMentorQuestions([]);
+    setUsers([]);
+    setApiError('');
+    go('/');
+  }
+  async function updateRole(userId,role){
+    const changed=await changeUserRole(userId,role);
+    setUsers(items=>items.map(item=>item.id===userId?changed:item));
+  }
+  function gated(view,allowed,title){
+    if(!authReady)return <main className="auth-page">Проверяем вход…</main>;
+    if(!user)return <AccessGate title={title} onLogin={()=>{setReturnTo(route);go('/login')}} onBooks={()=>go('/books')}/>;
+    if(!allowed)return <AccessGate denied onBooks={()=>go('/books')}/>;
+    return view;
   }
   let page;
   if(route==='/'||route==='/#how')page=<Home/>;
+  else if(route==='/login'||route==='/register')page=<AuthPage key={route} mode={route==='/register'?'register':'login'} onSubmit={signIn} onSwitch={()=>go(route==='/register'?'/login':'/register')}/>;
   else if(route==='/books')page=<Books/>;
   else if(route==='/book/statistics')page=<BookDetail/>;
   else if(route.startsWith('/book/statistics/'))page=<BookReader key={route} initialNumber={/^\d+\.\d+$/.test(id)?id:null}/>;
   else if(route==='/topics')page=<Catalog/>;
   else if(route.startsWith('/chapter/'))page=<ChapterPage id={id}/>;
   else if(route.startsWith('/section/'))page=<SectionPage number={id} onAsk={number=>go(`/ask-topic/${number}`)}/>;
-  else if(route.startsWith('/ask-topic/'))page=<AskTopic key={id} number={id} onSend={send}/>;
+  else if(route.startsWith('/ask-topic/'))page=gated(<AskTopic key={id} number={id} onSend={send}/>,user?.role==='STUDENT','Войди, чтобы задать вопрос');
   else if(route.startsWith('/lesson/'))page=<Lesson id={id} onAsk={ask}/>;
-  else if(route==='/ask')page=<Ask draft={draft} lessonId={askLesson} onSend={send}/>;
-  else if(route==='/my-questions')page=<MyQuestions questions={questions}/>;
-  else if(route.startsWith('/question/'))page=<StudentQuestion question={question}/>;
-  else if(route==='/mentor')page=apiEnabled&&!mentorKey?<MentorGate onUnlock={unlockMentor}/>:<MentorQueue questions={apiEnabled?mentorQuestions:questions}/>;
-  else if(route.startsWith('/mentor/question/'))page=apiEnabled&&!mentorKey?<MentorGate onUnlock={unlockMentor}/>:<MentorAnswer question={question} onAnswer={answer}/>;
+  else if(route==='/ask')page=gated(<Ask draft={draft} lessonId={askLesson} onSend={send}/>,user?.role==='STUDENT','Войди, чтобы задать вопрос');
+  else if(route==='/my-questions')page=gated(<MyQuestions questions={questions}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопросы');
+  else if(route.startsWith('/question/'))page=gated(<StudentQuestion question={question}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопрос');
+  else if(route==='/mentor')page=gated(<MentorQueue questions={mentorQuestions}/>,canAnswer(user?.role),'Войди, чтобы ответить студентам');
+  else if(route.startsWith('/mentor/question/'))page=gated(<MentorAnswer question={question} onAnswer={answer}/>,canAnswer(user?.role),'Войди, чтобы ответить студенту');
+  else if(route==='/admin/users')page=gated(<AdminUsers users={users} currentId={user?.id} onChange={updateRole}/>,user?.role==='SUPERADMIN','Войди, чтобы управлять ролями');
   else page=<Catalog/>;
   const pdfRoute=route.startsWith('/book/statistics/');
   return <CatalogContext.Provider value={catalog}><div className={'app-shell'+(pdfRoute?' pdf-mode':'')}>
-    {!pdfRoute&&<Sidebar route={route} open={navOpen} onClose={()=>setNavOpen(false)}/>}
+    {!pdfRoute&&<Sidebar route={route} open={navOpen} onClose={()=>setNavOpen(false)} user={user}/>}
     {!pdfRoute&&navOpen&&<button type="button" className="sidebar-backdrop" onClick={()=>setNavOpen(false)} aria-label="Закрыть меню"/>}
-    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)}/>}{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
+    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut}/>}{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
   </div></CatalogContext.Provider>;
 }

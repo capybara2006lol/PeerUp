@@ -1,57 +1,55 @@
 export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
-export const apiEnabled = Boolean(apiBaseUrl);
+const tokenKey = 'peerup.authToken';
 
-const studentStorageKey = 'peerup.studentId';
-const mentorStorageKey = 'peerup.mentorKey';
-const previousStudentStorageKey = 'mindboost.studentId';
-const previousMentorStorageKey = 'mindboost.mentorKey';
+export const savedToken = () => sessionStorage.getItem(tokenKey);
+export const clearToken = () => sessionStorage.removeItem(tokenKey);
 
-function migrateStorage(storage, key, previousKey) {
-  const value = storage.getItem(key) || storage.getItem(previousKey);
-  if (value && !storage.getItem(key)) storage.setItem(key, value);
-  if (value) storage.removeItem(previousKey);
-  return value;
-}
-
-export function studentId() {
-  let id = migrateStorage(localStorage, studentStorageKey, previousStudentStorageKey);
-  if (!id) {
-    id = crypto.randomUUID();
-    localStorage.setItem(studentStorageKey, id);
-  }
-  return id;
-}
-
-export const savedMentorKey = () => migrateStorage(sessionStorage, mentorStorageKey, previousMentorStorageKey) || '';
-export function saveMentorKey(key) {
-  sessionStorage.removeItem(previousMentorStorageKey);
-  if (key) sessionStorage.setItem(mentorStorageKey, key);
-  else sessionStorage.removeItem(mentorStorageKey);
-}
-
-async function request(path, { mentorKey, ...options } = {}) {
+async function request(path, options = {}) {
+  const token = savedToken();
   const headers = { 'Content-Type': 'application/json', ...options.headers };
-  if (mentorKey) headers['X-Mentor-Key'] = mentorKey;
+  if (token) headers.Authorization = `Bearer ${token}`;
   let response;
   try {
-    response = await fetch(`${apiBaseUrl}/api/v1${path}`, { ...options, headers });
+    response = await fetch(`${apiBaseUrl}/api/v1${path}`, { ...options, headers, cache: 'no-store' });
   } catch {
     throw new Error('Нет соединения с сервером PeerUp. Попробуй ещё раз позже.');
   }
   if (!response.ok) {
-    if (response.status === 401) throw new Error('Неверный код наставника.');
+    if (response.status === 401 && token && !path.startsWith('/auth/login')) {
+      clearToken();
+      dispatchEvent(new Event('peerup:auth-expired'));
+    }
+    if (response.status === 401) throw new Error('Неверный email или пароль либо срок входа истёк.');
+    if (response.status === 403) throw new Error('Для этой страницы нет доступа.');
+    if (response.status === 409) throw new Error('Этот адрес уже зарегистрирован или действие недоступно.');
     throw new Error(`Сервер не смог выполнить запрос (${response.status}).`);
   }
-  return response.json();
+  return response.status === 204 ? null : response.json();
 }
 
-export const loadStudentQuestions = () => request(`/questions?studentId=${encodeURIComponent(studentId())}`);
+function rememberAuth(response) {
+  sessionStorage.setItem(tokenKey, response.token);
+  return response.user;
+}
+
+export const register = fields => request('/auth/register', { method: 'POST', body: JSON.stringify(fields) }).then(rememberAuth);
+export const login = fields => request('/auth/login', { method: 'POST', body: JSON.stringify(fields) }).then(rememberAuth);
+export const loadMe = () => savedToken() ? request('/auth/me') : Promise.resolve(null);
+export async function logout() {
+  try { if (savedToken()) await request('/auth/logout', { method: 'POST' }); }
+  finally { clearToken(); }
+}
+
 export const loadCatalog = () => request('/chapters');
+export const loadStudentQuestions = () => request('/questions');
 export const createQuestion = ({ text, lesson, section }) => request('/questions', {
-  method: 'POST',
-  body: JSON.stringify({ studentId: studentId(), text, lesson, section }),
+  method: 'POST', body: JSON.stringify({ text, lesson, section }),
 });
-export const loadMentorQuestions = key => request('/mentor/questions', { mentorKey: key });
-export const answerQuestion = (id, answer, key) => request(`/mentor/questions/${id}/answer`, {
-  method: 'POST', mentorKey: key, body: JSON.stringify({ answer }),
+export const loadMentorQuestions = () => request('/mentor/questions');
+export const answerQuestion = (id, answer) => request(`/mentor/questions/${id}/answer`, {
+  method: 'POST', body: JSON.stringify({ answer }),
+});
+export const loadUsers = () => request('/admin/users');
+export const changeUserRole = (id, role) => request(`/admin/users/${id}/role`, {
+  method: 'PATCH', body: JSON.stringify({ role }),
 });
