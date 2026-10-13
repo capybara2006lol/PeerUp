@@ -1,0 +1,43 @@
+.mentor-feature-page{max-width:1280px}
+.mentor-feature-page>h1{max-width:900px}
+.feature-intro{max-width:750px;color:#5c6a85;font-size:17px;line-height:1.55;margin:0 0 32px}
+.leaderboard-list{border-top:1px solid #dce3ee;max-width:1000px}
+.leaderboard-row{display:flex;align-items:center;gap:20px;padding:20px 4px;border-bottom:1px solid #dce3ee}
+.leaderboard-rank{display:grid;place-items:center;width:43px;height:43px;flex:none;border-radius:50%;background:#edf3ff;color:#1955bf;font-weight:800}
+.leaderboard-row:first-child .leaderboard-rank{background:#fff1cf;color:#775200}
+.leaderboard-person{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.leaderboard-person strong{color:#0a1640;font-size:19px}
+.leaderboard-person span,.feature-muted{color:#6c7891;font-size:14px}
+.leaderboard-points{display:flex;align-items:center;gap:5px;color:#1955bf;white-space:nowrap}
+.leaderboard-row .outline-button{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.feature-empty{padding:35px;border:1px dashed #c9d5e8;border-radius:12px;color:#61708d;max-width:750px}
+.mentor-score-card{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:850px;padding:20px 24px;margin:0 0 28px;border:1px solid #d5e3fa;border-radius:13px;background:#f3f7ff}
+.mentor-score-card>div{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.mentor-score-card strong{color:#0a1640;font-size:29px}.mentor-score-card strong small{font-size:16px}
+.mentor-score-card>div>span:last-child{color:#687796;font-size:14px}.mentor-score-card .eyebrow{font-size:11px}
+.lesson-request-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:26px;align-items:start}
+.feature-card{padding:27px;border:1px solid #dde5f1;border-radius:15px;background:#fff;box-shadow:0 6px 20px rgba(14,36,80,.035)}
+.feature-card h2{font-size:27px;margin:0 0 18px;color:#091641}
+.lesson-request-form{max-width:none}.lesson-request-form>label{margin-top:12px!important;font-size:14px}
+.lesson-request-form>label span{color:#7a859d;font-weight:400}
+.lesson-request-form input[type="datetime-local"]{width:100%;min-height:49px;padding:10px 14px;border:1px solid #bdcbe0;border-radius:9px;color:#0b1742;background:#fff}
+.lesson-request-form .cta{margin-top:20px}
+.lesson-request-item{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:15px 0;border-top:1px solid #e2e8f2}
+.lesson-request-item strong,.mentor-lesson-head strong{font-size:16px;color:#0a1640}
+.lesson-request-item>span:not(.lesson-status),.mentor-lesson-head>div>span{display:flex;align-items:center;gap:7px;color:#6e7b95;font-size:14px}
+.lesson-status{display:inline-flex;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#ecf2ff;color:#315ba8}
+.lesson-status.accepted{background:#e8f6ed;color:#26724a}.lesson-status.declined{background:#f9eceb;color:#a1443e}
+.lesson-request-item p,.mentor-lesson-item p{margin:5px 0;color:#5b6985;line-height:1.55;overflow-wrap:anywhere}
+.lesson-request-item a,.mentor-lesson-item a{color:#1956c3}
+.feature-success{color:#28744d;margin:14px 0 0}
+.mentor-lesson-item{max-width:900px;margin:0 0 15px}
+.mentor-lesson-head{display:flex;align-items:start;justify-content:space-between;gap:18px}
+.mentor-lesson-head>div{display:flex;flex-direction:column;gap:9px}
+.mentor-lesson-actions{display:flex;align-items:center;gap:12px;margin-top:19px}
+.mentor-lesson-actions .cta{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:900px){.lesson-request-layout{grid-template-columns:1fr}.leaderboard-row{flex-wrap:wrap}.leaderboard-person{flex-basis:60%}}
+@media(max-width:600px){.leaderboard-points{margin-left:62px}.leaderboard-row .outline-button{margin-left:auto}.mentor-score-card{align-items:flex-start;flex-direction:column}.mentor-lesson-head{flex-direction:column}.feature-card{padding:20px}}
+.ask-lesson-option{margin:19px 0 0;color:#65738e;font-size:14px}.ask-lesson-option .link{display:inline-flex;align-items:center;gap:5px;margin-left:5px}
+.question-next-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:24px}
+.question-next-actions .outline-button{display:inline-flex;align-items:center;gap:7px}
+.answer-points-note{color:#637391;font-size:13px;margin:13px 0 0}

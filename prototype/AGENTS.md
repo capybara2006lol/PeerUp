@@ -17,6 +17,8 @@
 - Keep "Задать вопрос" visible as a sidebar destination for guests and students. The form lets a signed-in student choose a chapter and topic; links from a topic or lesson preselect that topic. Submitted questions remain attached to the selected section.
 - On each topic page, do not display the short PeerUp summary/lesson paragraph as reading material. Show a prominent direct link to that topic's printed page in the PDF, then let the student ask a question. Hide the demonstrative one-question "Проверь себя" CTA from topic pages until real topic-specific exercises are ready.
 - Keep the PDF reader's chapter and topic selectors visible, matching the selection flow in the question form. Selecting a chapter jumps to its first topic; selecting a topic jumps to its mapped PDF page. Keep the selectors aligned with the current topic when the reader changes pages manually.
+- Free topic questions flow to approved mentors and teachers. The first answer earns its author 10 points; a public mentor leaderboard shows points and answer counts. Prevent duplicate rewards for the same question.
+- Individual Zoom lessons are a distinct paid-service path. For this MVP, students send a lesson request with mentor, topic, and preferred time; mentors accept or decline it. Price, payment, and automatic Zoom links are not configured yet, so the UI must not claim a lesson is paid or scheduled automatically.
 
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
 

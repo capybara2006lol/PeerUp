@@ -61,6 +61,14 @@ export const loadMentorQuestions = () => request('/mentor/questions');
 export const answerQuestion = (id, answer) => request(`/mentor/questions/${id}/answer`, {
   method: 'POST', body: JSON.stringify({ answer }),
 });
+export const loadMentorLeaderboard = () => request('/mentors/leaderboard');
+export const loadMyMentorScore = () => request('/mentor/score');
+export const loadStudentLessonRequests = () => request('/lesson-requests');
+export const createLessonRequest = fields => request('/lesson-requests', {
+  method: 'POST', body: JSON.stringify(fields),
+});
+export const loadMentorLessonRequests = () => request('/mentor/lesson-requests');
+export const decideLessonRequest = (id, decision) => request(`/mentor/lesson-requests/${id}/${decision}`, { method: 'POST' });
 export const loadUsers = () => request('/admin/users');
 export const changeUserRole = (id, role) => request(`/admin/users/${id}/role`, {
   method: 'PATCH', body: JSON.stringify({ role }),
