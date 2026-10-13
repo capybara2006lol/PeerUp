@@ -19,6 +19,7 @@
 - Keep the PDF reader's chapter and topic selectors visible, matching the selection flow in the question form. Selecting a chapter jumps to its first topic; selecting a topic jumps to its mapped PDF page. Keep the selectors aligned with the current topic when the reader changes pages manually.
 - Free topic questions flow to approved mentors and teachers. The first answer earns its author 10 points; a public mentor leaderboard shows points and answer counts. Prevent duplicate rewards for the same question.
 - Individual Zoom lessons are a distinct paid-service path. For this MVP, students send a lesson request with mentor, topic, and preferred time; mentors accept or decline it. Price, payment, and automatic Zoom links are not configured yet, so the UI must not claim a lesson is paid or scheduled automatically.
+- Show a short confirmation at the top after important actions. Store private, readable notifications for new questions, answers, mentor applications, lesson requests, and mentor decisions; show unread counts for signed-in users. Do not ask for or reveal personal contact details in the lesson request flow. Browser or device push while the site is closed is outside this MVP.
 
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
 

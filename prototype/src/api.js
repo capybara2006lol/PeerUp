@@ -69,6 +69,9 @@ export const createLessonRequest = fields => request('/lesson-requests', {
 });
 export const loadMentorLessonRequests = () => request('/mentor/lesson-requests');
 export const decideLessonRequest = (id, decision) => request(`/mentor/lesson-requests/${id}/${decision}`, { method: 'POST' });
+export const loadNotifications = () => request('/notifications');
+export const readNotification = id => request(`/notifications/${id}/read`, { method: 'POST' });
+export const readAllNotifications = () => request('/notifications/read-all', { method: 'POST' });
 export const loadUsers = () => request('/admin/users');
 export const changeUserRole = (id, role) => request(`/admin/users/${id}/role`, {
   method: 'PATCH', body: JSON.stringify({ role }),

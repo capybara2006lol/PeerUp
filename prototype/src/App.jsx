@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowLeft, BookOpen, BookBookmark, CalendarDots, ChatCircleDots, ChatCircleText, CheckCircle, House, List, MagnifyingGlass, Medal, UserCircle, UsersThree, X } from '@phosphor-icons/react';
+import { ArrowRight, ArrowLeft, Bell, BookOpen, BookBookmark, CalendarDots, ChatCircleDots, ChatCircleText, CheckCircle, House, List, MagnifyingGlass, Medal, UserCircle, UsersThree, X } from '@phosphor-icons/react';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
-import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookPdfUrl, uploadedBookCoverUrl } from './api';
+import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookPdfUrl, uploadedBookCoverUrl, loadNotifications, readNotification, readAllNotifications } from './api';
 import { AccessGate, AdminUsers, AuthPage, ProfilePage, canAnswer, canManageUsers, roleLabels } from './AuthUI';
 import { AdminBooks, AdminDashboard, AdminShell, MentorApplications } from './AdminUI';
 import { MentorLeaderboard, MentorScoreCard, StudentLessonRequests, MentorLessonRequests } from './MentorFeatures';
+import { NotificationsPage, NotificationToast } from './NotificationUI';
 
 const lessons = [
   { id:'intro', title:'Что такое описательная статистика?', lead:'Как превратить набор чисел в понятную картину.', body:'Описательная статистика помогает увидеть типичное значение, разброс и необычные наблюдения. Она не объясняет причину результата, но помогает задать правильные вопросы.', quiz:'Что помогает заметить необычное значение?', choices:['Распределение данных','Название курса','Цвет таблицы'], right:0 },
@@ -37,7 +38,7 @@ const sidebarGroups = user => [
   { label: 'ОСНОВНОЕ', items: [
     { id: 'home', label: 'Главная', path: '/', icon: House },
     { id: 'topics', label: 'Книги', path: '/books', icon: BookBookmark },
-    ...(user ? [{ id: 'profile', label: 'Профиль', path: '/profile', icon: UserCircle }] : []),
+    ...(user ? [{ id: 'notifications', label: 'Уведомления', path: '/notifications', icon: Bell }, { id: 'profile', label: 'Профиль', path: '/profile', icon: UserCircle }] : []),
   ] },
   ...(!user || user.role === 'STUDENT' ? [{ label: 'ОБУЧЕНИЕ', items: [
     { id: 'ask', label: 'Задать вопрос', path: '/ask', icon: ChatCircleText },
@@ -54,7 +55,7 @@ const sidebarGroups = user => [
 const activeNav = route => route === '/' ? 'home' : route === '/mentors' ? 'leaderboard'
   : route.startsWith('/book-lesson') ? 'lessons' : route.startsWith('/mentor/lessons') ? 'mentorLessons'
   : route.startsWith('/mentor') ? 'mentor'
-  : route.startsWith('/admin') ? 'admin' : route === '/ask' || route.startsWith('/ask-topic/') ? 'ask'
+  : route.startsWith('/admin') ? 'admin' : route === '/notifications' ? 'notifications' : route === '/ask' || route.startsWith('/ask-topic/') ? 'ask'
   : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : route === '/profile' ? 'profile' : 'topics';
 function Sidebar({route,open,onClose,user}) {
   const selected=activeNav(route);
@@ -71,7 +72,7 @@ function Sidebar({route,open,onClose,user}) {
     </div>)}</nav>
   </aside>;
 }
-function Header({menuOpen,onMenuToggle,user,onLogout,showMenu=true}){ return <header className="header"><Logo/><div className="header-actions">{user?<><button className="header-user profile-shortcut" type="button" onClick={()=>go('/profile')} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></button><button type="button" onClick={onLogout}>Выйти</button></>:<button type="button" onClick={()=>go('/login')}>Войти</button>}{showMenu&&<button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button>}</div></header> }
+function Header({menuOpen,onMenuToggle,user,onLogout,unreadCount=0,showMenu=true}){ return <header className="header"><Logo/><div className="header-actions">{user?<><button className="notification-bell" type="button" onClick={()=>go('/notifications')} aria-label={`Уведомления: ${unreadCount} непрочитанных`}><Bell size={22}/>{unreadCount>0&&<span className="notification-badge">{unreadCount>99?'99+':unreadCount}</span>}</button><button className="header-user profile-shortcut" type="button" onClick={()=>go('/profile')} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></button><button type="button" onClick={onLogout}>Выйти</button></>:<button type="button" onClick={()=>go('/login')}>Войти</button>}{showMenu&&<button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button>}</div></header> }
 function CTA({children,onClick,type='button',light=false,disabled=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick} disabled={disabled}>{children}<ArrowRight size={20}/></button>}
 
 function Home(){
@@ -379,6 +380,13 @@ export function App(){
   const [returnTo,setReturnTo]=useState('');
   const [apiError,setApiError]=useState('');
   const [catalogError,setCatalogError]=useState('');
+  const [notificationFeed,setNotificationFeed]=useState({items:[],unreadCount:0});
+  const [notificationsLoading,setNotificationsLoading]=useState(false);
+  const [notificationError,setNotificationError]=useState('');
+  const [toast,setToast]=useState(null);
+  const knownNotificationIds=useRef(null);
+  function showToast(text){setToast({id:Date.now(),text});}
+  useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(null),5500);return()=>clearTimeout(timer)},[toast]);
   useEffect(()=>{
     let active=true;
     loadCatalog().then(chapters=>{if(active){setCatalog(makeCatalog(chapters));setCatalogError('')}})
@@ -399,13 +407,41 @@ export function App(){
     return ()=>{active=false};
   },[]);
   useEffect(()=>{
+    if(!user?.id){setNotificationFeed({items:[],unreadCount:0});setNotificationsLoading(false);knownNotificationIds.current=null;return;}
+    let active=true;
+    let pending=false;
+    knownNotificationIds.current=null;
+    setNotificationsLoading(true);
+    async function poll(){
+      if(pending||document.hidden)return;
+      pending=true;
+      try{
+        const feed=await loadNotifications();
+        if(!active)return;
+        const known=knownNotificationIds.current;
+        if(known){
+          const incoming=feed.items.find(item=>!item.readAt&&!known.has(item.id));
+          if(incoming)showToast(`${incoming.title}: ${incoming.body}`);
+        }
+        knownNotificationIds.current=new Set(feed.items.map(item=>item.id));
+        setNotificationFeed(feed);setNotificationError('');
+      }catch(problem){if(active)setNotificationError(problem.message)}
+      finally{if(active)setNotificationsLoading(false);pending=false}
+    }
+    poll();
+    const timer=setInterval(poll,15000);
+    const onVisible=()=>{if(!document.hidden)poll()};
+    document.addEventListener('visibilitychange',onVisible);
+    return()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',onVisible)};
+  },[user?.id]);
+  useEffect(()=>{
     if(route!=='/profile'||!authReady||!savedToken())return;
     let active=true;
     loadMe().then(account=>{if(active)setUser(account)}).catch(()=>{if(active)setUser(null)});
     return ()=>{active=false};
   },[route,authReady]);
   useEffect(()=>{
-    const expired=()=>{setUser(null);setQuestions([]);setMentorQuestions([]);setUsers([]);setAdminBooks([])};
+    const expired=()=>{setUser(null);setQuestions([]);setMentorQuestions([]);setUsers([]);setAdminBooks([]);setNotificationFeed({items:[],unreadCount:0})};
     addEventListener('peerup:auth-expired',expired);
     return ()=>removeEventListener('peerup:auth-expired',expired);
   },[]);
@@ -436,12 +472,14 @@ export function App(){
   async function send(text,lesson,section){
     const item=await createQuestion({text,lesson,section});
     setQuestions(q=>[item,...q]);
+    showToast('Вопрос отправлен. Менторы получили уведомление.');
     go('/question/'+item.id);
   }
   async function answer(id,text){
     const item=await answerQuestion(id,text);
     setMentorQuestions(q=>q.filter(question=>question.id!==id));
     setQuestions(q=>q.map(question=>question.id===id?item:question));
+    showToast('Ответ отправлен студенту.');
     go('/mentor');
   }
   async function signIn(fields){
@@ -461,35 +499,60 @@ export function App(){
     setUsers([]);
     setAdminBooks([]);
     setApiError('');
+    setNotificationFeed({items:[],unreadCount:0});
     go('/');
   }
   async function updateRole(userId,role){
     const changed=await changeUserRole(userId,role);
     setUsers(items=>items.map(item=>item.id===userId?changed:item));
+    showToast('Роль обновлена.');
   }
   async function saveProfile(displayName){
     const changed=await updateProfile(displayName);
     setUser(changed);
+    showToast('Профиль сохранён.');
   }
   async function applyAsMentor(){
     const changed=await requestMentorRole();
     setUser(changed);
+    showToast('Заявка ментора отправлена администратору.');
   }
   async function rejectApplication(userId){
     const changed=await rejectMentorRequest(userId);
     setUsers(items=>items.map(item=>item.id===userId?changed:item));
+    showToast('Заявка отклонена. Пользователь получил уведомление.');
   }
   async function addBook(formData){
     const created=await uploadBook(formData);
     setAdminBooks(items=>[created,...items]);
     setUploadedBooks(items=>[created,...items]);
+    showToast('Книга добавлена.');
     return created;
   }
   async function changeBookVisibility(bookId,published){
     const changed=await setBookPublished(bookId,published);
     setAdminBooks(items=>items.map(item=>item.id===bookId?changed:item));
     setUploadedBooks(items=>published?[changed,...items.filter(item=>item.id!==bookId)]:items.filter(item=>item.id!==bookId));
+    showToast(published?'Книга опубликована.':'Книга скрыта.');
     return changed;
+  }
+  async function openNotification(item){
+    if(!item.readAt){
+      try{
+        const updated=await readNotification(item.id);
+        setNotificationFeed(feed=>({items:feed.items.map(row=>row.id===item.id?updated:row),
+          unreadCount:Math.max(0,feed.unreadCount-1)}));
+      }catch(problem){setNotificationError(problem.message);return}
+    }
+    if(item.actionPath?.startsWith('/'))go(item.actionPath);
+  }
+  async function markAllNotificationsRead(){
+    try{
+      await readAllNotifications();
+      const now=new Date().toISOString();
+      setNotificationFeed(feed=>({items:feed.items.map(item=>({...item,readAt:item.readAt||now})),unreadCount:0}));
+      setNotificationError('');
+    }catch(problem){setNotificationError(problem.message)}
   }
   function gated(view,allowed,title){
     if(!authReady)return <main className="auth-page">Проверяем вход…</main>;
@@ -501,6 +564,7 @@ export function App(){
   if(route==='/'||route==='/#how')page=<Home/>;
   else if(route==='/login'||route==='/register')page=<AuthPage key={route} mode={route==='/register'?'register':'login'} onSubmit={signIn} onSwitch={()=>go(route==='/register'?'/login':'/register')}/>;
   else if(route==='/profile')page=gated(<ProfilePage user={user} onSave={saveProfile} onApplyMentor={applyAsMentor}/>,Boolean(user),'Войди, чтобы открыть профиль');
+  else if(route==='/notifications')page=gated(<NotificationsPage feed={notificationFeed} loading={notificationsLoading} error={notificationError} onOpen={openNotification} onReadAll={markAllNotificationsRead}/>,Boolean(user),'Войди, чтобы увидеть уведомления');
   else if(route==='/books')page=<Books uploadedBooks={uploadedBooks} bookError={bookError}/>;
   else if(route==='/book/statistics')page=<BookDetail/>;
   else if(route.startsWith('/book/statistics/'))page=<BookReader key={route} initialNumber={/^\d+\.\d+$/.test(id)?id:null}/>;
@@ -519,8 +583,8 @@ export function App(){
   else if(route==='/my-questions')page=gated(<MyQuestions questions={questions}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопросы');
   else if(route.startsWith('/question/'))page=gated(<StudentQuestion question={question}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопрос');
   else if(route==='/mentors')page=<MentorLeaderboard onNavigate={go} showBooking={!canAnswer(user?.role)}/>;
-  else if(route.startsWith('/book-lesson'))page=gated(<StudentLessonRequests key={route} catalog={catalog} mentorId={route.split('/')[2]} initialSection={route.split('/')[3]} onNavigate={go}/>,user?.role==='STUDENT','Войди, чтобы записаться на урок');
-  else if(route==='/mentor/lessons')page=gated(<MentorLessonRequests/>,user?.role==='MENTOR'||user?.role==='TEACHER','Войди, чтобы увидеть заявки');
+  else if(route.startsWith('/book-lesson'))page=gated(<StudentLessonRequests key={route} catalog={catalog} mentorId={route.split('/')[2]} initialSection={route.split('/')[3]} onNavigate={go} onToast={showToast}/>,user?.role==='STUDENT','Войди, чтобы записаться на урок');
+  else if(route==='/mentor/lessons')page=gated(<MentorLessonRequests onToast={showToast}/>,user?.role==='MENTOR'||user?.role==='TEACHER','Войди, чтобы увидеть заявки');
   else if(route==='/mentor')page=gated(<MentorQueue questions={mentorQuestions} showScore={user?.role==='MENTOR'||user?.role==='TEACHER'}/>,canAnswer(user?.role),'Войди, чтобы ответить студентам');
   else if(route.startsWith('/mentor/question/'))page=gated(<MentorAnswer question={question} onAnswer={answer} showScore={user?.role==='MENTOR'||user?.role==='TEACHER'}/>,canAnswer(user?.role),'Войди, чтобы ответить студенту');
   else if(route.startsWith('/admin')){
@@ -536,6 +600,7 @@ export function App(){
   return <CatalogContext.Provider value={catalog}><div className={'app-shell'+(pdfRoute?' pdf-mode':'')+(adminRoute?' admin-mode':'')}>
     {!pdfRoute&&!adminRoute&&<Sidebar route={route} open={navOpen} onClose={()=>setNavOpen(false)} user={user}/>}
     {!pdfRoute&&!adminRoute&&navOpen&&<button type="button" className="sidebar-backdrop" onClick={()=>setNavOpen(false)} aria-label="Закрыть меню"/>}
-    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut} showMenu={!adminRoute}/>}{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
+    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount} showMenu={!adminRoute}/>}{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
+    <NotificationToast message={toast} onClose={()=>setToast(null)}/>
   </div></CatalogContext.Provider>;
 }

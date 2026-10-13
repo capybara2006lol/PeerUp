@@ -47,7 +47,7 @@ export function MentorScoreCard({ onNavigate }) {
   </div>;
 }
 
-export function StudentLessonRequests({ catalog, mentorId, initialSection, onNavigate }) {
+export function StudentLessonRequests({ catalog, mentorId, initialSection, onNavigate, onToast }) {
   const [mentors, setMentors] = useState([]);
   const [requests, setRequests] = useState([]);
   const [selectedMentor, setSelectedMentor] = useState(mentorId && mentorId !== 'select' ? mentorId : '');
@@ -57,7 +57,6 @@ export function StudentLessonRequests({ catalog, mentorId, initialSection, onNav
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   useEffect(() => {
     let active = true;
     Promise.all([loadMentorLeaderboard(), loadStudentLessonRequests()])
@@ -69,7 +68,7 @@ export function StudentLessonRequests({ catalog, mentorId, initialSection, onNav
   }, []);
   const chapter = catalog.chapters.find(item => String(item.id) === chapterId);
   async function submit(event) {
-    event.preventDefault(); setError(''); setSuccess('');
+    event.preventDefault(); setError('');
     if (!selectedMentor || !sectionNumber || !preferredAt || new Date(preferredAt) <= new Date()) {
       setError('Выберите ментора, тему и будущее время.'); return;
     }
@@ -78,7 +77,7 @@ export function StudentLessonRequests({ catalog, mentorId, initialSection, onNav
       const created = await createLessonRequest({ mentorId: selectedMentor, sectionNumber,
         preferredAt: new Date(preferredAt).toISOString(), note: note.trim() });
       setRequests(items => [created, ...items]);
-      setPreferredAt(''); setNote(''); setSuccess('Заявка отправлена ментору.');
+      setPreferredAt(''); setNote(''); onToast('Заявка на урок отправлена ментору.');
     } catch (problem) { setError(problem.message); }
     finally { setBusy(false); }
   }
@@ -100,7 +99,6 @@ export function StudentLessonRequests({ catalog, mentorId, initialSection, onNav
           <label htmlFor="lesson-note">Что хотите разобрать? <span>Необязательно</span></label>
           <textarea id="lesson-note" rows="4" maxLength="2000" value={note} onChange={event => setNote(event.target.value)} placeholder="Задача или вопрос к занятию"/>
           {error && <p className="error" role="alert">{error}</p>}
-          {success && <p className="feature-success" role="status">{success}</p>}
           <button type="submit" className="cta" disabled={busy}>{busy ? 'Отправляем…' : 'Отправить заявку'} <ArrowRight size={18}/></button>
         </form>}
       </section>
@@ -109,14 +107,13 @@ export function StudentLessonRequests({ catalog, mentorId, initialSection, onNav
           <strong>{item.mentorName} · тема {item.sectionNumber}</strong>
           <span><CalendarDots size={17}/> {localTime(item.preferredAt)}</span>
           <span className={'lesson-status ' + item.status.toLowerCase()}>{statusName(item.status)}</span>
-          {item.mentorEmail && <p>Свяжитесь с ментором для согласования оплаты и Zoom: <a href={`mailto:${item.mentorEmail}`}>{item.mentorEmail}</a></p>}
         </article>)}
       </section>
     </div>
   </main>;
 }
 
-export function MentorLessonRequests() {
+export function MentorLessonRequests({ onToast }) {
   const [requests, setRequests] = useState(null);
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
@@ -131,12 +128,13 @@ export function MentorLessonRequests() {
     try {
       const updated = await decideLessonRequest(id, decision);
       setRequests(items => items.map(item => item.id === id ? updated : item));
+      onToast(decision === 'accept' ? 'Вы согласились обсудить урок. Студент получил уведомление.' : 'Заявка отклонена. Студент получил уведомление.');
     } catch (problem) { setError(problem.message); }
     finally { setBusyId(''); }
   }
   return <main className="page mentor-feature-page">
     <p className="eyebrow">ПЛАТНЫЕ ЗАНЯТИЯ</p><h1>Заявки на Zoom-уроки</h1>
-    <p className="feature-intro">Подтверждение заявки означает согласие обсудить занятие. Оплата и Zoom-ссылка пока оформляются вне PeerUp.</p>
+    <p className="feature-intro">Решение по заявке сразу появится у студента в уведомлениях. Оплата и Zoom-ссылка пока не подключены.</p>
     {error && <p className="error" role="alert">{error}</p>}
     {requests === null && !error && <p>Загружаем заявки…</p>}
     {requests?.length === 0 && <div className="feature-empty">Заявок пока нет.</div>}
@@ -144,7 +142,6 @@ export function MentorLessonRequests() {
       <div className="mentor-lesson-head"><div><strong>{item.studentName} · тема {item.sectionNumber}</strong><span><CalendarDots size={17}/> {localTime(item.preferredAt)}</span></div><span className={'lesson-status ' + item.status.toLowerCase()}>{statusName(item.status)}</span></div>
       {item.note && <p>{item.note}</p>}
       {item.status === 'REQUESTED' && <div className="mentor-lesson-actions"><button type="button" className="cta" disabled={busyId === item.id} onClick={() => decide(item.id, 'accept')}><CheckCircle size={18}/> Согласиться</button><button type="button" className="outline-button" disabled={busyId === item.id} onClick={() => decide(item.id, 'decline')}>Отклонить</button></div>}
-      {item.status === 'ACCEPTED' && <p>Свяжитесь со студентом для согласования оплаты и Zoom: <a href={`mailto:${item.studentEmail}`}>{item.studentEmail}</a></p>}
     </article>)}
   </main>;
 }
