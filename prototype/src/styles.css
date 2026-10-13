@@ -15,6 +15,17 @@
 @media(max-width:1150px){.section-layout{grid-template-columns:190px minmax(0,1fr)}.section-layout>.help{grid-column:2;position:static}}@media(max-width:800px){.catalog-layout,.chapter-page-layout,.section-layout{grid-template-columns:1fr;gap:24px}.catalog-side{position:static;display:flex;overflow:auto;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:0 0 10px;gap:5px}.catalog-side>.eyebrow{display:none}.catalog-side button{width:auto;white-space:nowrap;align-items:center;flex:none}.section-nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:5px;padding:0 0 10px;overflow:auto}.section-nav>.eyebrow,.section-nav h2{display:none}.section-nav button{width:auto;white-space:nowrap;flex:none;align-items:center}.section-layout>.help{grid-column:1}.chapter-page-layout .blue-panel{position:static}}@media(max-width:520px){.catalog-page>h1,.chapter-page>h1{font-size:46px}.catalog-intro{padding:18px}.catalog-intro h2{font-size:21px}.chapter-card{padding:19px}.chapter-card-head{gap:12px}.chapter-index{width:40px;height:40px;font-size:14px}.chapter-card h2{font-size:24px}.chapter-card-actions{margin-left:0}.section-row strong{font-size:14px}.section-content>h1{font-size:41px}.section-lesson{padding:18px}.section-footer{align-items:flex-start;flex-direction:column}}
 .api-error{background:#fff1ee;border-bottom:1px solid #f0c4b9;color:#9c4038;padding:12px clamp(32px,5.4vw,82px);font-size:14px;margin:0}
 
+.ask-page { max-width: 960px; }
+.ask-page>.eyebrow { margin-bottom: 10px; color: var(--blue); }
+.ask-page>h1 { margin-bottom: 28px; }
+.ask-form { max-width: 760px; padding: 26px 32px 32px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 12px 30px rgba(7, 21, 63, .04); }
+.ask-form>label:first-child { margin-top: 0; }
+.ask-form select:disabled { background: #f4f6fa; color: #7b86a0; }
+.ask-form .ask-read-link { margin: 9px 0 0; }
+.ask-form .error { margin-top: 15px; }
+.ask-form>.cta { margin-top: 24px; }
+@media (max-width: 520px) { .ask-form { padding: 20px; } .ask-form>.cta { width: 100%; } }
+
 /* The course library is the student's first step. */
 .header nav .nav-library{color:var(--blue);font-weight:700}
 .home-hero{grid-template-columns:minmax(0,55%) minmax(0,45%);min-height:740px}

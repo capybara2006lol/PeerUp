@@ -38,8 +38,9 @@ const sidebarGroups = user => [
     { id: 'home', label: 'Главная', path: '/', icon: House },
     { id: 'topics', label: 'Книги', path: '/books', icon: BookBookmark },
   ] },
-  ...(user?.role === 'STUDENT' ? [{ label: 'ОБУЧЕНИЕ', items: [
-    { id: 'questions', label: 'Мои вопросы', path: '/my-questions', icon: ChatCircleDots },
+  ...(!user || user.role === 'STUDENT' ? [{ label: 'ОБУЧЕНИЕ', items: [
+    { id: 'ask', label: 'Задать вопрос', path: '/ask', icon: ChatCircleText },
+    ...(user?.role === 'STUDENT' ? [{ id: 'questions', label: 'Мои вопросы', path: '/my-questions', icon: ChatCircleDots }] : []),
   ] }] : []),
   ...(canAnswer(user?.role) ? [{ label: 'РАБОТА', items: [
     { id: 'mentor', label: 'Вопросы студентов', path: '/mentor', icon: UsersThree },
@@ -47,7 +48,8 @@ const sidebarGroups = user => [
   ] }] : []),
 ];
 const activeNav = route => route === '/' ? 'home' : route.startsWith('/mentor') ? 'mentor'
-  : route.startsWith('/admin') ? 'admin' : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : 'topics';
+  : route.startsWith('/admin') ? 'admin' : route === '/ask' || route.startsWith('/ask-topic/') ? 'ask'
+  : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : 'topics';
 function Sidebar({route,open,onClose,user}) {
   const selected=activeNav(route);
   return <aside id="peerup-sidebar" className={'app-sidebar'+(open?' is-open':'')} aria-label="Основная навигация">
@@ -64,7 +66,7 @@ function Sidebar({route,open,onClose,user}) {
   </aside>;
 }
 function Header({menuOpen,onMenuToggle,user,onLogout}){ return <header className="header"><Logo/><div className="header-actions">{user?<><div className="header-user"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></div><button type="button" onClick={onLogout}>Выйти</button></>:<button type="button" onClick={()=>go('/login')}>Войти</button>}<button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button></div></header> }
-function CTA({children,onClick,type='button',light=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick}>{children}<ArrowRight size={20}/></button>}
+function CTA({children,onClick,type='button',light=false,disabled=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick} disabled={disabled}>{children}<ArrowRight size={20}/></button>}
 
 function Home(){
   const {sections, getChapter}=useCatalog();
@@ -257,26 +259,51 @@ function Lesson({id,onAsk}){
   const [checked,setChecked]=useState(false);
   useEffect(()=>{setChoice(-1);setChecked(false)},[id]);
   const sectionNumber=Object.entries(relatedLessons).find(([,lessonId])=>lessonId===id)?.[0];
-  return <main className="page quiz-page"><button className="back" onClick={()=>go(sectionNumber?`/section/${sectionNumber}`:'/topics')}><ArrowLeft size={18}/>К теме</button><p className="eyebrow">{lesson.title}</p><h1>Проверь себя</h1><div className="quiz"><p>{lesson.quiz}</p>{lesson.choices.map((answer,index)=><label key={answer} className={choice===index?'picked':''}><input type="radio" checked={choice===index} onChange={()=>{setChoice(index);setChecked(false)}}/>{answer}</label>)}<button disabled={choice<0} onClick={()=>setChecked(true)}>Проверить ответ</button>{checked&&<p className={choice===lesson.right?'correct':'incorrect'}>{choice===lesson.right?'Верно.':'Попробуй ещё раз.'}</p>}</div><button className="link" onClick={()=>onAsk(id)}>Задать вопрос <ArrowRight size={18}/></button></main>;
+  return <main className="page quiz-page"><button className="back" onClick={()=>go(sectionNumber?`/section/${sectionNumber}`:'/topics')}><ArrowLeft size={18}/>К теме</button><p className="eyebrow">{lesson.title}</p><h1>Проверь себя</h1><div className="quiz"><p>{lesson.quiz}</p>{lesson.choices.map((answer,index)=><label key={answer} className={choice===index?'picked':''}><input type="radio" checked={choice===index} onChange={()=>{setChoice(index);setChecked(false)}}/>{answer}</label>)}<button disabled={choice<0} onClick={()=>setChecked(true)}>Проверить ответ</button>{checked&&<p className={choice===lesson.right?'correct':'incorrect'}>{choice===lesson.right?'Верно.':'Попробуй ещё раз.'}</p>}</div><button className="link" onClick={()=>onAsk(sectionNumber)}>Задать вопрос <ArrowRight size={18}/></button></main>;
 }
 
-function Ask({draft,lessonId,onSend}){
-  const [text,setText]=useState(draft);
-  const [lesson,setLesson]=useState(lessonId);
-  const [error,setError]=useState('');
-  useEffect(()=>{setText(draft);setLesson(lessonId)},[draft,lessonId]);
-  async function submit(event){event.preventDefault();if(text.trim().length<12){setError('Напиши вопрос подробнее.');return}try{await onSend(text.trim(),lesson)}catch(problem){setError(problem.message)}}
-  return <main className="page"><button className="back" onClick={()=>go('/lesson/'+lesson)}><ArrowLeft size={18}/>К уроку</button><div className="form-layout single"><div><h1>Задать вопрос</h1><form onSubmit={submit} className="form"><label htmlFor="ask-lesson">Урок</label><select id="ask-lesson" value={lesson} onChange={event=>setLesson(event.target.value)}>{lessons.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select><label htmlFor="ask-text">Что непонятно?</label><textarea id="ask-text" rows="7" value={text} onChange={event=>setText(event.target.value)} placeholder="Укажи формулу, задачу или шаг решения"/>{error&&<p className="error" role="alert">{error}</p>}<CTA type="submit">Отправить вопрос</CTA></form></div></div></main>;
-}
-
-function AskTopic({number,onSend}){
-  const {getSection}=useCatalog();
-  const section=getSection(number);
+function AskQuestion({number,onSend}){
+  const {chapters,getSection}=useCatalog();
+  const initialSection=number?getSection(number):null;
+  const [chapterId,setChapterId]=useState(initialSection?String(initialSection.chapterId):'');
+  const [sectionNumber,setSectionNumber]=useState(initialSection?.number||'');
   const [message,setMessage]=useState('');
   const [error,setError]=useState('');
-  if(!section)return <main className="page"><h1>Тема не найдена</h1></main>;
-  async function submit(event){event.preventDefault();if(message.trim().length<12){setError('Напиши вопрос подробнее.');return}try{await onSend(message.trim(),null,number)}catch(problem){setError(problem.message)}}
-  return <main className="page"><button className="back" onClick={()=>go(`/section/${number}`)}><ArrowLeft size={18}/>К теме</button><div className="form-layout single"><div><p className="eyebrow">§ {number} · {section.title}</p><h1>Задать вопрос</h1><form className="form" onSubmit={submit}><label htmlFor="topic-question">Что непонятно?</label><textarea id="topic-question" rows="7" value={message} onChange={event=>{setMessage(event.target.value);setError('')}} placeholder="Укажи формулу, задачу или шаг решения"/>{error&&<p className="error" role="alert">{error}</p>}<CTA type="submit">Отправить вопрос</CTA></form></div></div></main>;
+  const [busy,setBusy]=useState(false);
+  const selectedChapter=chapters.find(chapter=>String(chapter.id)===chapterId);
+  const selectedSection=getSection(sectionNumber);
+  async function submit(event){
+    event.preventDefault();
+    if(!selectedSection||!selectedChapter?.sections.some(section=>section.number===sectionNumber)){
+      setError('Выбери тему книги.');return;
+    }
+    if(message.trim().length<12){setError('Напиши вопрос подробнее.');return;}
+    setBusy(true);setError('');
+    try{await onSend(message.trim(),null,sectionNumber)}
+    catch(problem){setError(problem.message);setBusy(false)}
+  }
+  return <main className="page ask-page">
+    {number&&initialSection&&<button className="back" onClick={()=>go(`/section/${number}`)}><ArrowLeft size={18}/>К теме</button>}
+    <p className="eyebrow">ПОМОЩЬ ПО ТЕМЕ</p>
+    <h1>Задать вопрос</h1>
+    <form className="form ask-form" onSubmit={submit}>
+      <label htmlFor="ask-chapter">Глава</label>
+      <select id="ask-chapter" value={chapterId} onChange={event=>{setChapterId(event.target.value);setSectionNumber('');setError('')}} required>
+        <option value="">Выбери главу</option>
+        {chapters.map(chapter=><option key={chapter.id} value={chapter.id}>{chapter.id}. {chapter.title}</option>)}
+      </select>
+      <label htmlFor="ask-section">Тема</label>
+      <select id="ask-section" value={sectionNumber} onChange={event=>{setSectionNumber(event.target.value);setError('')}} disabled={!selectedChapter} required>
+        <option value="">Выбери тему</option>
+        {selectedChapter?.sections.map(section=><option key={section.number} value={section.number}>{section.number} · {section.title}</option>)}
+      </select>
+      {selectedSection&&<button type="button" className="link ask-read-link" onClick={()=>go(`/section/${sectionNumber}`)}>Открыть тему <ArrowRight size={17}/></button>}
+      <label htmlFor="ask-text">Что непонятно?</label>
+      <textarea id="ask-text" rows="7" value={message} onChange={event=>{setMessage(event.target.value);setError('')}} placeholder="Укажи формулу, задачу или шаг решения" minLength="12" maxLength="4000" required/>
+      {error&&<p className="error" role="alert">{error}</p>}
+      <CTA type="submit" disabled={busy}>{busy?'Отправляем…':'Отправить вопрос'}</CTA>
+    </form>
+  </main>;
 }
 
 function MyQuestions({questions}){const {getSection}=useCatalog();return <main className="page"><h1>Мои вопросы</h1><div className="rows question-rows">{questions.length?questions.map(question=><button className="question-row" key={question.id} onClick={()=>go('/question/'+question.id)}><div><small>{questionContext(question,getSection).title}</small><h2>{short(question.text)}</h2></div><span className={'status '+(question.answer?'done':'')}>{question.answer?'Есть ответ':'Ожидает ответа'}</span><ArrowRight size={22}/></button>):<div className="empty"><ChatCircleText size={35}/><h2>Вопросов пока нет</h2><CTA onClick={()=>go('/topics')}>Открыть темы</CTA></div>}</div></main>}
@@ -289,8 +316,6 @@ export function App(){
   const [catalog,setCatalog]=useState(()=>makeCatalog(initialChapters));
   const [route,setRoute]=useState(routeNow);
   const [navOpen,setNavOpen]=useState(false);
-  const [draft,setDraft]=useState('');
-  const [askLesson,setAskLesson]=useState('mean');
   const [questions,setQuestions]=useState([]);
   const [mentorQuestions,setMentorQuestions]=useState([]);
   const [users,setUsers]=useState([]);
@@ -338,11 +363,9 @@ export function App(){
   },[route,user?.id,user?.role]);
   const id=route.split('/').at(-1);
   const question=(route.startsWith('/mentor/question/')?mentorQuestions:questions).find(q=>q.id===id);
-  function ask(id){setDraft('');setAskLesson(id);go('/ask')}
   async function send(text,lesson,section){
     const item=await createQuestion({text,lesson,section});
     setQuestions(q=>[item,...q]);
-    setDraft('');
     go('/question/'+item.id);
   }
   async function answer(id,text){
@@ -388,9 +411,9 @@ export function App(){
   else if(route==='/topics')page=<Catalog/>;
   else if(route.startsWith('/chapter/'))page=<ChapterPage id={id}/>;
   else if(route.startsWith('/section/'))page=<SectionPage number={id} onAsk={number=>go(`/ask-topic/${number}`)}/>;
-  else if(route.startsWith('/ask-topic/'))page=gated(<AskTopic key={id} number={id} onSend={send}/>,user?.role==='STUDENT','Войди, чтобы задать вопрос');
-  else if(route.startsWith('/lesson/'))page=<Lesson id={id} onAsk={ask}/>;
-  else if(route==='/ask')page=gated(<Ask draft={draft} lessonId={askLesson} onSend={send}/>,user?.role==='STUDENT','Войди, чтобы задать вопрос');
+  else if(route.startsWith('/ask-topic/'))page=gated(<AskQuestion key={route} number={id} onSend={send}/>,user?.role==='STUDENT','Войди, чтобы задать вопрос');
+  else if(route.startsWith('/lesson/'))page=<Lesson id={id} onAsk={number=>go(number?`/ask-topic/${number}`:'/ask')}/>;
+  else if(route==='/ask')page=gated(<AskQuestion key={route} onSend={send}/>,user?.role==='STUDENT','Войди, чтобы задать вопрос');
   else if(route==='/my-questions')page=gated(<MyQuestions questions={questions}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопросы');
   else if(route.startsWith('/question/'))page=gated(<StudentQuestion question={question}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопрос');
   else if(route==='/mentor')page=gated(<MentorQueue questions={mentorQuestions}/>,canAnswer(user?.role),'Войди, чтобы ответить студентам');
