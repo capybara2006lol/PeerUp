@@ -5,10 +5,12 @@ export const roleLabels = {
   STUDENT: 'Студент',
   MENTOR: 'Наставник',
   TEACHER: 'Преподаватель',
+  ADMIN: 'Администратор',
   SUPERADMIN: 'Суперадмин',
 };
 
 export const canAnswer = role => ['MENTOR', 'TEACHER', 'SUPERADMIN'].includes(role);
+export const canManageUsers = role => ['ADMIN', 'SUPERADMIN'].includes(role);
 
 export function AuthPage({ mode, onSubmit, onSwitch }) {
   const registering = mode === 'register';
@@ -58,7 +60,7 @@ export function AccessGate({ title, denied, onLogin, onBooks }) {
   </div></main>;
 }
 
-export function AdminUsers({ users, currentId, onChange }) {
+export function AdminUsers({ users, currentId, actorRole, onChange }) {
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
   async function change(id, role) {
@@ -70,12 +72,12 @@ export function AdminUsers({ users, currentId, onChange }) {
   }
   return <main className="page admin-page">
     <h1>Пользователи</h1>
-    <p className="admin-lead">Роли ментора и преподавателя назначаются здесь.</p>
+    <p className="admin-lead">{actorRole === 'SUPERADMIN' ? 'Назначай любые роли, включая администратора.' : 'Назначай роли студента, наставника и преподавателя.'}</p>
     {error && <p className="auth-error" role="alert">{error}</p>}
     <div className="admin-user-list">{users.map(user => <div className="admin-user-row" key={user.id}>
       <div><strong>{user.displayName}</strong><span>{user.email}</span></div>
       <label><span className="sr-only">Роль {user.displayName}</span><select value={user.role} disabled={user.id === currentId || busyId === user.id} onChange={event => change(user.id, event.target.value)}>
-        {Object.entries(roleLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        {Object.entries(roleLabels).filter(([value]) => actorRole === 'SUPERADMIN' || !['ADMIN', 'SUPERADMIN'].includes(value)).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
     </div>)}</div>
   </main>;

@@ -3,7 +3,7 @@ import { ArrowRight, ArrowLeft, BookOpen, BookBookmark, ChatCircleDots, ChatCirc
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
 import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole } from './api';
-import { AccessGate, AdminUsers, AuthPage, canAnswer, roleLabels } from './AuthUI';
+import { AccessGate, AdminUsers, AuthPage, canAnswer, canManageUsers, roleLabels } from './AuthUI';
 
 const lessons = [
   { id:'intro', title:'Что такое описательная статистика?', lead:'Как превратить набор чисел в понятную картину.', body:'Описательная статистика помогает увидеть типичное значение, разброс и необычные наблюдения. Она не объясняет причину результата, но помогает задать правильные вопросы.', quiz:'Что помогает заметить необычное значение?', choices:['Распределение данных','Название курса','Цвет таблицы'], right:0 },
@@ -42,9 +42,9 @@ const sidebarGroups = user => [
     { id: 'ask', label: 'Задать вопрос', path: '/ask', icon: ChatCircleText },
     ...(user?.role === 'STUDENT' ? [{ id: 'questions', label: 'Мои вопросы', path: '/my-questions', icon: ChatCircleDots }] : []),
   ] }] : []),
-  ...(canAnswer(user?.role) ? [{ label: 'РАБОТА', items: [
-    { id: 'mentor', label: 'Вопросы студентов', path: '/mentor', icon: UsersThree },
-    ...(user.role === 'SUPERADMIN' ? [{ id: 'admin', label: 'Пользователи', path: '/admin/users', icon: UsersThree }] : []),
+  ...(canAnswer(user?.role) || canManageUsers(user?.role) ? [{ label: 'РАБОТА', items: [
+    ...(canAnswer(user?.role) ? [{ id: 'mentor', label: 'Вопросы студентов', path: '/mentor', icon: UsersThree }] : []),
+    ...(canManageUsers(user?.role) ? [{ id: 'admin', label: 'Пользователи', path: '/admin/users', icon: UsersThree }] : []),
   ] }] : []),
 ];
 const activeNav = route => route === '/' ? 'home' : route.startsWith('/mentor') ? 'mentor'
@@ -356,7 +356,7 @@ export function App(){
     return ()=>{active=false};
   },[route,user?.id,user?.role]);
   useEffect(()=>{
-    if(user?.role!=='SUPERADMIN'||route!=='/admin/users')return;
+    if(!canManageUsers(user?.role)||route!=='/admin/users')return;
     let active=true;
     loadUsers().then(items=>{if(active){setUsers(items);setApiError('')}}).catch(problem=>{if(active)setApiError(problem.message)});
     return ()=>{active=false};
@@ -379,7 +379,7 @@ export function App(){
     setUser(account);
     setAuthReady(true);
     setApiError('');
-    const destination=returnTo||(account.role==='SUPERADMIN'?'/admin/users':canAnswer(account.role)?'/mentor':'/books');
+    const destination=returnTo||(canManageUsers(account.role)?'/admin/users':canAnswer(account.role)?'/mentor':'/books');
     setReturnTo('');
     go(destination);
   }
@@ -418,7 +418,7 @@ export function App(){
   else if(route.startsWith('/question/'))page=gated(<StudentQuestion question={question}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопрос');
   else if(route==='/mentor')page=gated(<MentorQueue questions={mentorQuestions}/>,canAnswer(user?.role),'Войди, чтобы ответить студентам');
   else if(route.startsWith('/mentor/question/'))page=gated(<MentorAnswer question={question} onAnswer={answer}/>,canAnswer(user?.role),'Войди, чтобы ответить студенту');
-  else if(route==='/admin/users')page=gated(<AdminUsers users={users} currentId={user?.id} onChange={updateRole}/>,user?.role==='SUPERADMIN','Войди, чтобы управлять ролями');
+  else if(route==='/admin/users')page=gated(<AdminUsers users={users} currentId={user?.id} actorRole={user?.role} onChange={updateRole}/>,canManageUsers(user?.role),'Войди, чтобы управлять ролями');
   else page=<Catalog/>;
   const pdfRoute=route.startsWith('/book/statistics/');
   return <CatalogContext.Provider value={catalog}><div className={'app-shell'+(pdfRoute?' pdf-mode':'')}>
