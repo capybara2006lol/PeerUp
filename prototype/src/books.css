@@ -79,8 +79,6 @@
 .book-pdf-scroll p { color: #596586; }
 .book-reader-state { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 30px; color: var(--muted); text-align: center; }
 .book-reader-state p { margin: 0; }
-.book-source-link { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; text-align: left; }
-.book-source-link:hover { color: var(--blue); text-decoration: underline; }
 
 @media (max-width: 800px) {
   .books-heading { padding: 23px 24px; }
