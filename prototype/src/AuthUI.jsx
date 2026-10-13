@@ -116,7 +116,7 @@ export function AccessGate({ title, denied, onLogin, onBooks }) {
   </div></main>;
 }
 
-export function AdminUsers({ users, currentId, actorRole, onChange, onReject }) {
+export function AdminUsers({ users, currentId, actorRole, onChange }) {
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
   async function change(id, role) {
@@ -126,23 +126,15 @@ export function AdminUsers({ users, currentId, actorRole, onChange, onReject }) 
     catch (problem) { setError(problem.message); }
     finally { setBusyId(''); }
   }
-  async function reject(id) {
-    setError('');
-    setBusyId(id);
-    try { await onReject(id); }
-    catch (problem) { setError(problem.message); }
-    finally { setBusyId(''); }
-  }
-  return <main className="page admin-page">
+  return <div className="page admin-page">
     <h1>Пользователи</h1>
     <p className="admin-lead">{actorRole === 'SUPERADMIN' ? 'Назначай любые роли, включая администратора.' : 'Назначай роли студента, наставника и преподавателя.'}</p>
     {error && <p className="auth-error" role="alert">{error}</p>}
     <div className="admin-user-list">{[...users].sort((a,b) => (b.mentorRequestStatus === 'PENDING') - (a.mentorRequestStatus === 'PENDING')).map(user => <div className="admin-user-row" key={user.id}>
       <div><strong>{user.displayName}</strong><span>{user.email}</span>{user.mentorRequestStatus === 'PENDING' && <span className="mentor-pending">Заявка ментора</span>}</div>
-      {user.mentorRequestStatus === 'PENDING' && <div className="mentor-review-actions"><button type="button" disabled={busyId === user.id} onClick={() => change(user.id, 'MENTOR')}>Одобрить</button><button type="button" disabled={busyId === user.id} onClick={() => reject(user.id)}>Отклонить</button></div>}
       <label><span className="sr-only">Роль {user.displayName}</span><select value={user.role} disabled={user.id === currentId || busyId === user.id} onChange={event => change(user.id, event.target.value)}>
         {Object.entries(roleLabels).filter(([value]) => actorRole === 'SUPERADMIN' || !['ADMIN', 'SUPERADMIN'].includes(value)).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
     </div>)}</div>
-  </main>;
+  </div>;
 }

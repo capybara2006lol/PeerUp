@@ -6,7 +6,7 @@ export const clearToken = () => sessionStorage.removeItem(tokenKey);
 
 async function request(path, options = {}) {
   const token = savedToken();
-  const headers = { 'Content-Type': 'application/json', ...options.headers };
+  const headers = { ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...options.headers };
   if (token) headers.Authorization = `Bearer ${token}`;
   let response;
   try {
@@ -21,6 +21,8 @@ async function request(path, options = {}) {
     }
     if (response.status === 401) throw new Error('Неверный email или пароль либо срок входа истёк.');
     if (response.status === 403) throw new Error('Для этой страницы нет доступа.');
+    if (response.status === 413) throw new Error('Файл слишком большой: PDF до 50 МБ.');
+    if (response.status === 400 && path === '/admin/books') throw new Error('Проверь поля и файл: нужен PDF до 50 МБ, обложка PNG или JPEG.');
     if (response.status === 409) throw new Error('Этот адрес уже зарегистрирован или действие недоступно.');
     throw new Error(`Сервер не смог выполнить запрос (${response.status}).`);
   }
@@ -43,6 +45,14 @@ export async function logout() {
 }
 
 export const loadCatalog = () => request('/chapters');
+export const loadBooks = () => request('/books');
+export const loadAdminBooks = () => request('/admin/books');
+export const uploadBook = formData => request('/admin/books', { method: 'POST', body: formData });
+export const setBookPublished = (id, published) => request(`/admin/books/${id}/published`, {
+  method: 'PATCH', body: JSON.stringify({ published }),
+});
+export const uploadedBookPdfUrl = id => `${apiBaseUrl}/api/v1/books/${encodeURIComponent(id)}/pdf`;
+export const uploadedBookCoverUrl = id => `${apiBaseUrl}/api/v1/books/${encodeURIComponent(id)}/cover`;
 export const loadStudentQuestions = () => request('/questions');
 export const createQuestion = ({ text, lesson, section }) => request('/questions', {
   method: 'POST', body: JSON.stringify({ text, lesson, section }),

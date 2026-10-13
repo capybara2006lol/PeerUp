@@ -40,6 +40,13 @@
 .book-cover-button { display: block; width: 100%; padding: 0; border: 0; background: #8f135a; }
 .book-cover-button img { display: block; width: 100%; aspect-ratio: 252 / 331; object-fit: cover; }
 .book-cover-button:hover img { filter: brightness(1.04); }
+.uploaded-book-cover { display: flex; flex-direction: column; justify-content: space-between; width: 100%; aspect-ratio: 252 / 331; padding: 20px; overflow: hidden; background: linear-gradient(145deg,#162951,#315da2 58%,#718eae); color: #fff; text-align: left; }
+.uploaded-book-cover span { color: #bcd1f5; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.uploaded-book-cover strong { overflow-wrap: anywhere; color: #fff; font-family: 'Playfair Display',Georgia,serif; font-size: clamp(23px,2.5vw,35px); line-height: 1.08; }
+.uploaded-book-cover small { color: #d7e5ff; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.uploaded-book-cover.book-detail-cover { display: flex; min-height: 400px; box-shadow: 0 16px 32px rgba(7,21,63,.17); }
+.uploaded-book-cover.book-detail-cover strong { font-size: clamp(34px,4vw,54px); }
+.books-error { margin: 16px 0 0; color: #a44a40; font-size: 13px; }
 .book-card-body { display: flex; flex-direction: column; gap: 7px; padding: 16px; }
 .book-card-body h3 { margin: 0; font-family: 'DM Sans', Arial, sans-serif; font-size: 18px; line-height: 1.2; letter-spacing: -.015em; }
 .book-card-body p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.35; }
@@ -63,7 +70,7 @@
 .app-shell.pdf-mode { display: block; }
 .pdf-viewer-page { display: flex; flex-direction: column; height: 100vh; min-height: 480px; background: #e9ebef; }
 .pdf-viewer-bar { display: flex; align-items: center; gap: 20px; min-height: 62px; padding: 9px 22px; border-bottom: 1px solid #dce2eb; background: #fff; }
-.pdf-viewer-bar>strong { color: var(--navy); font-size: 14px; white-space: nowrap; }
+.pdf-viewer-bar>strong { max-width: 35vw; overflow: hidden; color: var(--navy); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .pdf-viewer-back { display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 7px 0; border: 0; background: transparent; color: #53617f; font-size: 13px; font-weight: 700; }
 .pdf-viewer-back:hover { color: var(--blue); }
 .book-page-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex: 1; margin-left: 12px; }
@@ -112,6 +119,6 @@
   .book-detail-cover { max-width: 250px; }
   .book-detail-copy h1 { font-size: 44px; }
   .book-detail-description { font-size: 15px; }
-  .pdf-viewer-bar>strong { margin-left: auto; }
+  .pdf-viewer-bar>strong { max-width: 55vw; margin-left: auto; }
   .pdf-topic-nav label:first-of-type,.pdf-topic-nav label:last-of-type { flex-basis: 100%; }
 }

@@ -6,6 +6,7 @@ import "./sidebar.css";
 import "./books.css";
 import "./home.css";
 import "./auth.css";
+import "./admin.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

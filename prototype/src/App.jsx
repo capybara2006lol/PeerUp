@@ -2,8 +2,9 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft, BookOpen, BookBookmark, ChatCircleDots, ChatCircleText, CheckCircle, House, List, MagnifyingGlass, UserCircle, UsersThree, X } from '@phosphor-icons/react';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
-import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest } from './api';
+import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookPdfUrl, uploadedBookCoverUrl } from './api';
 import { AccessGate, AdminUsers, AuthPage, ProfilePage, canAnswer, canManageUsers, roleLabels } from './AuthUI';
+import { AdminBooks, AdminDashboard, AdminShell, MentorApplications } from './AdminUI';
 
 const lessons = [
   { id:'intro', title:'Что такое описательная статистика?', lead:'Как превратить набор чисел в понятную картину.', body:'Описательная статистика помогает увидеть типичное значение, разброс и необычные наблюдения. Она не объясняет причину результата, но помогает задать правильные вопросы.', quiz:'Что помогает заметить необычное значение?', choices:['Распределение данных','Название курса','Цвет таблицы'], right:0 },
@@ -43,7 +44,7 @@ const sidebarGroups = user => [
   ] }] : []),
   ...(canAnswer(user?.role) || canManageUsers(user?.role) ? [{ label: 'РАБОТА', items: [
     ...(canAnswer(user?.role) ? [{ id: 'mentor', label: 'Вопросы студентов', path: '/mentor', icon: UsersThree }] : []),
-    ...(canManageUsers(user?.role) ? [{ id: 'admin', label: 'Пользователи', path: '/admin/users', icon: UsersThree }] : []),
+    ...(canManageUsers(user?.role) ? [{ id: 'admin', label: 'Админка', path: '/admin', icon: UsersThree }] : []),
   ] }] : []),
 ];
 const activeNav = route => route === '/' ? 'home' : route.startsWith('/mentor') ? 'mentor'
@@ -64,7 +65,7 @@ function Sidebar({route,open,onClose,user}) {
     </div>)}</nav>
   </aside>;
 }
-function Header({menuOpen,onMenuToggle,user,onLogout}){ return <header className="header"><Logo/><div className="header-actions">{user?<><button className="header-user profile-shortcut" type="button" onClick={()=>go('/profile')} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></button><button type="button" onClick={onLogout}>Выйти</button></>:<button type="button" onClick={()=>go('/login')}>Войти</button>}<button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button></div></header> }
+function Header({menuOpen,onMenuToggle,user,onLogout,showMenu=true}){ return <header className="header"><Logo/><div className="header-actions">{user?<><button className="header-user profile-shortcut" type="button" onClick={()=>go('/profile')} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></button><button type="button" onClick={onLogout}>Выйти</button></>:<button type="button" onClick={()=>go('/login')}>Войти</button>}{showMenu&&<button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button>}</div></header> }
 function CTA({children,onClick,type='button',light=false,disabled=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick} disabled={disabled}>{children}<ArrowRight size={20}/></button>}
 
 function Home(){
@@ -90,24 +91,43 @@ function Home(){
   </main>;
 }
 
-function Books(){
+function UploadedCover({book, className=''}) {
+  return book.hasCover
+    ? <img className={className} src={uploadedBookCoverUrl(book.id)} alt={`Обложка книги ${book.title}`}/>
+    : <div className={'uploaded-book-cover ' + className}><span>PEERUP · {book.subject}</span><strong>{book.title}</strong><small>{book.authors}</small></div>;
+}
+
+function Books({uploadedBooks=[],bookError=''}){
   const {chapters,sections}=useCatalog();
+  const count=uploadedBooks.length+1;
+  const countWord=count%10===1&&count%100!==11?'книга':count%10>=2&&count%10<=4&&(count%100<12||count%100>14)?'книги':'книг';
   return <main className="books-page">
     <div className="books-heading"><h1>Книги</h1></div>
     <div className="books-inner">
-      <section className="books-collection" aria-label="Книги по статистике">
-        <div className="books-collection-head"><div><p className="eyebrow">FUNDAMENTAL OF STATISTICS</p><h2>Статистика</h2><p>1 книга</p></div><span className="books-level">1–2 курс</span></div>
+      <section className="books-collection" aria-label="Библиотека PeerUp">
+        <div className="books-collection-head"><div><p className="eyebrow">PEERUP</p><h2>Библиотека</h2><p>{count} {countWord}</p></div></div>
+        {bookError && <p className="books-error" role="alert">Не удалось загрузить новые книги. Попробуй обновить страницу.</p>}
         <div className="books-grid"><article className="book-card">
           <button className="book-cover-button" type="button" onClick={()=>go('/book/statistics')} aria-label="Открыть книгу Statistics"><img src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/></button>
           <div className="book-card-body"><h3>Statistics</h3><p>James T. McClave · Terry Sincich</p><span>12-е издание · {chapters.length} глав · {sections.length} тем</span><button type="button" onClick={()=>go('/book/statistics')}><BookOpen size={18}/>Открыть книгу</button></div>
-        </article></div>
+        </article>{uploadedBooks.map(book => <article className="book-card" key={book.id}>
+          <button className="book-cover-button" type="button" onClick={()=>go(`/book/${book.id}`)} aria-label={`Открыть книгу ${book.title}`}><UploadedCover book={book}/></button>
+          <div className="book-card-body"><h3>{book.title}</h3><p>{book.authors}</p><span>{book.subject} · PDF</span><button type="button" onClick={()=>go(`/book/${book.id}`)}><BookOpen size={18}/>Открыть книгу</button></div>
+        </article>)}</div>
       </section>
     </div>
   </main>;
 }
 
-function BookDetail(){
+function BookDetail({book=null}){
   const {chapters}=useCatalog();
+  if(book)return <main className="book-detail-page">
+    <button className="back" onClick={()=>go('/books')}><ArrowLeft size={18}/>К книгам</button>
+    <section className="book-detail-layout" aria-label={`О книге ${book.title}`}>
+      <UploadedCover book={book} className="book-detail-cover"/>
+      <div className="book-detail-copy"><p className="eyebrow">{book.subject}</p><h1>{book.title}</h1><p className="book-detail-authors">{book.authors}</p><p className="book-detail-meta">PDF · {Math.max(1,Math.round(book.pdfSize/1024/1024))} МБ</p><h2>О книге</h2><p className="book-detail-description">{book.description}</p><CTA onClick={()=>go(`/book/${book.id}/read`)}>Читать книгу</CTA></div>
+    </section>
+  </main>;
   return <main className="book-detail-page">
     <button className="back" onClick={()=>go('/books')}><ArrowLeft size={18}/>К книгам</button>
     <section className="book-detail-layout" aria-label="О книге Statistics">
@@ -125,7 +145,7 @@ function BookDetail(){
   </main>;
 }
 
-function PdfPage({document,page,zoom}){
+function PdfPage({document,page,zoom,title='Statistics'}){
   const canvasRef=useRef(null);
   const scrollRef=useRef(null);
   const [error,setError]=useState('');
@@ -158,17 +178,18 @@ function PdfPage({document,page,zoom}){
     }).then(()=>{if(!cancelled)setRendering(false)}).catch(problem=>{if(!cancelled&&problem.name!=='RenderingCancelledException'){setError('Не удалось показать страницу.');setRendering(false)}});
     return ()=>{cancelled=true;renderTask?.cancel()};
   },[document,page,zoom,containerWidth]);
-  return <div className="book-pdf-scroll" ref={scrollRef}>{error?<p role="alert">{error}</p>:<>{rendering&&<span className="book-pdf-loading">Загружаем страницу…</span>}<canvas key={`${page}-${zoom}-${containerWidth}`} ref={canvasRef} aria-label={`Страница ${page} книги Statistics`}/></>}</div>;
+  return <div className="book-pdf-scroll" ref={scrollRef}>{error?<p role="alert">{error}</p>:<>{rendering&&<span className="book-pdf-loading">Загружаем страницу…</span>}<canvas key={`${page}-${zoom}-${containerWidth}`} ref={canvasRef} aria-label={`Страница ${page} книги ${title}`}/></>}</div>;
 }
 
-function BookReader({initialNumber=null}){
+function BookReader({initialNumber=null,book=null}){
   const {chapters,sections,getSection}=useCatalog();
+  const pdfUrl=book?uploadedBookPdfUrl(book.id):bookPdfUrl;
   const initialSection=initialNumber?getSection(initialNumber):null;
   const [page,setPage]=useState(pdfPageFor(initialSection));
   const [zoom,setZoom]=useState(1);
   const [pdfDoc,setPdfDoc]=useState(null);
   const [pdfError,setPdfError]=useState(false);
-  const currentSection=[...sections].reverse().find(section=>pdfPageFor(section)<=page);
+  const currentSection=book?null:[...sections].reverse().find(section=>pdfPageFor(section)<=page);
   const currentChapter=chapters.find(chapter=>chapter.id===currentSection?.chapterId);
   useEffect(()=>{
     let cancelled=false;
@@ -176,11 +197,11 @@ function BookReader({initialNumber=null}){
     import('pdfjs-dist').then(pdfjs=>{
       if(cancelled)return null;
       pdfjs.GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
-      loadingTask=pdfjs.getDocument({url:bookPdfUrl});
+      loadingTask=pdfjs.getDocument({url:pdfUrl});
       return loadingTask.promise;
     }).then(document=>{if(document&&!cancelled)setPdfDoc(document);else document?.destroy()}).catch(()=>{if(!cancelled)setPdfError(true)});
     return ()=>{cancelled=true;loadingTask?.destroy()};
-  },[]);
+  },[pdfUrl]);
   function turnPage(next){setPage(Math.max(1,Math.min(pdfDoc?.numPages||904,next)))}
   function jumpToPage(input){
     const requested=Number(input.value);
@@ -196,16 +217,16 @@ function BookReader({initialNumber=null}){
     const section=getSection(number);
     if(section)turnPage(pdfPageFor(section));
   }
-  return <main className="pdf-viewer-page" aria-label="PDF книги Statistics">
+  return <main className="pdf-viewer-page" aria-label={`PDF книги ${book?.title||'Statistics'}`}>
     <div className="pdf-viewer-bar">
-      <button className="pdf-viewer-back" type="button" onClick={()=>go('/book/statistics')}><ArrowLeft size={18}/>О книге</button>
-      <strong>Statistics.pdf</strong>
+      <button className="pdf-viewer-back" type="button" onClick={()=>go(book?`/book/${book.id}`:'/book/statistics')}><ArrowLeft size={18}/>О книге</button>
+      <strong>{book?.title||'Statistics'}.pdf</strong>
       {pdfDoc&&<div className="book-page-controls">
         <div className="pdf-page-navigation"><button type="button" aria-label="Предыдущая страница" disabled={page<=1} onClick={()=>turnPage(page-1)}><ArrowLeft size={17}/></button><input key={page} aria-label="Номер страницы" type="number" min="1" max={pdfDoc.numPages} defaultValue={page} onBlur={event=>jumpToPage(event.currentTarget)} onKeyDown={event=>{if(event.key==='Enter')event.currentTarget.blur()}}/><span>из {pdfDoc.numPages}</span><button type="button" aria-label="Следующая страница" disabled={page>=pdfDoc.numPages} onClick={()=>turnPage(page+1)}><ArrowRight size={17}/></button></div>
         <div className="pdf-zoom-controls"><button type="button" aria-label="Уменьшить масштаб" disabled={zoom<=.75} onClick={()=>setZoom(value=>Math.max(.75,value-.25))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" aria-label="Увеличить масштаб" disabled={zoom>=2.5} onClick={()=>setZoom(value=>Math.min(2.5,value+.25))}>+</button></div>
       </div>}
     </div>
-    {!pdfError&&<nav className="pdf-topic-nav" aria-label="Навигация по темам книги">
+    {!book&&!pdfError&&<nav className="pdf-topic-nav" aria-label="Навигация по темам книги">
       <strong>Перейти к теме</strong>
       <label>Глава
         <select aria-label="Глава книги" value={currentChapter?.id||''} onChange={event=>jumpToChapter(event.target.value)}>
@@ -220,7 +241,7 @@ function BookReader({initialNumber=null}){
         </select>
       </label>
     </nav>}
-    {pdfError?<div className="book-reader-state"><p>PDF пока недоступен здесь.</p><button className="outline-button" onClick={()=>go('/book/statistics')}>О книге <ArrowRight size={17}/></button></div>:pdfDoc?<PdfPage document={pdfDoc} page={page} zoom={zoom}/>:<div className="book-reader-state">Открываем PDF…</div>}
+    {pdfError?<div className="book-reader-state"><p>PDF пока недоступен здесь.</p><button className="outline-button" onClick={()=>go(book?`/book/${book.id}`:'/book/statistics')}>О книге <ArrowRight size={17}/></button></div>:pdfDoc?<PdfPage document={pdfDoc} page={page} zoom={zoom} title={book?.title||'Statistics'}/>:<div className="book-reader-state">Открываем PDF…</div>}
   </main>;
 }
 
@@ -342,6 +363,10 @@ export function App(){
   const [questions,setQuestions]=useState([]);
   const [mentorQuestions,setMentorQuestions]=useState([]);
   const [users,setUsers]=useState([]);
+  const [uploadedBooks,setUploadedBooks]=useState([]);
+  const [adminBooks,setAdminBooks]=useState([]);
+  const [booksReady,setBooksReady]=useState(false);
+  const [bookError,setBookError]=useState('');
   const [user,setUser]=useState(null);
   const [authReady,setAuthReady]=useState(!savedToken());
   const [returnTo,setReturnTo]=useState('');
@@ -351,6 +376,13 @@ export function App(){
     let active=true;
     loadCatalog().then(chapters=>{if(active){setCatalog(makeCatalog(chapters));setCatalogError('')}})
       .catch(problem=>{if(active)setCatalogError(problem.message)});
+    return ()=>{active=false};
+  },[]);
+  useEffect(()=>{
+    let active=true;
+    loadBooks().then(items=>{if(active){setUploadedBooks(items);setBookError('')}})
+      .catch(problem=>{if(active)setBookError(problem.message)})
+      .finally(()=>{if(active)setBooksReady(true)});
     return ()=>{active=false};
   },[]);
   useEffect(()=>{
@@ -366,7 +398,7 @@ export function App(){
     return ()=>{active=false};
   },[route,authReady]);
   useEffect(()=>{
-    const expired=()=>{setUser(null);setQuestions([]);setMentorQuestions([]);setUsers([])};
+    const expired=()=>{setUser(null);setQuestions([]);setMentorQuestions([]);setUsers([]);setAdminBooks([])};
     addEventListener('peerup:auth-expired',expired);
     return ()=>removeEventListener('peerup:auth-expired',expired);
   },[]);
@@ -385,9 +417,11 @@ export function App(){
     return ()=>{active=false};
   },[route,user?.id,user?.role]);
   useEffect(()=>{
-    if(!canManageUsers(user?.role)||route!=='/admin/users')return;
+    if(!canManageUsers(user?.role)||!route.startsWith('/admin'))return;
     let active=true;
-    loadUsers().then(items=>{if(active){setUsers(items);setApiError('')}}).catch(problem=>{if(active)setApiError(problem.message)});
+    Promise.all([loadUsers(),loadAdminBooks()])
+      .then(([people,books])=>{if(active){setUsers(people);setAdminBooks(books);setApiError('')}})
+      .catch(problem=>{if(active)setApiError(problem.message)});
     return ()=>{active=false};
   },[route,user?.id,user?.role]);
   const id=route.split('/').at(-1);
@@ -408,7 +442,7 @@ export function App(){
     setUser(account);
     setAuthReady(true);
     setApiError('');
-    const destination=returnTo||(canManageUsers(account.role)?'/admin/users':canAnswer(account.role)?'/mentor':'/books');
+    const destination=returnTo||(canManageUsers(account.role)?'/admin':canAnswer(account.role)?'/mentor':'/books');
     setReturnTo('');
     go(destination);
   }
@@ -418,6 +452,7 @@ export function App(){
     setQuestions([]);
     setMentorQuestions([]);
     setUsers([]);
+    setAdminBooks([]);
     setApiError('');
     go('/');
   }
@@ -437,6 +472,18 @@ export function App(){
     const changed=await rejectMentorRequest(userId);
     setUsers(items=>items.map(item=>item.id===userId?changed:item));
   }
+  async function addBook(formData){
+    const created=await uploadBook(formData);
+    setAdminBooks(items=>[created,...items]);
+    setUploadedBooks(items=>[created,...items]);
+    return created;
+  }
+  async function changeBookVisibility(bookId,published){
+    const changed=await setBookPublished(bookId,published);
+    setAdminBooks(items=>items.map(item=>item.id===bookId?changed:item));
+    setUploadedBooks(items=>published?[changed,...items.filter(item=>item.id!==bookId)]:items.filter(item=>item.id!==bookId));
+    return changed;
+  }
   function gated(view,allowed,title){
     if(!authReady)return <main className="auth-page">Проверяем вход…</main>;
     if(!user)return <AccessGate title={title} onLogin={()=>{setReturnTo(route);go('/login')}} onBooks={()=>go('/books')}/>;
@@ -447,9 +494,15 @@ export function App(){
   if(route==='/'||route==='/#how')page=<Home/>;
   else if(route==='/login'||route==='/register')page=<AuthPage key={route} mode={route==='/register'?'register':'login'} onSubmit={signIn} onSwitch={()=>go(route==='/register'?'/login':'/register')}/>;
   else if(route==='/profile')page=gated(<ProfilePage user={user} onSave={saveProfile} onApplyMentor={applyAsMentor}/>,Boolean(user),'Войди, чтобы открыть профиль');
-  else if(route==='/books')page=<Books/>;
+  else if(route==='/books')page=<Books uploadedBooks={uploadedBooks} bookError={bookError}/>;
   else if(route==='/book/statistics')page=<BookDetail/>;
   else if(route.startsWith('/book/statistics/'))page=<BookReader key={route} initialNumber={/^\d+\.\d+$/.test(id)?id:null}/>;
+  else if(route.startsWith('/book/')){
+    const parts=route.split('/');
+    const book=uploadedBooks.find(item=>item.id===parts[2]);
+    page=book?(parts[3]==='read'?<BookReader key={route} book={book}/>:<BookDetail book={book}/>)
+      :<main className="page"><h1>{booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><button className="link" onClick={()=>go('/books')}>К книгам <ArrowRight size={18}/></button></main>;
+  }
   else if(route==='/topics')page=<Catalog/>;
   else if(route.startsWith('/chapter/'))page=<ChapterPage id={id}/>;
   else if(route.startsWith('/section/'))page=<SectionPage number={id} onAsk={number=>go(`/ask-topic/${number}`)}/>;
@@ -460,12 +513,19 @@ export function App(){
   else if(route.startsWith('/question/'))page=gated(<StudentQuestion question={question}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопрос');
   else if(route==='/mentor')page=gated(<MentorQueue questions={mentorQuestions}/>,canAnswer(user?.role),'Войди, чтобы ответить студентам');
   else if(route.startsWith('/mentor/question/'))page=gated(<MentorAnswer question={question} onAnswer={answer}/>,canAnswer(user?.role),'Войди, чтобы ответить студенту');
-  else if(route==='/admin/users')page=gated(<AdminUsers users={users} currentId={user?.id} actorRole={user?.role} onChange={updateRole} onReject={rejectApplication}/>,canManageUsers(user?.role),'Войди, чтобы управлять ролями');
+  else if(route.startsWith('/admin')){
+    const section=route==='/admin/mentors'?<MentorApplications users={users} onApprove={updateRole} onReject={rejectApplication}/>
+      :route==='/admin/books'?<AdminBooks books={adminBooks} onUpload={addBook} onPublish={changeBookVisibility} onNavigate={go}/>
+      :route==='/admin/users'?<AdminUsers users={users} currentId={user?.id} actorRole={user?.role} onChange={updateRole}/>
+      :<AdminDashboard users={users} books={adminBooks} onNavigate={go}/>;
+    page=gated(<AdminShell route={route} user={user} onNavigate={go}>{section}</AdminShell>,canManageUsers(user?.role),'Войди, чтобы открыть админку');
+  }
   else page=<Catalog/>;
-  const pdfRoute=route.startsWith('/book/statistics/');
-  return <CatalogContext.Provider value={catalog}><div className={'app-shell'+(pdfRoute?' pdf-mode':'')}>
-    {!pdfRoute&&<Sidebar route={route} open={navOpen} onClose={()=>setNavOpen(false)} user={user}/>}
-    {!pdfRoute&&navOpen&&<button type="button" className="sidebar-backdrop" onClick={()=>setNavOpen(false)} aria-label="Закрыть меню"/>}
-    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut}/>}{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
+  const pdfRoute=route.startsWith('/book/statistics/')||/^\/book\/[^/]+\/read$/.test(route);
+  const adminRoute=route.startsWith('/admin');
+  return <CatalogContext.Provider value={catalog}><div className={'app-shell'+(pdfRoute?' pdf-mode':'')+(adminRoute?' admin-mode':'')}>
+    {!pdfRoute&&!adminRoute&&<Sidebar route={route} open={navOpen} onClose={()=>setNavOpen(false)} user={user}/>}
+    {!pdfRoute&&!adminRoute&&navOpen&&<button type="button" className="sidebar-backdrop" onClick={()=>setNavOpen(false)} aria-label="Закрыть меню"/>}
+    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut} showMenu={!adminRoute}/>}{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
   </div></CatalogContext.Provider>;
 }
