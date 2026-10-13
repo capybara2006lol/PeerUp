@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowLeft, BookOpen, BookBookmark, ChatCircleDots, ChatCircleText, CheckCircle, House, List, MagnifyingGlass, UsersThree, X } from '@phosphor-icons/react';
+import { ArrowRight, ArrowLeft, BookOpen, BookBookmark, ChatCircleDots, ChatCircleText, CheckCircle, House, List, MagnifyingGlass, UserCircle, UsersThree, X } from '@phosphor-icons/react';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
-import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole } from './api';
-import { AccessGate, AdminUsers, AuthPage, canAnswer, canManageUsers, roleLabels } from './AuthUI';
+import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest } from './api';
+import { AccessGate, AdminUsers, AuthPage, ProfilePage, canAnswer, canManageUsers, roleLabels } from './AuthUI';
 
 const lessons = [
   { id:'intro', title:'Что такое описательная статистика?', lead:'Как превратить набор чисел в понятную картину.', body:'Описательная статистика помогает увидеть типичное значение, разброс и необычные наблюдения. Она не объясняет причину результата, но помогает задать правильные вопросы.', quiz:'Что помогает заметить необычное значение?', choices:['Распределение данных','Название курса','Цвет таблицы'], right:0 },
@@ -35,6 +35,7 @@ const sidebarGroups = user => [
   { label: 'ОСНОВНОЕ', items: [
     { id: 'home', label: 'Главная', path: '/', icon: House },
     { id: 'topics', label: 'Книги', path: '/books', icon: BookBookmark },
+    ...(user ? [{ id: 'profile', label: 'Профиль', path: '/profile', icon: UserCircle }] : []),
   ] },
   ...(!user || user.role === 'STUDENT' ? [{ label: 'ОБУЧЕНИЕ', items: [
     { id: 'ask', label: 'Задать вопрос', path: '/ask', icon: ChatCircleText },
@@ -47,7 +48,7 @@ const sidebarGroups = user => [
 ];
 const activeNav = route => route === '/' ? 'home' : route.startsWith('/mentor') ? 'mentor'
   : route.startsWith('/admin') ? 'admin' : route === '/ask' || route.startsWith('/ask-topic/') ? 'ask'
-  : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : 'topics';
+  : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : route === '/profile' ? 'profile' : 'topics';
 function Sidebar({route,open,onClose,user}) {
   const selected=activeNav(route);
   return <aside id="peerup-sidebar" className={'app-sidebar'+(open?' is-open':'')} aria-label="Основная навигация">
@@ -63,7 +64,7 @@ function Sidebar({route,open,onClose,user}) {
     </div>)}</nav>
   </aside>;
 }
-function Header({menuOpen,onMenuToggle,user,onLogout}){ return <header className="header"><Logo/><div className="header-actions">{user?<><div className="header-user"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></div><button type="button" onClick={onLogout}>Выйти</button></>:<button type="button" onClick={()=>go('/login')}>Войти</button>}<button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button></div></header> }
+function Header({menuOpen,onMenuToggle,user,onLogout}){ return <header className="header"><Logo/><div className="header-actions">{user?<><button className="header-user profile-shortcut" type="button" onClick={()=>go('/profile')} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></button><button type="button" onClick={onLogout}>Выйти</button></>:<button type="button" onClick={()=>go('/login')}>Войти</button>}<button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button></div></header> }
 function CTA({children,onClick,type='button',light=false,disabled=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick} disabled={disabled}>{children}<ArrowRight size={20}/></button>}
 
 function Home(){
@@ -359,6 +360,12 @@ export function App(){
     return ()=>{active=false};
   },[]);
   useEffect(()=>{
+    if(route!=='/profile'||!authReady||!savedToken())return;
+    let active=true;
+    loadMe().then(account=>{if(active)setUser(account)}).catch(()=>{if(active)setUser(null)});
+    return ()=>{active=false};
+  },[route,authReady]);
+  useEffect(()=>{
     const expired=()=>{setUser(null);setQuestions([]);setMentorQuestions([]);setUsers([])};
     addEventListener('peerup:auth-expired',expired);
     return ()=>removeEventListener('peerup:auth-expired',expired);
@@ -418,6 +425,18 @@ export function App(){
     const changed=await changeUserRole(userId,role);
     setUsers(items=>items.map(item=>item.id===userId?changed:item));
   }
+  async function saveProfile(displayName){
+    const changed=await updateProfile(displayName);
+    setUser(changed);
+  }
+  async function applyAsMentor(){
+    const changed=await requestMentorRole();
+    setUser(changed);
+  }
+  async function rejectApplication(userId){
+    const changed=await rejectMentorRequest(userId);
+    setUsers(items=>items.map(item=>item.id===userId?changed:item));
+  }
   function gated(view,allowed,title){
     if(!authReady)return <main className="auth-page">Проверяем вход…</main>;
     if(!user)return <AccessGate title={title} onLogin={()=>{setReturnTo(route);go('/login')}} onBooks={()=>go('/books')}/>;
@@ -427,6 +446,7 @@ export function App(){
   let page;
   if(route==='/'||route==='/#how')page=<Home/>;
   else if(route==='/login'||route==='/register')page=<AuthPage key={route} mode={route==='/register'?'register':'login'} onSubmit={signIn} onSwitch={()=>go(route==='/register'?'/login':'/register')}/>;
+  else if(route==='/profile')page=gated(<ProfilePage user={user} onSave={saveProfile} onApplyMentor={applyAsMentor}/>,Boolean(user),'Войди, чтобы открыть профиль');
   else if(route==='/books')page=<Books/>;
   else if(route==='/book/statistics')page=<BookDetail/>;
   else if(route.startsWith('/book/statistics/'))page=<BookReader key={route} initialNumber={/^\d+\.\d+$/.test(id)?id:null}/>;
@@ -440,7 +460,7 @@ export function App(){
   else if(route.startsWith('/question/'))page=gated(<StudentQuestion question={question}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопрос');
   else if(route==='/mentor')page=gated(<MentorQueue questions={mentorQuestions}/>,canAnswer(user?.role),'Войди, чтобы ответить студентам');
   else if(route.startsWith('/mentor/question/'))page=gated(<MentorAnswer question={question} onAnswer={answer}/>,canAnswer(user?.role),'Войди, чтобы ответить студенту');
-  else if(route==='/admin/users')page=gated(<AdminUsers users={users} currentId={user?.id} actorRole={user?.role} onChange={updateRole}/>,canManageUsers(user?.role),'Войди, чтобы управлять ролями');
+  else if(route==='/admin/users')page=gated(<AdminUsers users={users} currentId={user?.id} actorRole={user?.role} onChange={updateRole} onReject={rejectApplication}/>,canManageUsers(user?.role),'Войди, чтобы управлять ролями');
   else page=<Catalog/>;
   const pdfRoute=route.startsWith('/book/statistics/');
   return <CatalogContext.Provider value={catalog}><div className={'app-shell'+(pdfRoute?' pdf-mode':'')}>

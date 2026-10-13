@@ -35,6 +35,8 @@ function rememberAuth(response) {
 export const register = fields => request('/auth/register', { method: 'POST', body: JSON.stringify(fields) }).then(rememberAuth);
 export const login = fields => request('/auth/login', { method: 'POST', body: JSON.stringify(fields) }).then(rememberAuth);
 export const loadMe = () => savedToken() ? request('/auth/me') : Promise.resolve(null);
+export const updateProfile = displayName => request('/auth/me', { method: 'PATCH', body: JSON.stringify({ displayName }) });
+export const requestMentorRole = () => request('/auth/mentor-request', { method: 'POST' });
 export async function logout() {
   try { if (savedToken()) await request('/auth/logout', { method: 'POST' }); }
   finally { clearToken(); }
@@ -53,3 +55,4 @@ export const loadUsers = () => request('/admin/users');
 export const changeUserRole = (id, role) => request(`/admin/users/${id}/role`, {
   method: 'PATCH', body: JSON.stringify({ role }),
 });
+export const rejectMentorRequest = id => request(`/admin/users/${id}/mentor-request/reject`, { method: 'POST' });
