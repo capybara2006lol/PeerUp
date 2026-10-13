@@ -161,12 +161,14 @@ function PdfPage({document,page,zoom}){
 }
 
 function BookReader({initialNumber=null}){
-  const {getSection}=useCatalog();
+  const {chapters,sections,getSection}=useCatalog();
   const initialSection=initialNumber?getSection(initialNumber):null;
   const [page,setPage]=useState(pdfPageFor(initialSection));
   const [zoom,setZoom]=useState(1);
   const [pdfDoc,setPdfDoc]=useState(null);
   const [pdfError,setPdfError]=useState(false);
+  const currentSection=[...sections].reverse().find(section=>pdfPageFor(section)<=page);
+  const currentChapter=chapters.find(chapter=>chapter.id===currentSection?.chapterId);
   useEffect(()=>{
     let cancelled=false;
     let loadingTask;
@@ -185,6 +187,14 @@ function BookReader({initialNumber=null}){
     input.value=String(next);
     turnPage(next);
   }
+  function jumpToChapter(id){
+    const chapter=chapters.find(item=>String(item.id)===id);
+    if(chapter?.sections[0])turnPage(pdfPageFor(chapter.sections[0]));
+  }
+  function jumpToTopic(number){
+    const section=getSection(number);
+    if(section)turnPage(pdfPageFor(section));
+  }
   return <main className="pdf-viewer-page" aria-label="PDF книги Statistics">
     <div className="pdf-viewer-bar">
       <button className="pdf-viewer-back" type="button" onClick={()=>go('/book/statistics')}><ArrowLeft size={18}/>О книге</button>
@@ -194,6 +204,21 @@ function BookReader({initialNumber=null}){
         <div className="pdf-zoom-controls"><button type="button" aria-label="Уменьшить масштаб" disabled={zoom<=.75} onClick={()=>setZoom(value=>Math.max(.75,value-.25))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" aria-label="Увеличить масштаб" disabled={zoom>=2.5} onClick={()=>setZoom(value=>Math.min(2.5,value+.25))}>+</button></div>
       </div>}
     </div>
+    {!pdfError&&<nav className="pdf-topic-nav" aria-label="Навигация по темам книги">
+      <strong>Перейти к теме</strong>
+      <label>Глава
+        <select aria-label="Глава книги" value={currentChapter?.id||''} onChange={event=>jumpToChapter(event.target.value)}>
+          <option value="" disabled>Выберите главу</option>
+          {chapters.map(chapter=><option key={chapter.id} value={chapter.id}>{chapter.id}. {chapter.title}</option>)}
+        </select>
+      </label>
+      <label>Тема
+        <select aria-label="Тема книги" value={currentSection?.number||''} onChange={event=>jumpToTopic(event.target.value)} disabled={!currentChapter}>
+          <option value="" disabled>Выберите тему</option>
+          {currentChapter?.sections.map(section=><option key={section.number} value={section.number}>{section.number} · {section.title}</option>)}
+        </select>
+      </label>
+    </nav>}
     {pdfError?<div className="book-reader-state"><p>PDF пока недоступен здесь.</p><button className="outline-button" onClick={()=>go('/book/statistics')}>О книге <ArrowRight size={17}/></button></div>:pdfDoc?<PdfPage document={pdfDoc} page={page} zoom={zoom}/>:<div className="book-reader-state">Открываем PDF…</div>}
   </main>;
 }

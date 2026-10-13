@@ -14,6 +14,7 @@
 - Authentication has five roles: student/question asker, mentor, teacher, admin, and superadmin. Students register themselves. Admin assigns student, mentor, and teacher roles; only superadmin assigns admin or superadmin. Admin cannot view or edit admin/superadmin accounts. Mentor and teacher share the answer workspace in this MVP; admin manages users, while superadmin can also answer questions. Questions belong to the signed-in student.
 - Keep "Задать вопрос" visible as a sidebar destination for guests and students. The form lets a signed-in student choose a chapter and topic; links from a topic or lesson preselect that topic. Submitted questions remain attached to the selected section.
 - On each topic page, do not display the short PeerUp summary/lesson paragraph as reading material. Show a prominent direct link to that topic's printed page in the PDF, then let the student ask a question. Hide the demonstrative one-question "Проверь себя" CTA from topic pages until real topic-specific exercises are ready.
+- Keep the PDF reader's chapter and topic selectors visible, matching the selection flow in the question form. Selecting a chapter jumps to its first topic; selecting a topic jumps to its mapped PDF page. Keep the selectors aligned with the current topic when the reader changes pages manually.
 
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
 

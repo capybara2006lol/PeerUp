@@ -73,6 +73,14 @@
 .book-page-controls span { color: #54617b; font-size: 12px; white-space: nowrap; }
 .pdf-page-navigation input { width: 54px; height: 32px; padding: 4px; border: 1px solid #dce5f1; border-radius: 7px; color: var(--navy); font-size: 13px; text-align: center; }
 .pdf-page-navigation input::-webkit-inner-spin-button,.pdf-page-navigation input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.pdf-topic-nav { display: flex; align-items: flex-end; gap: 16px; padding: 13px 22px 15px; border-bottom: 1px solid #dce2eb; background: #fff; }
+.pdf-topic-nav>strong { align-self: center; flex: none; color: var(--navy); font-size: 15px; white-space: nowrap; }
+.pdf-topic-nav label { display: flex; flex-direction: column; gap: 5px; min-width: 0; color: #63718c; font-size: 11px; font-weight: 700; }
+.pdf-topic-nav label:first-of-type { flex: 1 1 280px; max-width: 360px; }
+.pdf-topic-nav label:last-of-type { flex: 2 1 370px; max-width: 540px; }
+.pdf-topic-nav select { width: 100%; min-height: 40px; padding: 7px 34px 7px 11px; border: 1px solid #c9d6e8; border-radius: 8px; background: #fff; color: var(--navy); font-size: 14px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; }
+.pdf-topic-nav select:focus-visible { outline: 3px solid #93b7fa; outline-offset: 2px; }
+.pdf-topic-nav select:disabled { background: #f3f5f8; color: #929db0; cursor: not-allowed; }
 .book-pdf-scroll { position: relative; display: flex; justify-content: flex-start; flex: 1; min-height: 0; overflow: auto; padding: 22px; background: #e9ebef; }
 .book-pdf-scroll canvas { align-self: flex-start; flex: none; margin-inline: auto; box-shadow: 0 8px 20px rgba(7, 21, 63, .18); background: #fff; }
 .book-pdf-loading { position: absolute; z-index: 1; top: 28px; left: 50%; transform: translateX(-50%); padding: 8px 12px; border-radius: 20px; background: #fff; color: #54617b; font-size: 12px; box-shadow: 0 3px 12px rgba(7, 21, 63, .08); white-space: nowrap; }
@@ -90,6 +98,9 @@
   .book-detail-copy { padding-top: 0; }
   .pdf-viewer-bar { flex-wrap: wrap; gap: 8px 16px; padding: 9px 14px; }
   .book-page-controls { order: 3; flex-basis: 100%; margin: 0; }
+  .pdf-topic-nav { flex-wrap: wrap; gap: 10px 14px; padding: 12px 14px; }
+  .pdf-topic-nav>strong { width: 100%; }
+  .pdf-topic-nav label:first-of-type,.pdf-topic-nav label:last-of-type { max-width: none; }
   .book-pdf-scroll { padding: 12px; }
 }
 
@@ -102,4 +113,5 @@
   .book-detail-copy h1 { font-size: 44px; }
   .book-detail-description { font-size: 15px; }
   .pdf-viewer-bar>strong { margin-left: auto; }
+  .pdf-topic-nav label:first-of-type,.pdf-topic-nav label:last-of-type { flex-basis: 100%; }
 }
