@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDots, CheckCircle, Medal } from '@phosphor-icons/react';
-import { createLessonRequest, decideLessonRequest, loadMentorLeaderboard,
+import { completeLessonRequest, createLessonRequest, decideLessonRequest, loadMentorLeaderboard,
   loadMentorLessonRequests, loadMyMentorScore, loadStudentLessonRequests } from './api';
 import './mentor-features.css';
 
 const roleName = role => role === 'TEACHER' ? 'Преподаватель' : 'Ментор';
-const statusName = status => ({ REQUESTED: 'Ожидает ответа', ACCEPTED: 'Ментор согласен', DECLINED: 'Отклонена' })[status] || status;
+const statusName = status => ({ REQUESTED: 'Ожидает ответа', ACCEPTED: 'Ментор согласен', DECLINED: 'Отклонена', COMPLETED: 'Урок проведён' })[status] || status;
+const lessonStatus = item => item.completedAt ? 'COMPLETED' : item.status;
 const localTime = value => new Date(value).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const localInputTime = value => new Date(value - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+const counted = (value, one, few, many) => `${value} ${value % 10 === 1 && value % 100 !== 11 ? one : value % 10 >= 2 && value % 10 <= 4 && (value % 100 < 12 || value % 100 > 14) ? few : many}`;
 
 export function MentorLeaderboard({ onNavigate, showBooking = true }) {
   const [mentors, setMentors] = useState(null);
@@ -27,8 +29,9 @@ export function MentorLeaderboard({ onNavigate, showBooking = true }) {
     {mentors?.length > 0 && <div className="leaderboard-list">{mentors.map((mentor, index) =>
       <article className="leaderboard-row" key={mentor.id}>
         <span className="leaderboard-rank">{index + 1}</span>
-        <div className="leaderboard-person"><strong>{mentor.displayName}</strong><span>{roleName(mentor.role)} · {mentor.answersCount} ответов</span></div>
+        <div className="leaderboard-person"><strong>{mentor.displayName}</strong><span>{roleName(mentor.role)} · {counted(mentor.answersCount, 'ответ', 'ответа', 'ответов')}{mentor.role === 'MENTOR' && mentor.reviewCount > 0 ? ` · ★ ${mentor.averageRating} (${mentor.reviewCount})` : ''}</span></div>
         <strong className="leaderboard-points"><Medal size={20}/> {mentor.points} баллов</strong>
+        {mentor.role === 'MENTOR' && <button type="button" className="outline-button" onClick={() => onNavigate(`/mentors/${mentor.id}`)}>Профиль <ArrowRight size={16}/></button>}
         {showBooking && <button type="button" className="outline-button" onClick={() => onNavigate(`/book-lesson/${mentor.id}`)}>Zoom-урок <ArrowRight size={16}/></button>}
       </article>)}</div>}
   </main>;
@@ -42,7 +45,7 @@ export function MentorScoreCard({ onNavigate }) {
     return () => { active = false; };
   }, []);
   return <div className="mentor-score-card">
-    <div><span className="eyebrow">ВАШ РЕЙТИНГ</span><strong>{score ? score.points : '—'} <small>баллов</small></strong><span>{score ? `${score.answersCount} ответов` : 'Загружаем…'}</span></div>
+    <div><span className="eyebrow">ВАШ РЕЙТИНГ</span><strong>{score ? score.points : '—'} <small>баллов</small></strong><span>{score ? counted(score.answersCount, 'ответ', 'ответа', 'ответов') : 'Загружаем…'}</span></div>
     <button className="link" type="button" onClick={() => onNavigate('/mentors')}>Весь рейтинг <ArrowRight size={17}/></button>
   </div>;
 }
@@ -106,7 +109,7 @@ export function StudentLessonRequests({ catalog, mentorId, initialSection, onNav
         {requests.length === 0 ? <p className="feature-muted">Заявок пока нет.</p> : requests.map(item => <article className="lesson-request-item" key={item.id}>
           <strong>{item.mentorName} · тема {item.sectionNumber}</strong>
           <span><CalendarDots size={17}/> {localTime(item.preferredAt)}</span>
-          <span className={'lesson-status ' + item.status.toLowerCase()}>{statusName(item.status)}</span>
+          <span className={'lesson-status ' + lessonStatus(item).toLowerCase()}>{statusName(lessonStatus(item))}</span>
         </article>)}
       </section>
     </div>
@@ -132,6 +135,15 @@ export function MentorLessonRequests({ onToast }) {
     } catch (problem) { setError(problem.message); }
     finally { setBusyId(''); }
   }
+  async function complete(id) {
+    setBusyId(id); setError('');
+    try {
+      const updated = await completeLessonRequest(id);
+      setRequests(items => items.map(item => item.id === id ? updated : item));
+      onToast('Урок отмечен как проведённый. Студент получил уведомление и может оставить отзыв.');
+    } catch (problem) { setError(problem.message); }
+    finally { setBusyId(''); }
+  }
   return <main className="page mentor-feature-page">
     <p className="eyebrow">ПЛАТНЫЕ ЗАНЯТИЯ</p><h1>Заявки на Zoom-уроки</h1>
     <p className="feature-intro">Решение по заявке сразу появится у студента в уведомлениях. Оплата и Zoom-ссылка пока не подключены.</p>
@@ -139,9 +151,10 @@ export function MentorLessonRequests({ onToast }) {
     {requests === null && !error && <p>Загружаем заявки…</p>}
     {requests?.length === 0 && <div className="feature-empty">Заявок пока нет.</div>}
     {requests?.map(item => <article className="feature-card mentor-lesson-item" key={item.id}>
-      <div className="mentor-lesson-head"><div><strong>{item.studentName} · тема {item.sectionNumber}</strong><span><CalendarDots size={17}/> {localTime(item.preferredAt)}</span></div><span className={'lesson-status ' + item.status.toLowerCase()}>{statusName(item.status)}</span></div>
+      <div className="mentor-lesson-head"><div><strong>{item.studentName} · тема {item.sectionNumber}</strong><span><CalendarDots size={17}/> {localTime(item.preferredAt)}</span></div><span className={'lesson-status ' + lessonStatus(item).toLowerCase()}>{statusName(lessonStatus(item))}</span></div>
       {item.note && <p>{item.note}</p>}
       {item.status === 'REQUESTED' && <div className="mentor-lesson-actions"><button type="button" className="cta" disabled={busyId === item.id} onClick={() => decide(item.id, 'accept')}><CheckCircle size={18}/> Согласиться</button><button type="button" className="outline-button" disabled={busyId === item.id} onClick={() => decide(item.id, 'decline')}>Отклонить</button></div>}
+      {item.status === 'ACCEPTED' && !item.completedAt && new Date(item.preferredAt) <= new Date() && <div className="mentor-lesson-actions"><button type="button" className="outline-button" disabled={busyId === item.id} onClick={() => complete(item.id)}><CheckCircle size={18}/> Урок проведён</button></div>}
     </article>)}
   </main>;
 }

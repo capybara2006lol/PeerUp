@@ -6,6 +6,7 @@ import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions,
 import { AccessGate, AdminUsers, AuthPage, ProfilePage, canAnswer, canManageUsers, roleLabels } from './AuthUI';
 import { AdminBooks, AdminDashboard, AdminShell, MentorApplications } from './AdminUI';
 import { MentorLeaderboard, MentorScoreCard, StudentLessonRequests, MentorLessonRequests } from './MentorFeatures';
+import { MentorDetailPage } from './MentorProfileUI';
 import { NotificationsPage, NotificationToast } from './NotificationUI';
 import { KnowledgePage, SubjectPage, EmptyMaterialsPage, isMaterialCategory } from './KnowledgeUI';
 import { booksForSubject, subjectById, subjectForBook } from './knowledgeCatalog';
@@ -54,7 +55,7 @@ const sidebarGroups = user => [
     ...(canManageUsers(user?.role) ? [{ id: 'admin', label: 'Админка', path: '/admin', icon: UsersThree }] : []),
   ] }] : []),
 ];
-const activeNav = route => route === '/' ? 'home' : route === '/mentors' ? 'leaderboard'
+const activeNav = route => route === '/' ? 'home' : route === '/mentors' || route.startsWith('/mentors/') ? 'leaderboard'
   : route.startsWith('/book-lesson') ? 'lessons' : route.startsWith('/mentor/lessons') ? 'mentorLessons'
   : route.startsWith('/mentor') ? 'mentor'
   : route.startsWith('/admin') ? 'admin' : route === '/notifications' ? 'notifications' : route === '/ask' || route.startsWith('/ask-topic/') ? 'ask'
@@ -566,7 +567,7 @@ export function App(){
   let page;
   if(route==='/'||route==='/#how')page=<Home/>;
   else if(route==='/login'||route==='/register')page=<AuthPage key={route} mode={route==='/register'?'register':'login'} onSubmit={signIn} onSwitch={()=>go(route==='/register'?'/login':'/register')}/>;
-  else if(route==='/profile')page=gated(<ProfilePage user={user} onSave={saveProfile} onApplyMentor={applyAsMentor}/>,Boolean(user),'Войди, чтобы открыть профиль');
+  else if(route==='/profile')page=gated(<ProfilePage user={user} onSave={saveProfile} onApplyMentor={applyAsMentor} onNavigate={go} onToast={showToast}/>,Boolean(user),'Войди, чтобы открыть профиль');
   else if(route==='/notifications')page=gated(<NotificationsPage feed={notificationFeed} loading={notificationsLoading} error={notificationError} onOpen={openNotification} onReadAll={markAllNotificationsRead}/>,Boolean(user),'Войди, чтобы увидеть уведомления');
   else if(route==='/knowledge')page=<KnowledgePage onNavigate={go} uploadedBooks={uploadedBooks}/>;
   else if(route.startsWith('/subjects/')){
@@ -596,6 +597,7 @@ export function App(){
   else if(route==='/my-questions')page=gated(<MyQuestions questions={questions}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопросы');
   else if(route.startsWith('/question/'))page=gated(<StudentQuestion question={question}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопрос');
   else if(route==='/mentors')page=<MentorLeaderboard onNavigate={go} showBooking={!canAnswer(user?.role)}/>;
+  else if(route.startsWith('/mentors/'))page=<MentorDetailPage key={route} mentorId={route.split('/')[2]} user={user} onNavigate={go} onToast={showToast}/>;
   else if(route.startsWith('/book-lesson'))page=gated(<StudentLessonRequests key={route} catalog={catalog} mentorId={route.split('/')[2]} initialSection={route.split('/')[3]} onNavigate={go} onToast={showToast}/>,user?.role==='STUDENT','Войди, чтобы записаться на урок');
   else if(route==='/mentor/lessons')page=gated(<MentorLessonRequests onToast={showToast}/>,user?.role==='MENTOR'||user?.role==='TEACHER','Войди, чтобы увидеть заявки');
   else if(route==='/mentor')page=gated(<MentorQueue questions={mentorQuestions} showScore={user?.role==='MENTOR'||user?.role==='TEACHER'}/>,canAnswer(user?.role),'Войди, чтобы ответить студентам');

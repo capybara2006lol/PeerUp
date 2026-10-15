@@ -23,6 +23,8 @@ async function request(path, options = {}) {
     if (response.status === 403) throw new Error('Для этой страницы нет доступа.');
     if (response.status === 413) throw new Error('Файл слишком большой: PDF до 50 МБ.');
     if (response.status === 400 && path === '/admin/books') throw new Error('Проверь поля и файл: нужен PDF до 50 МБ, обложка PNG или JPEG.');
+    if (response.status === 400 && path === '/mentor/profile') throw new Error('Проверь описание, названия, год и ссылки. Для ссылок нужен адрес https://.');
+    if (response.status === 400 && path.endsWith('/review')) throw new Error('Выбери оценку от 1 до 5 и напиши отзыв от 10 символов.');
     if (response.status === 409) throw new Error('Этот адрес уже зарегистрирован или действие недоступно.');
     throw new Error(`Сервер не смог выполнить запрос (${response.status}).`);
   }
@@ -63,12 +65,20 @@ export const answerQuestion = (id, answer) => request(`/mentor/questions/${id}/a
 });
 export const loadMentorLeaderboard = () => request('/mentors/leaderboard');
 export const loadMyMentorScore = () => request('/mentor/score');
+export const loadMentorProfile = id => request(`/mentors/${encodeURIComponent(id)}`);
+export const saveMentorProfile = fields => request('/mentor/profile', {
+  method: 'PATCH', body: JSON.stringify(fields),
+});
+export const saveMentorReview = (id, fields) => request(`/mentors/${encodeURIComponent(id)}/review`, {
+  method: 'PUT', body: JSON.stringify(fields),
+});
 export const loadStudentLessonRequests = () => request('/lesson-requests');
 export const createLessonRequest = fields => request('/lesson-requests', {
   method: 'POST', body: JSON.stringify(fields),
 });
 export const loadMentorLessonRequests = () => request('/mentor/lesson-requests');
 export const decideLessonRequest = (id, decision) => request(`/mentor/lesson-requests/${id}/${decision}`, { method: 'POST' });
+export const completeLessonRequest = id => request(`/mentor/lesson-requests/${id}/complete`, { method: 'POST' });
 export const loadNotifications = () => request('/notifications');
 export const readNotification = id => request(`/notifications/${id}/read`, { method: 'POST' });
 export const readAllNotifications = () => request('/notifications/read-all', { method: 'POST' });

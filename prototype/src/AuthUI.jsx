@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MentorProfileEditor } from './MentorProfileUI';
 import { ArrowRight, BookOpen, UserCircle, UsersThree } from '@phosphor-icons/react';
 
 export const roleLabels = {
@@ -56,7 +57,7 @@ export function AuthPage({ mode, onSubmit, onSwitch }) {
   </main>;
 }
 
-export function ProfilePage({ user, onSave, onApplyMentor }) {
+export function ProfilePage({ user, onSave, onApplyMentor, onNavigate, onToast }) {
   const [displayName, setDisplayName] = useState(user.displayName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -104,6 +105,7 @@ export function ProfilePage({ user, onSave, onApplyMentor }) {
           : <><p>{user.mentorRequestStatus === 'REJECTED' ? 'Предыдущая заявка не была одобрена. Можно отправить новую.' : 'Хочешь помогать студентам с вопросами по статистике?'}</p><button type="button" className="outline-button" disabled={applying} onClick={applyMentor}>{applying ? 'Отправляем…' : 'Отправить заявку ментора'}</button></>}
       </div>}
     </div>
+    {user.role === 'MENTOR' && <MentorProfileEditor user={user} onNavigate={onNavigate} onToast={onToast}/>}
   </main>;
 }
 

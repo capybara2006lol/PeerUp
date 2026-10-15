@@ -26,7 +26,7 @@
 .lesson-request-item strong,.mentor-lesson-head strong{font-size:16px;color:#0a1640}
 .lesson-request-item>span:not(.lesson-status),.mentor-lesson-head>div>span{display:flex;align-items:center;gap:7px;color:#6e7b95;font-size:14px}
 .lesson-status{display:inline-flex;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#ecf2ff;color:#315ba8}
-.lesson-status.accepted{background:#e8f6ed;color:#26724a}.lesson-status.declined{background:#f9eceb;color:#a1443e}
+.lesson-status.accepted,.lesson-status.completed{background:#e8f6ed;color:#26724a}.lesson-status.declined{background:#f9eceb;color:#a1443e}
 .lesson-request-item p,.mentor-lesson-item p{margin:5px 0;color:#5b6985;line-height:1.55;overflow-wrap:anywhere}
 .lesson-request-item a,.mentor-lesson-item a{color:#1956c3}
 .feature-success{color:#28744d;margin:14px 0 0}

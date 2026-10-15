@@ -1,0 +1,47 @@
+.profile-page { max-width: 1100px; }
+.mentor-editor { max-width: 850px; margin-top: 30px; padding: 30px; border: 1px solid #dce5f1; border-radius: 16px; background: #fff; box-shadow: 0 8px 26px rgba(7,21,63,.04); }
+.mentor-editor-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.mentor-editor-heading .eyebrow { margin: 0 0 4px; color: var(--blue); }
+.mentor-editor-heading h2 { margin: 0; font-size: 31px; }
+.mentor-editor-rating { display: flex; gap: 18px; flex-wrap: wrap; padding: 16px 18px; border-radius: 10px; background: #edf4ff; color: #194eb7; font-size: 14px; font-weight: 700; }
+.mentor-editor-rating span { display: inline-flex; align-items: center; gap: 7px; }
+.mentor-edit-form { display: flex; flex-direction: column; gap: 22px; margin-top: 24px; }
+.mentor-edit-form label, .mentor-review-form label { display: flex; flex-direction: column; gap: 7px; color: var(--navy); font-size: 13px; font-weight: 700; }
+.mentor-edit-form input, .mentor-edit-form textarea, .mentor-review-form textarea, .mentor-review-form select { width: 100%; min-height: 44px; padding: 11px 13px; border: 1px solid #c9d4e3; border-radius: 8px; background: #fff; color: var(--navy); font-size: 14px; font-weight: 400; }
+.mentor-edit-form textarea, .mentor-review-form textarea { resize: vertical; line-height: 1.5; }
+.mentor-edit-section { padding-top: 18px; border-top: 1px solid #e5eaf2; }
+.mentor-edit-section-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 14px; }
+.mentor-edit-section-head h3 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 23px; }
+.mentor-edit-hint { margin: 0; color: var(--muted); font-size: 13px; }
+.mentor-edit-item { display: flex; flex-direction: column; gap: 13px; padding: 18px; margin-bottom: 12px; border: 1px solid #e2e8f1; border-radius: 10px; background: #f9fbfe; }
+.mentor-edit-item-head { display: flex; align-items: center; justify-content: space-between; }
+.mentor-edit-item-head button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: transparent; color: #657391; }
+.mentor-edit-pair { display: grid; grid-template-columns: 1fr 130px; gap: 13px; }
+.mentor-edit-form > .cta { align-self: flex-start; }
+.mentor-public-page { max-width: 1150px; }
+.mentor-public-page > h1 { margin: 0 0 24px; }
+.mentor-public-page > .eyebrow { color: var(--blue); margin: 0 0 8px; }
+.mentor-public-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 14px; margin-bottom: 33px; }
+.mentor-public-metrics > div { display: flex; flex-direction: column; gap: 6px; padding: 20px; border: 1px solid #dce6f4; border-radius: 13px; background: #f3f7ff; color: var(--blue); }
+.mentor-public-metrics strong { color: var(--navy); font-size: 26px; }
+.mentor-public-metrics span { color: var(--muted); font-size: 13px; }
+.mentor-public-section { max-width: 780px; padding: 25px 0; border-top: 1px solid #e2e8f1; }
+.mentor-public-section h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 15px; font-size: 27px; }
+.mentor-public-section h2 svg { color: var(--blue); }
+.mentor-public-section > p { margin: 0; color: #4b5975; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mentor-public-items { display: grid; gap: 10px; }
+.mentor-public-item { display: flex; flex-direction: column; gap: 4px; padding: 15px 18px; border: 1px solid #e2e8f1; border-radius: 10px; background: #fff; }
+.mentor-public-item strong { font-size: 16px; }
+.mentor-public-item span { color: var(--muted); font-size: 13px; }
+.mentor-public-item a { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; margin-top: 5px; color: var(--blue); font-size: 13px; font-weight: 700; }
+.mentor-book-action { margin: 12px 0 28px; }
+.mentor-review-form { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 580px; padding: 22px; margin-bottom: 18px; border: 1px solid #dce6f4; border-radius: 12px; background: #f8fbff; }
+.mentor-review-form h3 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 23px; }
+.mentor-review-form label { width: 100%; }
+.mentor-review-form select { max-width: 180px; }
+.mentor-review-note { margin: 0 0 16px!important; color: var(--muted); font-size: 14px; }
+.mentor-review { padding: 18px 0; border-top: 1px solid #e5eaf2; }
+.mentor-review > div { display: flex; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
+.mentor-review span { color: #62718e; font-size: 13px; }
+.mentor-review p { margin: 8px 0 0; color: #465470; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 650px) { .mentor-editor { padding: 20px; } .mentor-editor-heading { align-items: flex-start; flex-direction: column; } .mentor-edit-pair, .mentor-public-metrics { grid-template-columns: 1fr; } .mentor-public-metrics { max-width: 250px; } }
