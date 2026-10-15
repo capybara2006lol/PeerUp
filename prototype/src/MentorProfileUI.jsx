@@ -115,7 +115,7 @@ export function MentorDetailPage({ mentorId, user, onNavigate, onToast }) {
       <section className="mentor-public-section"><h2>О себе</h2><p>{profile.bio || 'Ментор пока не добавил описание.'}</p></section>
       <PublicItems title="Достижения" values={profile.achievements} icon={Trophy}/>
       <PublicItems title="Сертификаты" values={profile.certificates} icon={Certificate}/>
-      {user?.role === 'STUDENT' && <button type="button" className="cta mentor-book-action" onClick={() => onNavigate(`/book-lesson/${mentorId}`)}>Запросить Zoom-урок <ArrowRight size={18}/></button>}
+      {user?.role === 'STUDENT' && <button type="button" className="cta mentor-book-action" onClick={() => onNavigate(`/book-lesson/${mentorId}`)}>Выбрать время Zoom-урока <ArrowRight size={18}/></button>}
       <section className="mentor-public-section mentor-review-section"><h2>Отзывы</h2>
         {profile.canReview ? <form className="mentor-review-form" onSubmit={submit}>
           <h3>{profile.myReview ? 'Изменить свой отзыв' : 'Оставить отзыв'}</h3>

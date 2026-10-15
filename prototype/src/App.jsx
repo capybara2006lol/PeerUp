@@ -5,7 +5,8 @@ import { chapters as initialChapters, relatedLessons } from './bookCatalog';
 import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookPdfUrl, uploadedBookCoverUrl, loadNotifications, readNotification, readAllNotifications } from './api';
 import { AccessGate, AdminUsers, AuthPage, ProfilePage, canAnswer, canManageUsers, roleLabels } from './AuthUI';
 import { AdminBooks, AdminDashboard, AdminShell, MentorApplications } from './AdminUI';
-import { MentorLeaderboard, MentorScoreCard, StudentLessonRequests, MentorLessonRequests } from './MentorFeatures';
+import { MentorLeaderboard, MentorScoreCard, MentorLessonRequests } from './MentorFeatures';
+import { StudentSchedulePage, MentorSchedulePage } from './ScheduleUI';
 import { MentorDetailPage } from './MentorProfileUI';
 import { NotificationsPage, NotificationToast } from './NotificationUI';
 import { KnowledgePage, SubjectPage, EmptyMaterialsPage, isMaterialCategory } from './KnowledgeUI';
@@ -51,7 +52,7 @@ const sidebarGroups = user => [
   { label: 'МЕНТОРЫ', items: [{ id: 'leaderboard', label: 'Рейтинг менторов', path: '/mentors', icon: Medal }] },
   ...(canAnswer(user?.role) || canManageUsers(user?.role) ? [{ label: 'РАБОТА', items: [
     ...(canAnswer(user?.role) ? [{ id: 'mentor', label: 'Вопросы студентов', path: '/mentor', icon: UsersThree }] : []),
-    ...(user?.role === 'MENTOR' || user?.role === 'TEACHER' ? [{ id: 'mentorLessons', label: 'Заявки на уроки', path: '/mentor/lessons', icon: CalendarDots }] : []),
+    ...(user?.role === 'MENTOR' || user?.role === 'TEACHER' ? [{ id: 'mentorLessons', label: user.role === 'MENTOR' ? 'Мои слоты' : 'Заявки на уроки', path: '/mentor/lessons', icon: CalendarDots }] : []),
     ...(canManageUsers(user?.role) ? [{ id: 'admin', label: 'Админка', path: '/admin', icon: UsersThree }] : []),
   ] }] : []),
 ];
@@ -357,13 +358,13 @@ function AskQuestion({number,onSend}){
       <textarea id="ask-text" rows="7" value={message} onChange={event=>{setMessage(event.target.value);setError('')}} placeholder="Укажи формулу, задачу или шаг решения" minLength="12" maxLength="4000" required/>
       {error&&<p className="error" role="alert">{error}</p>}
       <CTA type="submit" disabled={busy}>{busy?'Отправляем…':'Отправить вопрос'}</CTA>
-      <p className="ask-lesson-option">Нужен индивидуальный разбор? <button type="button" className="link" onClick={()=>go('/book-lesson')}>Заявка на платный Zoom-урок <ArrowRight size={16}/></button></p>
+      <p className="ask-lesson-option">Нужен индивидуальный разбор? <button type="button" className="link" onClick={()=>go('/book-lesson')}>Выбрать время Zoom-урока <ArrowRight size={16}/></button></p>
     </form>
   </main>;
 }
 
 function MyQuestions({questions}){const {getSection}=useCatalog();return <main className="page"><h1>Мои вопросы</h1><div className="rows question-rows">{questions.length?questions.map(question=><button className="question-row" key={question.id} onClick={()=>go('/question/'+question.id)}><div><small>{questionContext(question,getSection).title}</small><h2>{short(question.text)}</h2></div><span className={'status '+(question.answer?'done':'')}>{question.answer?'Есть ответ':'Ожидает ответа'}</span><ArrowRight size={22}/></button>):<div className="empty"><ChatCircleText size={35}/><h2>Вопросов пока нет</h2><CTA onClick={()=>go('/topics')}>Открыть темы</CTA></div>}</div></main>}
-function StudentQuestion({question}){const {getSection}=useCatalog();if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;return <main className="page"><button className="back" onClick={()=>go('/my-questions')}><ArrowLeft size={18}/>Мои вопросы</button><div className="detail-layout single"><article><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Вопрос</h1><p className="detail-text">{question.text}</p><div className="answer"><span className={'status '+(question.answer?'done':'')}>{question.answer?'Ответ наставника':'Ожидает ответа'}</span>{question.answer&&<p>{question.answer}</p>}</div><div className="question-next-actions"><button className="link" onClick={()=>go(questionContext(question,getSection).route)}>К теме <ArrowRight size={18}/></button><button className="outline-button" onClick={()=>go(`/book-lesson/${question.answeredByUserId||'select'}/${question.section||''}`)}>Заявка на платный Zoom-урок <ArrowRight size={16}/></button></div></article></div></main>}
+function StudentQuestion({question}){const {getSection}=useCatalog();if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;return <main className="page"><button className="back" onClick={()=>go('/my-questions')}><ArrowLeft size={18}/>Мои вопросы</button><div className="detail-layout single"><article><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Вопрос</h1><p className="detail-text">{question.text}</p><div className="answer"><span className={'status '+(question.answer?'done':'')}>{question.answer?'Ответ наставника':'Ожидает ответа'}</span>{question.answer&&<p>{question.answer}</p>}</div><div className="question-next-actions"><button className="link" onClick={()=>go(questionContext(question,getSection).route)}>К теме <ArrowRight size={18}/></button><button className="outline-button" onClick={()=>go(`/book-lesson/${question.answeredByUserId||'select'}/${question.section||''}`)}>Выбрать время Zoom-урока <ArrowRight size={16}/></button></div></article></div></main>}
 
 function MentorQueue({questions,showScore}){const {getSection}=useCatalog();const open=questions.filter(question=>!question.answer);const [id,setId]=useState(open[0]?.id);const selected=open.find(question=>question.id===id)||open[0];return <main className="page"><h1>Вопросы студентов</h1>{showScore&&<MentorScoreCard onNavigate={go}/>}<div className="mentor-layout"><div className="rows">{open.length?open.map(question=><button key={question.id} className={'mentor-row '+(selected?.id===question.id?'selected':'')} onClick={()=>setId(question.id)}><small>{questionContext(question,getSection).title}</small><h2>{short(question.text)}</h2><ArrowRight size={22}/></button>):<div className="empty"><CheckCircle size={35}/><h2>Новых вопросов нет</h2></div>}</div>{selected&&<aside className="blue-panel mentor-preview"><span className="pill">{questionContext(selected,getSection).title}</span><p>{selected.text}</p><button className="link" onClick={()=>go(questionContext(selected,getSection).route)}>Открыть тему <ArrowRight size={18}/></button><CTA onClick={()=>go('/mentor/question/'+selected.id)}>Ответить</CTA></aside>}</div></main>}
 function MentorAnswer({question,onAnswer,showScore}){const {getSection}=useCatalog();const [answer,setAnswer]=useState('');const [error,setError]=useState('');if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;async function submit(event){event.preventDefault();if(answer.trim().length<25){setError('Напиши ответ подробнее.');return}try{await onAnswer(question.id,answer.trim())}catch(problem){setError(problem.message)}}return <main className="page"><button className="back" onClick={()=>go('/mentor')}><ArrowLeft size={18}/>Все вопросы</button><div className="form-layout single"><div><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Ответ студенту</h1><div className="student-message">{question.text}</div><button className="link" onClick={()=>go(questionContext(question,getSection).route)}>Открыть тему <ArrowRight size={18}/></button><form className="form" onSubmit={submit}><label htmlFor="answer-text">Ответ</label><textarea id="answer-text" rows="8" value={answer} onChange={event=>setAnswer(event.target.value)} placeholder="Объясни решение и следующий шаг"/>{error&&<p role="alert" className="error">{error}</p>}<CTA type="submit">Отправить ответ</CTA>{showScore&&<p className="answer-points-note">За первый ответ вы получите 10 баллов.</p>}</form></div></div></main>}
@@ -458,7 +459,7 @@ export function App(){
     return ()=>{active=false};
   },[route,user?.id]);
   useEffect(()=>{
-    if(!canAnswer(user?.role)||!route.startsWith('/mentor'))return;
+    if(!canAnswer(user?.role)||!(route==='/mentor'||route.startsWith('/mentor/question/')))return;
     let active=true;
     loadMentorQuestions().then(items=>{if(active){setMentorQuestions(items);setApiError('')}}).catch(problem=>{if(active)setApiError(problem.message)});
     return ()=>{active=false};
@@ -598,8 +599,8 @@ export function App(){
   else if(route.startsWith('/question/'))page=gated(<StudentQuestion question={question}/>,user?.role==='STUDENT','Войди, чтобы увидеть вопрос');
   else if(route==='/mentors')page=<MentorLeaderboard onNavigate={go} showBooking={!canAnswer(user?.role)}/>;
   else if(route.startsWith('/mentors/'))page=<MentorDetailPage key={route} mentorId={route.split('/')[2]} user={user} onNavigate={go} onToast={showToast}/>;
-  else if(route.startsWith('/book-lesson'))page=gated(<StudentLessonRequests key={route} catalog={catalog} mentorId={route.split('/')[2]} initialSection={route.split('/')[3]} onNavigate={go} onToast={showToast}/>,user?.role==='STUDENT','Войди, чтобы записаться на урок');
-  else if(route==='/mentor/lessons')page=gated(<MentorLessonRequests onToast={showToast}/>,user?.role==='MENTOR'||user?.role==='TEACHER','Войди, чтобы увидеть заявки');
+  else if(route.startsWith('/book-lesson'))page=gated(<StudentSchedulePage key={route} catalog={catalog} mentorId={route.split('/')[2]} initialSection={route.split('/')[3]} onNavigate={go} onToast={showToast}/>,user?.role==='STUDENT','Войди, чтобы записаться на урок');
+  else if(route==='/mentor/lessons')page=gated(user?.role==='TEACHER' ? <MentorLessonRequests onToast={showToast}/> : <MentorSchedulePage onToast={showToast}/>,user?.role==='MENTOR'||user?.role==='TEACHER','Войди, чтобы открыть расписание');
   else if(route==='/mentor')page=gated(<MentorQueue questions={mentorQuestions} showScore={user?.role==='MENTOR'||user?.role==='TEACHER'}/>,canAnswer(user?.role),'Войди, чтобы ответить студентам');
   else if(route.startsWith('/mentor/question/'))page=gated(<MentorAnswer question={question} onAnswer={answer} showScore={user?.role==='MENTOR'||user?.role==='TEACHER'}/>,canAnswer(user?.role),'Войди, чтобы ответить студенту');
   else if(route.startsWith('/admin')){

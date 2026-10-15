@@ -32,7 +32,7 @@ export function MentorLeaderboard({ onNavigate, showBooking = true }) {
         <div className="leaderboard-person"><strong>{mentor.displayName}</strong><span>{roleName(mentor.role)} · {counted(mentor.answersCount, 'ответ', 'ответа', 'ответов')}{mentor.role === 'MENTOR' && mentor.reviewCount > 0 ? ` · ★ ${mentor.averageRating} (${mentor.reviewCount})` : ''}</span></div>
         <strong className="leaderboard-points"><Medal size={20}/> {mentor.points} баллов</strong>
         {mentor.role === 'MENTOR' && <button type="button" className="outline-button" onClick={() => onNavigate(`/mentors/${mentor.id}`)}>Профиль <ArrowRight size={16}/></button>}
-        {showBooking && <button type="button" className="outline-button" onClick={() => onNavigate(`/book-lesson/${mentor.id}`)}>Zoom-урок <ArrowRight size={16}/></button>}
+        {showBooking && mentor.role === 'MENTOR' && <button type="button" className="outline-button" onClick={() => onNavigate(`/book-lesson/${mentor.id}`)}>Zoom-урок <ArrowRight size={16}/></button>}
       </article>)}</div>}
   </main>;
 }

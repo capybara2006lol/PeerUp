@@ -25,6 +25,10 @@ async function request(path, options = {}) {
     if (response.status === 400 && path === '/admin/books') throw new Error('Проверь поля и файл: нужен PDF до 50 МБ, обложка PNG или JPEG.');
     if (response.status === 400 && path === '/mentor/profile') throw new Error('Проверь описание, названия, год и ссылки. Для ссылок нужен адрес https://.');
     if (response.status === 400 && path.endsWith('/review')) throw new Error('Выбери оценку от 1 до 5 и напиши отзыв от 10 символов.');
+    if (response.status === 400 && (path.includes('/slots') || path.includes('/slot-bookings') || path.includes('/slot-waitlist')))
+      throw new Error('Проверь дату, длительность, тему и ссылку Zoom.');
+    if (response.status === 409 && (path.includes('/slots') || path.includes('/slot-bookings') || path.includes('/slot-waitlist')))
+      throw new Error('Это время уже занято или действие недоступно. Обнови расписание.');
     if (response.status === 409) throw new Error('Этот адрес уже зарегистрирован или действие недоступно.');
     throw new Error(`Сервер не смог выполнить запрос (${response.status}).`);
   }
@@ -79,6 +83,25 @@ export const createLessonRequest = fields => request('/lesson-requests', {
 export const loadMentorLessonRequests = () => request('/mentor/lesson-requests');
 export const decideLessonRequest = (id, decision) => request(`/mentor/lesson-requests/${id}/${decision}`, { method: 'POST' });
 export const completeLessonRequest = id => request(`/mentor/lesson-requests/${id}/complete`, { method: 'POST' });
+export const loadMentorSlots = id => request(`/mentors/${encodeURIComponent(id)}/slots`);
+export const loadOwnSlots = () => request('/mentor/slots');
+export const openMentorSlot = fields => request('/mentor/slots', { method: 'POST', body: JSON.stringify(fields) });
+export const extendMentorSlot = (id, durationMinutes) => request(`/mentor/slots/${id}/duration`, {
+  method: 'PATCH', body: JSON.stringify({ durationMinutes }),
+});
+export const closeMentorSlot = id => request(`/mentor/slots/${id}`, { method: 'DELETE' });
+export const loadStudentSlotBookings = () => request('/slot-bookings');
+export const bookMentorSlot = fields => request('/slot-bookings', { method: 'POST', body: JSON.stringify(fields) });
+export const cancelSlotBooking = id => request(`/slot-bookings/${id}/cancel`, { method: 'POST' });
+export const loadMentorSlotBookings = () => request('/mentor/slot-bookings');
+export const setBookingZoomLink = (id, url) => request(`/mentor/slot-bookings/${id}/zoom-link`, {
+  method: 'PATCH', body: JSON.stringify({ url }),
+});
+export const completeSlotBooking = id => request(`/mentor/slot-bookings/${id}/complete`, { method: 'POST' });
+export const loadStudentWaitlist = () => request('/slot-waitlist');
+export const joinSlotWaitlist = fields => request('/slot-waitlist', { method: 'POST', body: JSON.stringify(fields) });
+export const leaveSlotWaitlist = id => request(`/slot-waitlist/${id}/cancel`, { method: 'POST' });
+export const loadMentorWaitlist = () => request('/mentor/slot-waitlist');
 export const loadNotifications = () => request('/notifications');
 export const readNotification = id => request(`/notifications/${id}/read`, { method: 'POST' });
 export const readAllNotifications = () => request('/notifications/read-all', { method: 'POST' });
