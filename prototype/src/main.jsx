@@ -4,6 +4,7 @@ import { App } from "./App.jsx";
 import "./styles.css";
 import "./sidebar.css";
 import "./books.css";
+import "./knowledge.css";
 import "./home.css";
 import "./auth.css";
 import "./admin.css";

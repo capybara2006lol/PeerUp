@@ -107,12 +107,12 @@ export function ProfilePage({ user, onSave, onApplyMentor }) {
   </main>;
 }
 
-export function AccessGate({ title, denied, onLogin, onBooks }) {
+export function AccessGate({ title, denied, onLogin, onKnowledge }) {
   return <main className="auth-page"><div className="auth-card access-card">
     {denied ? <UsersThree size={30}/> : <BookOpen size={30}/>}
     <h1>{denied ? 'Нет доступа' : title}</h1>
     <p className="auth-intro">{denied ? 'Эта страница предназначена для другой роли.' : 'Войди в аккаунт, чтобы продолжить.'}</p>
-    <button className="cta" type="button" onClick={denied ? onBooks : onLogin}>{denied ? 'Открыть книги' : 'Войти'}<ArrowRight size={18}/></button>
+    <button className="cta" type="button" onClick={denied ? onKnowledge : onLogin}>{denied ? 'База знаний' : 'Войти'}<ArrowRight size={18}/></button>
   </div></main>;
 }
 

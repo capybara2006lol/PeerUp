@@ -7,6 +7,8 @@ import { AccessGate, AdminUsers, AuthPage, ProfilePage, canAnswer, canManageUser
 import { AdminBooks, AdminDashboard, AdminShell, MentorApplications } from './AdminUI';
 import { MentorLeaderboard, MentorScoreCard, StudentLessonRequests, MentorLessonRequests } from './MentorFeatures';
 import { NotificationsPage, NotificationToast } from './NotificationUI';
+import { KnowledgePage, SubjectPage, EmptyMaterialsPage, isMaterialCategory } from './KnowledgeUI';
+import { booksForSubject, subjectById, subjectForBook } from './knowledgeCatalog';
 
 const lessons = [
   { id:'intro', title:'Что такое описательная статистика?', lead:'Как превратить набор чисел в понятную картину.', body:'Описательная статистика помогает увидеть типичное значение, разброс и необычные наблюдения. Она не объясняет причину результата, но помогает задать правильные вопросы.', quiz:'Что помогает заметить необычное значение?', choices:['Распределение данных','Название курса','Цвет таблицы'], right:0 },
@@ -37,7 +39,7 @@ function Logo(){ return <button className="logo" onClick={()=>go('/')}>Peer<span
 const sidebarGroups = user => [
   { label: 'ОСНОВНОЕ', items: [
     { id: 'home', label: 'Главная', path: '/', icon: House },
-    { id: 'topics', label: 'Книги', path: '/books', icon: BookBookmark },
+    { id: 'knowledge', label: 'База знаний', path: '/knowledge', icon: BookBookmark },
     ...(user ? [{ id: 'notifications', label: 'Уведомления', path: '/notifications', icon: Bell }, { id: 'profile', label: 'Профиль', path: '/profile', icon: UserCircle }] : []),
   ] },
   ...(!user || user.role === 'STUDENT' ? [{ label: 'ОБУЧЕНИЕ', items: [
@@ -56,7 +58,7 @@ const activeNav = route => route === '/' ? 'home' : route === '/mentors' ? 'lead
   : route.startsWith('/book-lesson') ? 'lessons' : route.startsWith('/mentor/lessons') ? 'mentorLessons'
   : route.startsWith('/mentor') ? 'mentor'
   : route.startsWith('/admin') ? 'admin' : route === '/notifications' ? 'notifications' : route === '/ask' || route.startsWith('/ask-topic/') ? 'ask'
-  : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : route === '/profile' ? 'profile' : 'topics';
+  : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : route === '/profile' ? 'profile' : 'knowledge';
 function Sidebar({route,open,onClose,user}) {
   const selected=activeNav(route);
   return <aside id="peerup-sidebar" className={'app-sidebar'+(open?' is-open':'')} aria-label="Основная навигация">
@@ -85,13 +87,13 @@ function Home(){
       <div className="welcome-copy">
         <p className="welcome-kicker">ДОБРО ПОЖАЛОВАТЬ В PEERUP</p>
         <h1>Учись в своём темпе.</h1>
-        <p className="welcome-lead">Выбирай книгу, изучай темы и спрашивай наставника, когда нужна помощь.</p>
-        <CTA onClick={()=>go('/books')}>Открыть книги</CTA>
+        <p className="welcome-lead">Выбирай предмет, изучай материалы и спрашивай наставника, когда нужна помощь.</p>
+        <CTA onClick={()=>go('/knowledge')}>База знаний</CTA>
       </div>
       <img className="welcome-photo" src="/assets/hero-study.png" alt="Открытая тетрадь на учебном столе"/>
     </section>
     <section className="welcome-find" aria-label="Поиск темы">
-      <div className="welcome-find-heading"><h2>Найти тему</h2><p>Поиск по темам книги</p></div>
+      <div className="welcome-find-heading"><h2>Найти тему</h2><p>Поиск по темам статистики</p></div>
       <label className="welcome-search" htmlFor="welcome-topic-search"><MagnifyingGlass size={22}/><input id="welcome-topic-search" aria-label="Поиск темы" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Название или номер темы"/></label>
       {normalized&&<div className="welcome-results" aria-live="polite">{matches.length?matches.map(section=><button key={section.number} type="button" onClick={()=>go(`/section/${section.number}`)}><span>{section.number}</span><strong>{section.title}</strong><small>Книга, с. {section.page}</small><ArrowRight size={17}/></button>):<p>Тема не найдена.</p>}</div>}
     </section>
@@ -104,20 +106,21 @@ function UploadedCover({book, className=''}) {
     : <div className={'uploaded-book-cover ' + className}><span>PEERUP · {book.subject}</span><strong>{book.title}</strong><small>{book.authors}</small></div>;
 }
 
-function Books({uploadedBooks=[],bookError=''}){
+function Books({subject=subjectById('statistics'),uploadedBooks=[],bookError=''}){
   const {chapters,sections}=useCatalog();
-  const count=uploadedBooks.length+1;
+  const subjectBooks=booksForSubject(uploadedBooks, subject);
+  const count=subjectBooks.length+(subject.id==='statistics'?1:0);
   const countWord=count%10===1&&count%100!==11?'книга':count%10>=2&&count%10<=4&&(count%100<12||count%100>14)?'книги':'книг';
   return <main className="books-page">
-    <div className="books-heading"><h1>Книги</h1></div>
+    <div className="books-heading"><button className="back" type="button" onClick={()=>go(`/subjects/${subject.id}`)}><ArrowLeft size={18}/>{subject.title}</button><h1>Книги</h1><p>{count} {countWord}</p></div>
     <div className="books-inner">
       <section className="books-collection" aria-label="Библиотека PeerUp">
-        <div className="books-collection-head"><div><p className="eyebrow">PEERUP</p><h2>Библиотека</h2><p>{count} {countWord}</p></div></div>
         {bookError && <p className="books-error" role="alert">Не удалось загрузить новые книги. Попробуй обновить страницу.</p>}
-        <div className="books-grid"><article className="book-card">
+        {count===0&&<p className="books-empty">Книг пока нет.</p>}
+        <div className="books-grid">{subject.id==='statistics'&&<article className="book-card">
           <button className="book-cover-button" type="button" onClick={()=>go('/book/statistics')} aria-label="Открыть книгу Statistics"><img src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/></button>
           <div className="book-card-body"><h3>Statistics</h3><p>James T. McClave · Terry Sincich</p><span>12-е издание · {chapters.length} глав · {sections.length} тем</span><button type="button" onClick={()=>go('/book/statistics')}><BookOpen size={18}/>Открыть книгу</button></div>
-        </article>{uploadedBooks.map(book => <article className="book-card" key={book.id}>
+        </article>}{subjectBooks.map(book => <article className="book-card" key={book.id}>
           <button className="book-cover-button" type="button" onClick={()=>go(`/book/${book.id}`)} aria-label={`Открыть книгу ${book.title}`}><UploadedCover book={book}/></button>
           <div className="book-card-body"><h3>{book.title}</h3><p>{book.authors}</p><span>{book.subject} · PDF</span><button type="button" onClick={()=>go(`/book/${book.id}`)}><BookOpen size={18}/>Открыть книгу</button></div>
         </article>)}</div>
@@ -129,14 +132,14 @@ function Books({uploadedBooks=[],bookError=''}){
 function BookDetail({book=null}){
   const {chapters}=useCatalog();
   if(book)return <main className="book-detail-page">
-    <button className="back" onClick={()=>go('/books')}><ArrowLeft size={18}/>К книгам</button>
+    <button className="back" onClick={()=>go(`/subjects/${subjectForBook(book).id}/books`)}><ArrowLeft size={18}/>К книгам</button>
     <section className="book-detail-layout" aria-label={`О книге ${book.title}`}>
       <UploadedCover book={book} className="book-detail-cover"/>
       <div className="book-detail-copy"><p className="eyebrow">{book.subject}</p><h1>{book.title}</h1><p className="book-detail-authors">{book.authors}</p><p className="book-detail-meta">PDF · {Math.max(1,Math.round(book.pdfSize/1024/1024))} МБ</p><h2>О книге</h2><p className="book-detail-description">{book.description}</p><CTA onClick={()=>go(`/book/${book.id}/read`)}>Читать книгу</CTA></div>
     </section>
   </main>;
   return <main className="book-detail-page">
-    <button className="back" onClick={()=>go('/books')}><ArrowLeft size={18}/>К книгам</button>
+    <button className="back" onClick={()=>go('/subjects/statistics/books')}><ArrowLeft size={18}/>К книгам</button>
     <section className="book-detail-layout" aria-label="О книге Statistics">
       <img className="book-detail-cover" src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/>
       <div className="book-detail-copy">
@@ -262,7 +265,7 @@ function Catalog(){
     return `${section.number} ${section.title} ${section.summary} ${chapter.title}`.toLocaleLowerCase('ru').includes(normalized);
   }) : [];
   return <main className="page catalog-page">
-    <button className="back" onClick={()=>go('/books')}><ArrowLeft size={18}/>К книгам</button>
+    <button className="back" onClick={()=>go('/subjects/statistics/books')}><ArrowLeft size={18}/>К книгам</button>
     <h1>Содержание</h1>
     <p className="catalog-book-title">McClave & Sincich · Statistics, 12th edition</p>
     <p className="catalog-meta">{chapters.length} глав · {sections.length} тем</p>
@@ -287,7 +290,7 @@ function SectionPage({number,onAsk}){
   const index=chapter.sections.findIndex(item=>item.number===number);
   const next=chapter.sections[index+1];
   return <main className="lesson-page section-page">
-    <div className="crumb"><button onClick={()=>go('/books')}>Книги</button><span>/</span><button onClick={()=>go('/topics')}>Содержание</button><span>/</span><button onClick={()=>go(`/chapter/${chapter.id}`)}>Глава {chapter.id}</button><span>/</span>§ {number}</div>
+    <div className="crumb"><button onClick={()=>go('/subjects/statistics')}>Статистика</button><span>/</span><button onClick={()=>go('/subjects/statistics/books')}>Книги</button><span>/</span><button onClick={()=>go('/topics')}>Содержание</button><span>/</span><button onClick={()=>go(`/chapter/${chapter.id}`)}>Глава {chapter.id}</button><span>/</span>§ {number}</div>
     <div className="section-layout">
       <aside className="section-nav"><p className="eyebrow">Глава {chapter.id}</p><h2>{chapter.title}</h2>{chapter.sections.map(item=><button key={item.number} className={number===item.number?'selected':''} onClick={()=>go(`/section/${item.number}`)}><span>{item.number}</span>{item.title}</button>)}</aside>
       <article className="section-content">
@@ -487,7 +490,7 @@ export function App(){
     setUser(account);
     setAuthReady(true);
     setApiError('');
-    const destination=returnTo||(canManageUsers(account.role)?'/admin':canAnswer(account.role)?'/mentor':'/books');
+    const destination=returnTo||(canManageUsers(account.role)?'/admin':canAnswer(account.role)?'/mentor':'/knowledge');
     setReturnTo('');
     go(destination);
   }
@@ -556,8 +559,8 @@ export function App(){
   }
   function gated(view,allowed,title){
     if(!authReady)return <main className="auth-page">Проверяем вход…</main>;
-    if(!user)return <AccessGate title={title} onLogin={()=>{setReturnTo(route);go('/login')}} onBooks={()=>go('/books')}/>;
-    if(!allowed)return <AccessGate denied onBooks={()=>go('/books')}/>;
+    if(!user)return <AccessGate title={title} onLogin={()=>{setReturnTo(route);go('/login')}} onKnowledge={()=>go('/knowledge')}/>;
+    if(!allowed)return <AccessGate denied onKnowledge={()=>go('/knowledge')}/>;
     return view;
   }
   let page;
@@ -565,6 +568,16 @@ export function App(){
   else if(route==='/login'||route==='/register')page=<AuthPage key={route} mode={route==='/register'?'register':'login'} onSubmit={signIn} onSwitch={()=>go(route==='/register'?'/login':'/register')}/>;
   else if(route==='/profile')page=gated(<ProfilePage user={user} onSave={saveProfile} onApplyMentor={applyAsMentor}/>,Boolean(user),'Войди, чтобы открыть профиль');
   else if(route==='/notifications')page=gated(<NotificationsPage feed={notificationFeed} loading={notificationsLoading} error={notificationError} onOpen={openNotification} onReadAll={markAllNotificationsRead}/>,Boolean(user),'Войди, чтобы увидеть уведомления');
+  else if(route==='/knowledge')page=<KnowledgePage onNavigate={go} uploadedBooks={uploadedBooks}/>;
+  else if(route.startsWith('/subjects/')){
+    const [, , subjectId, category]=route.split('/');
+    const subject=subjectById(subjectId);
+    page=!subject?<main className="page"><h1>Предмет не найден</h1><button className="link" onClick={()=>go('/knowledge')}>Все предметы <ArrowRight size={18}/></button></main>
+      :!category?<SubjectPage subject={subject} onNavigate={go} uploadedBooks={uploadedBooks}/>
+      :category==='books'?<Books subject={subject} uploadedBooks={uploadedBooks} bookError={bookError}/>
+      :isMaterialCategory(category)?<EmptyMaterialsPage subject={subject} category={category} onNavigate={go}/>
+      :<main className="page"><h1>Раздел не найден</h1><button className="link" onClick={()=>go(`/subjects/${subject.id}`)}>К предмету <ArrowRight size={18}/></button></main>;
+  }
   else if(route==='/books')page=<Books uploadedBooks={uploadedBooks} bookError={bookError}/>;
   else if(route==='/book/statistics')page=<BookDetail/>;
   else if(route.startsWith('/book/statistics/'))page=<BookReader key={route} initialNumber={/^\d+\.\d+$/.test(id)?id:null}/>;
@@ -572,7 +585,7 @@ export function App(){
     const parts=route.split('/');
     const book=uploadedBooks.find(item=>item.id===parts[2]);
     page=book?(parts[3]==='read'?<BookReader key={route} book={book}/>:<BookDetail book={book}/>)
-      :<main className="page"><h1>{booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><button className="link" onClick={()=>go('/books')}>К книгам <ArrowRight size={18}/></button></main>;
+      :<main className="page"><h1>{booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><button className="link" onClick={()=>go('/knowledge')}>База знаний <ArrowRight size={18}/></button></main>;
   }
   else if(route==='/topics')page=<Catalog/>;
   else if(route.startsWith('/chapter/'))page=<ChapterPage id={id}/>;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle, House, UploadSimple, UsersThree, XCircle } from '@phosphor-icons/react';
 import { roleLabels } from './AuthUI';
+import { subjects } from './knowledgeCatalog';
 
 const adminSections = [
   { path: '/admin', label: 'Обзор', icon: House },
@@ -14,7 +15,7 @@ export function AdminShell({ route, user, onNavigate, children }) {
     <aside className="admin-navigation" aria-label="Навигация админки">
       <div className="admin-navigation-brand"><small>PEERUP</small><strong>Админка</strong><span>{roleLabels[user.role]}</span></div>
       <nav>{adminSections.map(section => { const Icon = section.icon; return <button key={section.path} type="button" className={route === section.path ? 'active' : ''} aria-current={route === section.path ? 'page' : undefined} onClick={() => onNavigate(section.path)}><Icon size={20}/>{section.label}</button>; })}</nav>
-      <button className="admin-site-link" type="button" onClick={() => onNavigate('/books')}><ArrowLeft size={18}/>К сайту</button>
+      <button className="admin-site-link" type="button" onClick={() => onNavigate('/knowledge')}><ArrowLeft size={18}/>К сайту</button>
     </aside>
     <div className="admin-content">{children}</div>
   </main>;
@@ -85,7 +86,7 @@ export function AdminBooks({ books, onUpload, onPublish, onNavigate }) {
     try {
       const book = await onUpload(fields);
       form.reset(); setPdfName(''); setCoverName('');
-      setSuccess(`«${book.title}» опубликована в библиотеке.`);
+      setSuccess(`«${book.title}» опубликована в разделе «${book.subject} → Книги».`);
     } catch (problem) { setError(problem.message); }
     finally { setBusy(false); }
   }
@@ -96,11 +97,11 @@ export function AdminBooks({ books, onUpload, onPublish, onNavigate }) {
     finally { setBusyId(''); }
   }
   return <div className="admin-screen">
-    <div className="admin-screen-heading"><div><p className="eyebrow">БИБЛИОТЕКА</p><h1>Книги</h1><p>Добавь PDF, чтобы книга появилась у студентов.</p></div></div>
+    <div className="admin-screen-heading"><div><p className="eyebrow">БАЗА ЗНАНИЙ</p><h1>Книги</h1><p>Загруженные книги появятся внутри выбранного предмета.</p></div></div>
     <section className="admin-panel admin-upload-panel"><div className="admin-panel-head"><h2>Добавить книгу</h2></div>
       <form className="admin-book-form" onSubmit={submit}>
         <div className="admin-form-grid"><label>Название<input name="title" maxLength="200" minLength="2" placeholder="Название книги" required/></label><label>Авторы<input name="authors" maxLength="250" minLength="2" placeholder="Имя автора" required/></label></div>
-        <label>Предмет<input name="subject" maxLength="120" minLength="2" placeholder="Например, статистика" required/></label>
+        <label>Предмет<select name="subject" required>{subjects.map(subject => <option key={subject.id} value={subject.title}>{subject.title}</option>)}</select></label>
         <label>Краткое описание<textarea name="description" rows="3" minLength="10" maxLength="2000" placeholder="О чём эта книга и кому она подойдёт" required/></label>
         <div className="admin-form-grid"><label className="admin-file-field"><span>PDF книги · до 50 МБ</span><input name="pdf" type="file" accept=".pdf,application/pdf" onChange={event => setPdfName(event.target.files?.[0]?.name || '')} required/><em>{pdfName || 'Выбрать PDF'}</em></label><label className="admin-file-field"><span>Обложка · PNG/JPEG, до 3 МБ</span><input name="cover" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" onChange={event => setCoverName(event.target.files?.[0]?.name || '')}/><em>{coverName || 'Выбрать обложку (необязательно)'}</em></label></div>
         {error && <p className="auth-error" role="alert">{error}</p>}{success && <p className="admin-success" role="status">{success}</p>}
