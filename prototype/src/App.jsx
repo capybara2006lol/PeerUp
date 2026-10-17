@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowLeft, Bell, BookOpen, BookBookmark, CalendarDots, ChatCircleDots, ChatCircleText, CheckCircle, House, List, MagnifyingGlass, Medal, UserCircle, UsersThree, X } from '@phosphor-icons/react';
+import { ArrowRight, ArrowLeft, Bell, BookOpen, BookBookmark, CalendarDots, ChatCircleDots, ChatCircleText, CheckCircle, House, List, MagnifyingGlass, Medal, Target, UserCircle, UsersThree, X } from '@phosphor-icons/react';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
 import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookPdfUrl, uploadedBookCoverUrl, loadNotifications, readNotification, readAllNotifications } from './api';
@@ -7,6 +7,7 @@ import { AccessGate, AdminUsers, AuthPage, ProfilePage, canAnswer, canManageUser
 import { AdminBooks, AdminDashboard, AdminShell, MentorApplications } from './AdminUI';
 import { MentorLeaderboard, MentorScoreCard, MentorLessonRequests } from './MentorFeatures';
 import { StudentSchedulePage, MentorSchedulePage } from './ScheduleUI';
+import { GoalCreatePage, GoalDetailPage, GoalsPage } from './GoalUI';
 import { MentorDetailPage } from './MentorProfileUI';
 import { NotificationsPage, NotificationToast } from './NotificationUI';
 import { KnowledgePage, SubjectPage, EmptyMaterialsPage, isMaterialCategory } from './KnowledgeUI';
@@ -45,6 +46,7 @@ const sidebarGroups = user => [
     ...(user ? [{ id: 'notifications', label: 'Уведомления', path: '/notifications', icon: Bell }, { id: 'profile', label: 'Профиль', path: '/profile', icon: UserCircle }] : []),
   ] },
   ...(!user || user.role === 'STUDENT' ? [{ label: 'ОБУЧЕНИЕ', items: [
+    ...(user?.role === 'STUDENT' ? [{ id: 'goals', label: 'Мои цели', path: '/goals', icon: Target }] : []),
     { id: 'ask', label: 'Задать вопрос', path: '/ask', icon: ChatCircleText },
     ...(user?.role === 'STUDENT' ? [{ id: 'questions', label: 'Мои вопросы', path: '/my-questions', icon: ChatCircleDots }] : []),
     ...(user?.role === 'STUDENT' ? [{ id: 'lessons', label: 'Zoom-уроки', path: '/book-lesson', icon: CalendarDots }] : []),
@@ -57,7 +59,7 @@ const sidebarGroups = user => [
   ] }] : []),
 ];
 const activeNav = route => route === '/' ? 'home' : route === '/mentors' || route.startsWith('/mentors/') ? 'leaderboard'
-  : route.startsWith('/book-lesson') ? 'lessons' : route.startsWith('/mentor/lessons') ? 'mentorLessons'
+  : route.startsWith('/goals') ? 'goals' : route.startsWith('/book-lesson') ? 'lessons' : route.startsWith('/mentor/lessons') ? 'mentorLessons'
   : route.startsWith('/mentor') ? 'mentor'
   : route.startsWith('/admin') ? 'admin' : route === '/notifications' ? 'notifications' : route === '/ask' || route.startsWith('/ask-topic/') ? 'ask'
   : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : route === '/profile' ? 'profile' : 'knowledge';
@@ -570,6 +572,9 @@ export function App(){
   else if(route==='/login'||route==='/register')page=<AuthPage key={route} mode={route==='/register'?'register':'login'} onSubmit={signIn} onSwitch={()=>go(route==='/register'?'/login':'/register')}/>;
   else if(route==='/profile')page=gated(<ProfilePage user={user} onSave={saveProfile} onApplyMentor={applyAsMentor} onNavigate={go} onToast={showToast}/>,Boolean(user),'Войди, чтобы открыть профиль');
   else if(route==='/notifications')page=gated(<NotificationsPage feed={notificationFeed} loading={notificationsLoading} error={notificationError} onOpen={openNotification} onReadAll={markAllNotificationsRead}/>,Boolean(user),'Войди, чтобы увидеть уведомления');
+  else if(route==='/goals')page=gated(<GoalsPage onNavigate={go}/>,user?.role==='STUDENT','Войди, чтобы открыть цели');
+  else if(route==='/goals/new')page=gated(<GoalCreatePage catalog={catalog} onNavigate={go} onToast={showToast}/>,user?.role==='STUDENT','Войди, чтобы создать цель');
+  else if(route.startsWith('/goals/'))page=gated(<GoalDetailPage key={route} id={route.split('/')[2]} onNavigate={go} onToast={showToast}/>,user?.role==='STUDENT','Войди, чтобы открыть план');
   else if(route==='/knowledge')page=<KnowledgePage onNavigate={go} uploadedBooks={uploadedBooks}/>;
   else if(route.startsWith('/subjects/')){
     const [, , subjectId, category]=route.split('/');

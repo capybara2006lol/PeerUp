@@ -25,10 +25,12 @@ async function request(path, options = {}) {
     if (response.status === 400 && path === '/admin/books') throw new Error('Проверь поля и файл: нужен PDF до 50 МБ, обложка PNG или JPEG.');
     if (response.status === 400 && path === '/mentor/profile') throw new Error('Проверь описание, названия, год и ссылки. Для ссылок нужен адрес https://.');
     if (response.status === 400 && path.endsWith('/review')) throw new Error('Выбери оценку от 1 до 5 и напиши отзыв от 10 символов.');
+    if (response.status === 400 && path.startsWith('/goals')) throw new Error('Выбери тип цели, предмет и хотя бы одну тему.');
     if (response.status === 400 && (path.includes('/slots') || path.includes('/slot-bookings') || path.includes('/slot-waitlist')))
       throw new Error('Проверь дату, длительность, тему и ссылку Zoom.');
     if (response.status === 409 && (path.includes('/slots') || path.includes('/slot-bookings') || path.includes('/slot-waitlist')))
       throw new Error('Это время уже занято или действие недоступно. Обнови расписание.');
+    if (response.status === 409 && path.startsWith('/goals')) throw new Error('Цель в архиве. Верни её в активные, чтобы отмечать темы.');
     if (response.status === 409) throw new Error('Этот адрес уже зарегистрирован или действие недоступно.');
     throw new Error(`Сервер не смог выполнить запрос (${response.status}).`);
   }
@@ -51,6 +53,15 @@ export async function logout() {
 }
 
 export const loadCatalog = () => request('/chapters');
+export const loadGoals = () => request('/goals');
+export const loadGoal = id => request(`/goals/${encodeURIComponent(id)}`);
+export const createGoal = fields => request('/goals', { method: 'POST', body: JSON.stringify(fields) });
+export const setGoalTopic = (id, sectionNumber, completed) => request(
+  `/goals/${encodeURIComponent(id)}/topics/${encodeURIComponent(sectionNumber)}`,
+  { method: 'PUT', body: JSON.stringify({ completed }) },
+);
+export const archiveGoal = id => request(`/goals/${encodeURIComponent(id)}/archive`, { method: 'POST' });
+export const restoreGoal = id => request(`/goals/${encodeURIComponent(id)}/restore`, { method: 'POST' });
 export const loadBooks = () => request('/books');
 export const loadAdminBooks = () => request('/admin/books');
 export const uploadBook = formData => request('/admin/books', { method: 'POST', body: formData });
