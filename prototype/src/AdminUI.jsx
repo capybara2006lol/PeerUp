@@ -28,7 +28,7 @@ export function AdminDashboard({ users, books, onNavigate }) {
     <div className="admin-screen-heading"><div><p className="eyebrow">УПРАВЛЕНИЕ PEERUP</p><h1>Обзор</h1></div></div>
     <div className="admin-stats">
       <button type="button" onClick={() => onNavigate('/admin/mentors')}><span>Заявки менторов</span><strong>{pending.length}</strong><small>Рассмотреть <ArrowRight size={15}/></small></button>
-      <button type="button" onClick={() => onNavigate('/admin/books')}><span>Книги в библиотеке</span><strong>{books.filter(book => book.published).length + 1}</strong><small>Управлять <ArrowRight size={15}/></small></button>
+      <button type="button" onClick={() => onNavigate('/admin/books')}><span>Книги в библиотеке</span><strong>{books.filter(book => book.published).length}</strong><small>Управлять <ArrowRight size={15}/></small></button>
       <button type="button" onClick={() => onNavigate('/admin/users')}><span>Менторы</span><strong>{mentors.length}</strong><small>Все пользователи <ArrowRight size={15}/></small></button>
     </div>
     <section className="admin-panel">
@@ -108,9 +108,8 @@ export function AdminBooks({ books, onUpload, onPublish, onNavigate }) {
         <button className="cta" type="submit" disabled={busy}><UploadSimple size={20}/>{busy ? 'Загружаем…' : 'Опубликовать книгу'}</button>
       </form>
     </section>
-    <section className="admin-panel"><div className="admin-panel-head"><h2>В библиотеке</h2><span className="admin-count">{books.length + 1}</span></div>
-      <div className="admin-book-list"><div className="admin-book-row"><img src="/assets/statistics-cover.jpg" alt=""/><div><strong>Statistics</strong><span>James T. McClave · Terry Sincich</span><small>Основная книга курса</small></div><span className="admin-state live">Опубликована</span><button type="button" onClick={() => onNavigate('/book/statistics')}>Открыть <ArrowRight size={16}/></button></div>
-      {books.map(book => <div className="admin-book-row" key={book.id}><div className="admin-book-mini-cover"><BookOpen size={25}/></div><div><strong>{book.title}</strong><span>{book.authors} · {book.subject}</span><small>{Math.max(1, Math.round(book.pdfSize / 1024 / 1024))} МБ · PDF</small></div><span className={'admin-state ' + (book.published ? 'live' : 'draft')}>{book.published ? 'Опубликована' : 'Скрыта'}</span><div className="admin-book-actions">{book.published && <button type="button" onClick={() => onNavigate(`/book/${book.id}`)}>Открыть</button>}<button type="button" disabled={busyId === book.id} onClick={() => publish(book)}>{book.published ? 'Скрыть' : 'Опубликовать'}</button></div></div>)}</div>
+    <section className="admin-panel"><div className="admin-panel-head"><h2>В библиотеке</h2><span className="admin-count">{books.length}</span></div>
+      <div className="admin-book-list">{books.map(book => <div className="admin-book-row" key={book.id}>{book.id === 'statistics' ? <img src="/assets/statistics-cover.jpg" alt=""/> : <div className="admin-book-mini-cover"><BookOpen size={25}/></div>}<div><strong>{book.title}</strong><span>{book.authors} · {book.subject}</span><small>{book.id === 'statistics' ? 'Основная книга курса · ' : ''}{Math.max(1, Math.round(book.pdfSize / 1024 / 1024))} МБ · PDF</small></div><span className={'admin-state ' + (book.published ? 'live' : 'draft')}>{book.published ? 'Опубликована' : 'Скрыта'}</span><div className="admin-book-actions">{book.published && <button type="button" onClick={() => onNavigate(`/book/${book.id}`)}>Открыть</button>}<button type="button" disabled={busyId === book.id} onClick={() => publish(book)}>{book.published ? 'Скрыть' : 'Опубликовать'}</button></div></div>)}</div>
     </section>
   </div>;
 }

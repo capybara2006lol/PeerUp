@@ -34,7 +34,7 @@ const useCatalog = () => useContext(CatalogContext);
 const questionContext = (q, getSection) => q?.section && getSection(q.section)
   ? { title: `${q.section} · ${getSection(q.section).title}`, lead: getSection(q.section).summary, route: `/section/${q.section}` }
   : { title: getLesson(q?.lesson).title, lead: getLesson(q?.lesson).lead, route: `/lesson/${q?.lesson || 'mean'}` };
-const bookPdfUrl = import.meta.env.VITE_STATISTICS_PDF_URL || '/books/statistics-12th-edition.pdf';
+const statisticsBookId = 'statistics';
 // The PDF includes 27 front-matter pages before the book's printed page 1.
 const pdfPageFor = section => section?.page ? Number(section.page) + 27 : 1;
 
@@ -113,7 +113,9 @@ function UploadedCover({book, className=''}) {
 function Books({subject=subjectById('statistics'),uploadedBooks=[],bookError=''}){
   const {chapters,sections}=useCatalog();
   const subjectBooks=booksForSubject(uploadedBooks, subject);
-  const count=subjectBooks.length+(subject.id==='statistics'?1:0);
+  const statisticsBook=subjectBooks.find(book=>book.id===statisticsBookId);
+  const otherBooks=subjectBooks.filter(book=>book.id!==statisticsBookId);
+  const count=subjectBooks.length;
   const countWord=count%10===1&&count%100!==11?'книга':count%10>=2&&count%10<=4&&(count%100<12||count%100>14)?'книги':'книг';
   return <main className="books-page">
     <div className="books-heading"><button className="back" type="button" onClick={()=>go(`/subjects/${subject.id}`)}><ArrowLeft size={18}/>{subject.title}</button><h1>Книги</h1><p>{count} {countWord}</p></div>
@@ -121,10 +123,10 @@ function Books({subject=subjectById('statistics'),uploadedBooks=[],bookError=''}
       <section className="books-collection" aria-label="Библиотека PeerUp">
         {bookError && <p className="books-error" role="alert">Не удалось загрузить новые книги. Попробуй обновить страницу.</p>}
         {count===0&&<p className="books-empty">Книг пока нет.</p>}
-        <div className="books-grid">{subject.id==='statistics'&&<article className="book-card">
+        <div className="books-grid">{statisticsBook&&<article className="book-card">
           <button className="book-cover-button" type="button" onClick={()=>go('/book/statistics')} aria-label="Открыть книгу Statistics"><img src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/></button>
-          <div className="book-card-body"><h3>Statistics</h3><p>James T. McClave · Terry Sincich</p><span>12-е издание · {chapters.length} глав · {sections.length} тем</span><button type="button" onClick={()=>go('/book/statistics')}><BookOpen size={18}/>Открыть книгу</button></div>
-        </article>}{subjectBooks.map(book => <article className="book-card" key={book.id}>
+          <div className="book-card-body"><h3>{statisticsBook.title}</h3><p>{statisticsBook.authors}</p><span>12-е издание · {chapters.length} глав · {sections.length} тем</span><button type="button" onClick={()=>go('/book/statistics')}><BookOpen size={18}/>Открыть книгу</button></div>
+        </article>}{otherBooks.map(book => <article className="book-card" key={book.id}>
           <button className="book-cover-button" type="button" onClick={()=>go(`/book/${book.id}`)} aria-label={`Открыть книгу ${book.title}`}><UploadedCover book={book}/></button>
           <div className="book-card-body"><h3>{book.title}</h3><p>{book.authors}</p><span>{book.subject} · PDF</span><button type="button" onClick={()=>go(`/book/${book.id}`)}><BookOpen size={18}/>Открыть книгу</button></div>
         </article>)}</div>
@@ -135,7 +137,7 @@ function Books({subject=subjectById('statistics'),uploadedBooks=[],bookError=''}
 
 function BookDetail({book=null}){
   const {chapters}=useCatalog();
-  if(book)return <main className="book-detail-page">
+  if(book&&book.id!==statisticsBookId)return <main className="book-detail-page">
     <button className="back" onClick={()=>go(`/subjects/${subjectForBook(book).id}/books`)}><ArrowLeft size={18}/>К книгам</button>
     <section className="book-detail-layout" aria-label={`О книге ${book.title}`}>
       <UploadedCover book={book} className="book-detail-cover"/>
@@ -148,11 +150,11 @@ function BookDetail({book=null}){
       <img className="book-detail-cover" src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/>
       <div className="book-detail-copy">
         <p className="eyebrow">FUNDAMENTAL OF STATISTICS</p>
-        <h1>Statistics</h1>
-        <p className="book-detail-authors">James T. McClave · Terry Sincich</p>
+        <h1>{book?.title||'Statistics'}</h1>
+        <p className="book-detail-authors">{book?.authors||'James T. McClave · Terry Sincich'}</p>
         <p className="book-detail-meta">12-е издание · 904 страницы · {chapters.length} глав</p>
         <h2>О книге</h2>
-        <p className="book-detail-description">Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.</p>
+        <p className="book-detail-description">{book?.description||'Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.'}</p>
         <CTA onClick={()=>go('/book/statistics/read')}>Читать книгу</CTA>
       </div>
     </section>
@@ -197,7 +199,7 @@ function PdfPage({document,page,zoom,title='Statistics'}){
 
 function BookReader({initialNumber=null,book=null}){
   const {chapters,sections,getSection}=useCatalog();
-  const pdfUrl=book?uploadedBookPdfUrl(book.id):bookPdfUrl;
+  const pdfUrl=uploadedBookPdfUrl(book?.id||statisticsBookId);
   const initialSection=initialNumber?getSection(initialNumber):null;
   const [page,setPage]=useState(pdfPageFor(initialSection));
   const [zoom,setZoom]=useState(1);
@@ -211,7 +213,10 @@ function BookReader({initialNumber=null,book=null}){
     import('pdfjs-dist').then(pdfjs=>{
       if(cancelled)return null;
       pdfjs.GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
-      loadingTask=pdfjs.getDocument({url:pdfUrl});
+      loadingTask=pdfjs.getDocument({
+        url:pdfUrl,disableStream:!pdfUrl.includes('/storage/v1/object/public/'),
+        disableAutoFetch:true,rangeChunkSize:65536,
+      });
       return loadingTask.promise;
     }).then(document=>{if(document&&!cancelled)setPdfDoc(document);else document?.destroy()}).catch(()=>{if(!cancelled)setPdfError(true)});
     return ()=>{cancelled=true;loadingTask?.destroy()};
@@ -567,6 +572,8 @@ export function App(){
     if(!allowed)return <AccessGate denied onKnowledge={()=>go('/knowledge')}/>;
     return view;
   }
+  const statisticsBook=uploadedBooks.find(book=>book.id===statisticsBookId);
+  const missingStatisticsBook=<main className="page"><h1>{bookError?'Книги временно недоступны':booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><button className="link" onClick={()=>go('/knowledge')}>База знаний <ArrowRight size={18}/></button></main>;
   let page;
   if(route==='/'||route==='/#how')page=<Home/>;
   else if(route==='/login'||route==='/register')page=<AuthPage key={route} mode={route==='/register'?'register':'login'} onSubmit={signIn} onSwitch={()=>go(route==='/register'?'/login':'/register')}/>;
@@ -586,8 +593,8 @@ export function App(){
       :<main className="page"><h1>Раздел не найден</h1><button className="link" onClick={()=>go(`/subjects/${subject.id}`)}>К предмету <ArrowRight size={18}/></button></main>;
   }
   else if(route==='/books')page=<Books uploadedBooks={uploadedBooks} bookError={bookError}/>;
-  else if(route==='/book/statistics')page=<BookDetail/>;
-  else if(route.startsWith('/book/statistics/'))page=<BookReader key={route} initialNumber={/^\d+\.\d+$/.test(id)?id:null}/>;
+  else if(route==='/book/statistics')page=statisticsBook?<BookDetail book={statisticsBook}/>:missingStatisticsBook;
+  else if(route.startsWith('/book/statistics/'))page=statisticsBook?<BookReader key={route} initialNumber={/^\d+\.\d+$/.test(id)?id:null}/>:missingStatisticsBook;
   else if(route.startsWith('/book/')){
     const parts=route.split('/');
     const book=uploadedBooks.find(item=>item.id===parts[2]);
@@ -621,7 +628,7 @@ export function App(){
   return <CatalogContext.Provider value={catalog}><div className={'app-shell'+(pdfRoute?' pdf-mode':'')+(adminRoute?' admin-mode':'')}>
     {!pdfRoute&&!adminRoute&&<Sidebar route={route} open={navOpen} onClose={()=>setNavOpen(false)} user={user}/>}
     {!pdfRoute&&!adminRoute&&navOpen&&<button type="button" className="sidebar-backdrop" onClick={()=>setNavOpen(false)} aria-label="Закрыть меню"/>}
-    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount} showMenu={!adminRoute}/>}{(apiError||catalogError)&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
+    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount} showMenu={!adminRoute}/>}{(apiError||(catalogError&&(route==='/topics'||route.startsWith('/chapter/')||route.startsWith('/section/'))))&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
     <NotificationToast message={toast} onClose={()=>setToast(null)}/>
   </div></CatalogContext.Provider>;
 }

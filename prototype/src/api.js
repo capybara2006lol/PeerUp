@@ -1,4 +1,11 @@
 export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const statisticsPdfUrl = import.meta.env.VITE_STATISTICS_PDF_URL
+  || 'https://jitjbktgctflenvpclbt.supabase.co/storage/v1/object/public/books/statistics-12th-edition.pdf';
+const statisticsBook = {
+  id: 'statistics', title: 'Statistics', authors: 'James T. McClave · Terry Sincich',
+  description: 'Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.',
+  subject: 'Статистика', pdfSize: 27338805, hasCover: false, published: true,
+};
 const tokenKey = 'peerup.authToken';
 
 export const savedToken = () => sessionStorage.getItem(tokenKey);
@@ -62,13 +69,14 @@ export const setGoalTopic = (id, sectionNumber, completed) => request(
 );
 export const archiveGoal = id => request(`/goals/${encodeURIComponent(id)}/archive`, { method: 'POST' });
 export const restoreGoal = id => request(`/goals/${encodeURIComponent(id)}/restore`, { method: 'POST' });
-export const loadBooks = () => request('/books');
+export const loadBooks = () => request('/books').catch(() => [statisticsBook]);
 export const loadAdminBooks = () => request('/admin/books');
 export const uploadBook = formData => request('/admin/books', { method: 'POST', body: formData });
 export const setBookPublished = (id, published) => request(`/admin/books/${id}/published`, {
   method: 'PATCH', body: JSON.stringify({ published }),
 });
-export const uploadedBookPdfUrl = id => `${apiBaseUrl}/api/v1/books/${encodeURIComponent(id)}/pdf`;
+export const uploadedBookPdfUrl = id => id === 'statistics'
+  ? statisticsPdfUrl : `${apiBaseUrl}/api/v1/books/${encodeURIComponent(id)}/pdf`;
 export const uploadedBookCoverUrl = id => `${apiBaseUrl}/api/v1/books/${encodeURIComponent(id)}/cover`;
 export const loadStudentQuestions = () => request('/questions');
 export const createQuestion = ({ text, lesson, section }) => request('/questions', {

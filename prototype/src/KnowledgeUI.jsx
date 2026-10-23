@@ -14,7 +14,7 @@ export function KnowledgePage({ onNavigate, uploadedBooks = [] }) {
     <div className="knowledge-content"><div className="knowledge-subjects">
       {subjects.map(subject => <button className="knowledge-subject-card" type="button" key={subject.id} onClick={() => onNavigate(`/subjects/${subject.id}`)}>
         <span className="knowledge-subject-icon"><ChartBar size={32} weight="regular"/></span>
-        <span className="knowledge-subject-copy"><small>ПРЕДМЕТ</small><strong>{subject.title}</strong><span>{subject.course}</span><em>{bookCountLabel((subject.id === 'statistics' ? 1 : 0) + booksForSubject(uploadedBooks, subject).length)}</em></span>
+        <span className="knowledge-subject-copy"><small>ПРЕДМЕТ</small><strong>{subject.title}</strong><span>{subject.course}</span><em>{bookCountLabel(booksForSubject(uploadedBooks, subject).length)}</em></span>
         <ArrowRight className="knowledge-card-arrow" size={22}/>
       </button>)}
     </div></div>
@@ -22,7 +22,7 @@ export function KnowledgePage({ onNavigate, uploadedBooks = [] }) {
 }
 
 export function SubjectPage({ subject, onNavigate, uploadedBooks = [] }) {
-  const bookCount = subject.id === 'statistics' ? 1 + booksForSubject(uploadedBooks, subject).length : booksForSubject(uploadedBooks, subject).length;
+  const bookCount = booksForSubject(uploadedBooks, subject).length;
   return <main className="knowledge-page">
     <div className="knowledge-heading">
       <button className="back" type="button" onClick={() => onNavigate('/knowledge')}><ArrowLeft size={18}/>Все предметы</button>
