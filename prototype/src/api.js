@@ -1,6 +1,6 @@
 export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
-const statisticsPdfUrl = import.meta.env.VITE_STATISTICS_PDF_URL
-  || 'https://jitjbktgctflenvpclbt.supabase.co/storage/v1/object/public/books/statistics-12th-edition.pdf';
+const statisticsPdfUrl = (typeof window !== 'undefined' ? window.PEERUP_CONFIG?.statisticsPdfUrl : null)
+  || import.meta.env.VITE_STATISTICS_PDF_URL;
 const statisticsBook = {
   id: 'statistics', title: 'Statistics', authors: 'James T. McClave · Terry Sincich',
   description: 'Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.',

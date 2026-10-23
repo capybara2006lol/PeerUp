@@ -27,6 +27,22 @@ npm run dev -- --port 4173
 
 После запуска откройте `http://localhost:4173/`.
 
+## Ручное обновление сайта на сервере
+
+PDF книги *Statistics* уже загружен в публичный Supabase Storage. Его адрес задан в [`prototype/public/peerup-config.js`](prototype/public/peerup-config.js). Браузер получает PDF напрямую через Storage API; копировать PDF на веб-сервер и указывать пароль PostgreSQL или секретный ключ Supabase в интерфейсе не нужно.
+
+После получения свежего кода из GitLab соберите интерфейс:
+
+```bash
+cd prototype
+npm ci
+npm run build
+```
+
+Загрузите **содержимое** `prototype/dist/client/` в корень сайта `peerup.uz`: `index.html`, `peerup-config.js` и каталог `assets/`. Файл `peerup-config.js` должен быть доступен по `https://peerup.uz/peerup-config.js`. При ручном обновлении существующего сайта заменяйте старые файлы сборки новыми. Затем откройте `https://peerup.uz/#/book/statistics/read`: PDF должен прийти с `jitjbktgctflenvpclbt.supabase.co` и открыться в читалке. Адрес можно изменить прямо в `peerup-config.js` на сервере, не пересобирая Java API.
+
+Эта конфигурация обеспечивает чтение первой книги при статическом размещении. Авторизация, вопросы, админка и другие загруженные книги по-прежнему требуют Java API: для них настройте HTTPS API или прокси `/api/v1` на backend.
+
 ## Подключение Java API
 
 Сначала запустите backend по инструкции в его [README](https://gitlab.com/mindboost/peerup_backend). Затем создайте `prototype/.env.development.local`:
