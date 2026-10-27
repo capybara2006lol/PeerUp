@@ -12,6 +12,10 @@ import { MentorDetailPage } from './MentorProfileUI';
 import { NotificationsPage, NotificationToast } from './NotificationUI';
 import { KnowledgePage, SubjectPage, EmptyMaterialsPage, isMaterialCategory } from './KnowledgeUI';
 import { booksForSubject, subjectById, subjectForBook } from './knowledgeCatalog';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { getLanguage, t } from './i18n.js';
+import { localizedNotification } from './notificationText.js';
+import { formatCount } from './formatCount.js';
 
 const lessons = [
   { id:'intro', title:'Что такое описательная статистика?', lead:'Как превратить набор чисел в понятную картину.', body:'Описательная статистика помогает увидеть типичное значение, разброс и необычные наблюдения. Она не объясняет причину результата, но помогает задать правильные вопросы.', quiz:'Что помогает заметить необычное значение?', choices:['Распределение данных','Название курса','Цвет таблицы'], right:0 },
@@ -23,7 +27,14 @@ const routeNow = () => decodeURIComponent(location.hash.slice(1) || '/');
 const go = (path) => { location.hash = path; scrollTo(0,0); };
 const getLesson = (id) => lessons.find(x=>x.id===id) || lessons[1];
 const short = (text) => text.length > 90 ? text.slice(0,90)+'…' : text;
-const makeCatalog = chapters => {
+const makeCatalog = source => {
+  const chapters = source.map(chapter => ({
+    ...chapter,
+    title: t(chapter.title), summary: t(chapter.summary), goal: t(chapter.goal),
+    sections: chapter.sections.map(section => ({
+      ...section, title: t(section.title), summary: t(section.summary),
+    })),
+  }));
   const sections = chapters.flatMap(chapter => chapter.sections);
   return { chapters, sections,
     getChapter: id => chapters.find(chapter => chapter.id === Number(id)),
@@ -78,7 +89,7 @@ function Sidebar({route,open,onClose,user}) {
     </div>)}</nav>
   </aside>;
 }
-function Header({menuOpen,onMenuToggle,user,onLogout,unreadCount=0,showMenu=true}){ return <header className="header"><Logo/><div className="header-actions">{user?<><button className="notification-bell" type="button" onClick={()=>go('/notifications')} aria-label={`Уведомления: ${unreadCount} непрочитанных`}><Bell size={22}/>{unreadCount>0&&<span className="notification-badge">{unreadCount>99?'99+':unreadCount}</span>}</button><button className="header-user profile-shortcut" type="button" onClick={()=>go('/profile')} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></button><button type="button" onClick={onLogout}>Выйти</button></>:<button type="button" onClick={()=>go('/login')}>Войти</button>}{showMenu&&<button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button>}</div></header> }
+function Header({menuOpen,onMenuToggle,user,onLogout,unreadCount=0,showMenu=true}){ return <header className="header"><Logo/><div className="header-actions"><LanguageSwitcher/>{user?<><button className="notification-bell" type="button" onClick={()=>go('/notifications')} aria-label={`Уведомления: ${unreadCount} непрочитанных`}><Bell size={22}/>{unreadCount>0&&<span className="notification-badge">{unreadCount>99?'99+':unreadCount}</span>}</button><button className="header-user profile-shortcut" type="button" onClick={()=>go('/profile')} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></button><button type="button" onClick={onLogout}>Выйти</button></>:<button type="button" onClick={()=>go('/login')}>Войти</button>}{showMenu&&<button type="button" className="mobile-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={25}/>:<List size={25}/>}</button>}</div></header> }
 function CTA({children,onClick,type='button',light=false,disabled=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick} disabled={disabled}>{children}<ArrowRight size={20}/></button>}
 
 function Home(){
@@ -94,7 +105,7 @@ function Home(){
         <p className="welcome-lead">Выбирай предмет, изучай материалы и спрашивай наставника, когда нужна помощь.</p>
         <CTA onClick={()=>go('/knowledge')}>База знаний</CTA>
       </div>
-      <img className="welcome-photo" src="/assets/hero-study.png" alt="Открытая тетрадь на учебном столе"/>
+      <img className="welcome-photo" src="/assets/hero-study.webp" alt="Открытая тетрадь на учебном столе"/>
     </section>
     <section className="welcome-find" aria-label="Поиск темы">
       <div className="welcome-find-heading"><h2>Найти тему</h2><p>Поиск по темам статистики</p></div>
@@ -116,16 +127,15 @@ function Books({subject=subjectById('statistics'),uploadedBooks=[],bookError=''}
   const statisticsBook=subjectBooks.find(book=>book.id===statisticsBookId);
   const otherBooks=subjectBooks.filter(book=>book.id!==statisticsBookId);
   const count=subjectBooks.length;
-  const countWord=count%10===1&&count%100!==11?'книга':count%10>=2&&count%10<=4&&(count%100<12||count%100>14)?'книги':'книг';
   return <main className="books-page">
-    <div className="books-heading"><button className="back" type="button" onClick={()=>go(`/subjects/${subject.id}`)}><ArrowLeft size={18}/>{subject.title}</button><h1>Книги</h1><p>{count} {countWord}</p></div>
+    <div className="books-heading"><button className="back" type="button" onClick={()=>go(`/subjects/${subject.id}`)}><ArrowLeft size={18}/>{subject.title}</button><h1>Книги</h1><p>{formatCount(count, 'book')}</p></div>
     <div className="books-inner">
       <section className="books-collection" aria-label="Библиотека PeerUp">
         {bookError && <p className="books-error" role="alert">Не удалось загрузить новые книги. Попробуй обновить страницу.</p>}
         {count===0&&<p className="books-empty">Книг пока нет.</p>}
         <div className="books-grid">{statisticsBook&&<article className="book-card">
-          <button className="book-cover-button" type="button" onClick={()=>go('/book/statistics')} aria-label="Открыть книгу Statistics"><img src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/></button>
-          <div className="book-card-body"><h3>{statisticsBook.title}</h3><p>{statisticsBook.authors}</p><span>12-е издание · {chapters.length} глав · {sections.length} тем</span><button type="button" onClick={()=>go('/book/statistics')}><BookOpen size={18}/>Открыть книгу</button></div>
+          <button className="book-cover-button" type="button" onClick={()=>go('/book/statistics')} aria-label="Открыть книгу Statistics"><img src="/assets/statistics-cover.webp" alt="Обложка книги Statistics, 12-е издание"/></button>
+          <div className="book-card-body"><h3>{statisticsBook.title}</h3><p>{statisticsBook.authors}</p><span>{t('12-е издание')} · {formatCount(chapters.length, 'chapter')} · {formatCount(sections.length, 'topic')}</span><button type="button" onClick={()=>go('/book/statistics')}><BookOpen size={18}/>Открыть книгу</button></div>
         </article>}{otherBooks.map(book => <article className="book-card" key={book.id}>
           <button className="book-cover-button" type="button" onClick={()=>go(`/book/${book.id}`)} aria-label={`Открыть книгу ${book.title}`}><UploadedCover book={book}/></button>
           <div className="book-card-body"><h3>{book.title}</h3><p>{book.authors}</p><span>{book.subject} · PDF</span><button type="button" onClick={()=>go(`/book/${book.id}`)}><BookOpen size={18}/>Открыть книгу</button></div>
@@ -147,12 +157,12 @@ function BookDetail({book=null}){
   return <main className="book-detail-page">
     <button className="back" onClick={()=>go('/subjects/statistics/books')}><ArrowLeft size={18}/>К книгам</button>
     <section className="book-detail-layout" aria-label="О книге Statistics">
-      <img className="book-detail-cover" src="/assets/statistics-cover.jpg" alt="Обложка книги Statistics, 12-е издание"/>
+      <img className="book-detail-cover" src="/assets/statistics-cover.webp" alt="Обложка книги Statistics, 12-е издание"/>
       <div className="book-detail-copy">
         <p className="eyebrow">FUNDAMENTAL OF STATISTICS</p>
         <h1>{book?.title||'Statistics'}</h1>
         <p className="book-detail-authors">{book?.authors||'James T. McClave · Terry Sincich'}</p>
-        <p className="book-detail-meta">12-е издание · 904 страницы · {chapters.length} глав</p>
+        <p className="book-detail-meta">12-е издание · 904 страницы · {formatCount(chapters.length, 'chapter')}</p>
         <h2>О книге</h2>
         <p className="book-detail-description">{book?.description||'Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.'}</p>
         <CTA onClick={()=>go('/book/statistics/read')}>Читать книгу</CTA>
@@ -240,6 +250,7 @@ function BookReader({initialNumber=null,book=null}){
     <div className="pdf-viewer-bar">
       <button className="pdf-viewer-back" type="button" onClick={()=>go(book?`/book/${book.id}`:'/book/statistics')}><ArrowLeft size={18}/>О книге</button>
       <strong>{book?.title||'Statistics'}.pdf</strong>
+      <LanguageSwitcher/>
       {pdfDoc&&<div className="book-page-controls">
         <div className="pdf-page-navigation"><button type="button" aria-label="Предыдущая страница" disabled={page<=1} onClick={()=>turnPage(page-1)}><ArrowLeft size={17}/></button><input key={page} aria-label="Номер страницы" type="number" min="1" max={pdfDoc.numPages} defaultValue={page} onBlur={event=>jumpToPage(event.currentTarget)} onKeyDown={event=>{if(event.key==='Enter')event.currentTarget.blur()}}/><span>из {pdfDoc.numPages}</span><button type="button" aria-label="Следующая страница" disabled={page>=pdfDoc.numPages} onClick={()=>turnPage(page+1)}><ArrowRight size={17}/></button></div>
         <div className="pdf-zoom-controls"><button type="button" aria-label="Уменьшить масштаб" disabled={zoom<=.75} onClick={()=>setZoom(value=>Math.max(.75,value-.25))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" aria-label="Увеличить масштаб" disabled={zoom>=2.5} onClick={()=>setZoom(value=>Math.min(2.5,value+.25))}>+</button></div>
@@ -277,7 +288,7 @@ function Catalog(){
     <button className="back" onClick={()=>go('/subjects/statistics/books')}><ArrowLeft size={18}/>К книгам</button>
     <h1>Содержание</h1>
     <p className="catalog-book-title">McClave & Sincich · Statistics, 12th edition</p>
-    <p className="catalog-meta">{chapters.length} глав · {sections.length} тем</p>
+    <p className="catalog-meta">{formatCount(chapters.length, 'chapter')} · {formatCount(sections.length, 'topic')}</p>
     <label className="catalog-search"><MagnifyingGlass size={23}/><span className="sr-only">Поиск темы</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти тему: медиана, вероятность, p-value…"/></label>
     <div className="catalog-main compact-catalog">{normalized ? <>{matches.length ? <div className="search-results">{matches.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>{getChapter(section.chapterId).title}</em></span><ArrowRight size={20}/></button>)}</div> : <div className="catalog-empty">Тема не найдена.</div>}</> : chapters.map(chapter=><section className="chapter-card" key={chapter.id}><button className="chapter-toggle" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span className="chapter-index">{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><small>{chapter.sections.length} тем</small><ArrowRight size={19}/></button>{openId===chapter.id&&<div className="chapter-sections">{chapter.sections.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>С. {section.page} книги</em></span><ArrowRight size={19}/></button>)}</div>}</section>)}
     </div>
@@ -433,7 +444,7 @@ export function App(){
         const known=knownNotificationIds.current;
         if(known){
           const incoming=feed.items.find(item=>!item.readAt&&!known.has(item.id));
-          if(incoming)showToast(`${incoming.title}: ${incoming.body}`);
+          if(incoming){const copy=localizedNotification(incoming,getLanguage());showToast(`${copy.title}: ${copy.body}`)}
         }
         knownNotificationIds.current=new Set(feed.items.map(item=>item.id));
         setNotificationFeed(feed);setNotificationError('');

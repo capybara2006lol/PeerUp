@@ -1,7 +1,14 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
+  resolve: {
+    alias: [
+      { find: /^react\/jsx-runtime$/, replacement: fileURLToPath(new URL('./src/i18n-jsx-runtime.js', import.meta.url)) },
+      { find: /^react\/jsx-dev-runtime$/, replacement: fileURLToPath(new URL('./src/i18n-jsx-dev-runtime.js', import.meta.url)) },
+    ],
+  },
   build: {
     outDir: "dist/client",
   },

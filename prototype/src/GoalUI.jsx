@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDots, CheckCircle, Target } from '@phosphor-icons/react';
 import { archiveGoal, createGoal, loadGoal, loadGoals, restoreGoal, setGoalTopic } from './api';
 import { subjectById, subjects } from './knowledgeCatalog';
+import { formatProgress } from './formatCount';
+import { getLanguage } from './i18n.js';
 import './goal.css';
 
 const goalTypes = [
@@ -12,14 +14,14 @@ const goalTypes = [
 ];
 
 const typeName = type => goalTypes.find(item => item.id === type)?.title || 'Учебная цель';
-const displayDate = date => date ? new Date(`${date}T12:00:00`).toLocaleDateString('ru-RU', {
+const displayDate = date => date ? new Date(`${date}T12:00:00`).toLocaleDateString({ru:'ru-RU',uz:'uz-UZ',en:'en-US'}[getLanguage()], {
   day: 'numeric', month: 'long', year: 'numeric',
 }) : null;
 
 function Progress({ goal }) {
   const percent = goal.totalCount ? Math.round(goal.completedCount * 100 / goal.totalCount) : 0;
   return <div className="goal-progress">
-    <div><strong>{percent}%</strong><span>{goal.completedCount} из {goal.totalCount} тем</span></div>
+    <div><strong>{percent}%</strong><span>{formatProgress(goal.completedCount, goal.totalCount)}</span></div>
     <div className="goal-progress-track" role="progressbar" aria-label={`Прогресс цели ${goal.title}`}
       aria-valuenow={goal.completedCount} aria-valuemin="0" aria-valuemax={goal.totalCount}>
       <span style={{ width: `${percent}%` }}/>
@@ -59,7 +61,7 @@ export function GoalsPage({ onNavigate }) {
     })}</div>
     {archived.length > 0 && <details className="goal-archive-list"><summary>Архив ({archived.length})</summary>
       {archived.map(goal => <button type="button" key={goal.id} onClick={() => onNavigate(`/goals/${goal.id}`)}>
-        <span>{goal.title}</span><small>{goal.completedCount} из {goal.totalCount} тем</small><ArrowRight size={16}/>
+        <span>{goal.title}</span><small>{formatProgress(goal.completedCount, goal.totalCount)}</small><ArrowRight size={16}/>
       </button>)}</details>}
   </main>;
 }

@@ -1,7 +1,9 @@
 import { Bell, Check, CheckCircle, X } from '@phosphor-icons/react';
 import './notification.css';
+import { getLanguage, t } from './i18n.js';
+import { localizedNotification } from './notificationText.js';
 
-const when = value => new Date(value).toLocaleString('ru-RU', {
+const when = value => new Date(value).toLocaleString({ru:'ru-RU',uz:'uz-UZ',en:'en-US'}[getLanguage()], {
   day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
 });
 
@@ -28,13 +30,15 @@ export function NotificationsPage({ feed, loading, error, onOpen, onReadAll }) {
       <Bell size={31}/><strong>Уведомлений пока нет</strong><span>Новые заявки и ответы появятся здесь.</span>
     </div>}
     <div className="notifications-list">
-      {feed.items.map(item => <button type="button" key={item.id}
+      {feed.items.map(item => {
+        const copy = localizedNotification(item, getLanguage());
+        return <button type="button" key={item.id}
         className={'notification-row' + (item.readAt ? '' : ' is-unread')}
         onClick={() => onOpen(item)}>
         <span className="notification-row-dot" aria-hidden="true"/>
-        <span className="notification-row-copy"><strong>{item.title}</strong><span>{item.body}</span></span>
+        <span className="notification-row-copy"><strong>{t(copy.title)}</strong><span>{t(copy.body)}</span></span>
         <time dateTime={item.createdAt}>{when(item.createdAt)}</time>
-      </button>)}
+      </button>; })}
     </div>
   </main>;
 }

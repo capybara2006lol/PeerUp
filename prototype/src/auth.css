@@ -1,4 +1,5 @@
 .header-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.language-switcher { border: 1px solid #d5def0; border-radius: 8px; background: #fff; color: var(--navy); font-size: 12px; font-weight: 700; padding: 7px 8px; cursor: pointer; }
 .header-actions button { border: 0; background: transparent; color: var(--blue); font-size: 13px; font-weight: 700; }
 .header-user { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
 .header-user strong { max-width: 180px; overflow: hidden; color: var(--navy); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,3 +1,5 @@
+import { clearToken, rememberToken, savedToken } from './authStorage.js';
+
 export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 const statisticsPdfUrl = (typeof window !== 'undefined' ? window.PEERUP_CONFIG?.statisticsPdfUrl : null)
   || import.meta.env.VITE_STATISTICS_PDF_URL;
@@ -6,10 +8,7 @@ const statisticsBook = {
   description: 'Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.',
   subject: 'Статистика', pdfSize: 27338805, hasCover: false, published: true,
 };
-const tokenKey = 'peerup.authToken';
-
-export const savedToken = () => sessionStorage.getItem(tokenKey);
-export const clearToken = () => sessionStorage.removeItem(tokenKey);
+export { savedToken, clearToken };
 
 async function request(path, options = {}) {
   const token = savedToken();
@@ -45,7 +44,7 @@ async function request(path, options = {}) {
 }
 
 function rememberAuth(response) {
-  sessionStorage.setItem(tokenKey, response.token);
+  rememberToken(response.token, response.expiresAt);
   return response.user;
 }
 

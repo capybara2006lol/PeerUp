@@ -1,0 +1,2818 @@
+{
+  "· АРХИВ": {
+    "en": "ARCHIVE",
+    "uz": "ARXIV"
+  },
+  "· до {0}": {
+    "en": "· to {0}",
+    "uz": "· {0}ga"
+  },
+  "· с.": {
+    "en": "· s.",
+    "uz": "· s."
+  },
+  "· тема": {
+    "en": "· topic",
+    "uz": "· mavzu"
+  },
+  "«{0}» опубликована в разделе «{1} → Книги».": {
+    "en": "\"{0}\" is published in the section \"{1} → Books\".",
+    "uz": "“{0}” “{1} → Kitoblar” bo‘limida chop etilgan."
+  },
+  "{0} · {1} мин": {
+    "en": "{0} {1} min",
+    "uz": "{0} {1} daqiqa"
+  },
+  "12-е издание ·": {
+    "en": "12th edition ·",
+    "uz": "12-nashr ·"
+  },
+  "12-е издание · 904 страницы ·": {
+    "en": "12th edition · 904 pages ·",
+    "uz": "12-nashr · 904 bet ·"
+  },
+  "30 минут": {
+    "en": "30 minutes",
+    "uz": "30 daqiqa"
+  },
+  "45 минут": {
+    "en": "45 minutes",
+    "uz": "45 daqiqa"
+  },
+  "60 минут": {
+    "en": "60 minutes",
+    "uz": "60 daqiqa"
+  },
+  "Авторы": {
+    "en": "Authors",
+    "uz": "Mualliflar"
+  },
+  "Администратор": {
+    "en": "Administrator",
+    "uz": "Administrator"
+  },
+  "Админка": {
+    "en": "Admin",
+    "uz": "Admin"
+  },
+  "АККАУНТ": {
+    "en": "ACCOUNT",
+    "uz": "HISOB"
+  },
+  "Анализ остатков": {
+    "en": "Residue analysis",
+    "uz": "Qoldiq tahlili"
+  },
+  "Анализируем разницы «до и после» или другие естественные пары.": {
+    "en": "We analyze the differences “before and after” or other natural pairs.",
+    "uz": "Biz \"oldin va keyin\" yoki boshqa tabiiy juftlikdagi farqlarni tahlil qilamiz."
+  },
+  "Архив (": {
+    "en": "Archive (",
+    "uz": "Arxiv ("
+  },
+  "База знаний": {
+    "en": "Knowledge Base",
+    "uz": "Bilimlar bazasi"
+  },
+  "БАЗА ЗНАНИЙ": {
+    "en": "KNOWLEDGE BASE",
+    "uz": "BILIMLAR BAZASI"
+  },
+  "баллов": {
+    "en": "points",
+    "uz": "ball"
+  },
+  "баллов ·": {
+    "en": "points ·",
+    "uz": "ball ·"
+  },
+  "Библиотека PeerUp": {
+    "en": "PeerUp Library",
+    "uz": "PeerUp kutubxonasi"
+  },
+  "Биномиальное распределение": {
+    "en": "Binomial distribution",
+    "uz": "Binomiy taqsimot"
+  },
+  "Блочный дизайн": {
+    "en": "Block design",
+    "uz": "Blok dizayni"
+  },
+  "В библиотеке": {
+    "en": "In the library",
+    "uz": "Kutubxonada"
+  },
+  "В двух группах средний балл может быть одинаковым. Но если в первой все набрали около 70, а во второй часть получила 40 и часть 100, группы сильно различаются. Размах и стандартное отклонение помогают описать эту разницу.": {
+    "en": "The average score in two groups may be the same. But if in the first everyone scored about 70, and in the second part received 40 and part 100, the groups are very different. Range and standard deviation help describe this difference.",
+    "uz": "Ikki guruhdagi o'rtacha ball bir xil bo'lishi mumkin. Ammo agar birinchi bo'lib hamma 70 ball to'plagan bo'lsa, ikkinchi qismda 40 ball va 100 ball olgan bo'lsa, guruhlar juda farq qiladi. Diapazon va standart og'ish bu farqni tasvirlashga yordam beradi."
+  },
+  "В очереди · №{0}": {
+    "en": "In queue · №{0}",
+    "uz": "Navbatda · №{0}"
+  },
+  "В очередь": {
+    "en": "Get in line",
+    "uz": "Navbatga chiqing"
+  },
+  "ВАШ РЕЙТИНГ": {
+    "en": "YOUR RATING",
+    "uz": "SIZNING REYTINGIZ"
+  },
+  "Верно.": {
+    "en": "That's right.",
+    "uz": "To'g'ri."
+  },
+  "Вернуть в активные": {
+    "en": "Return to active",
+    "uz": "Faolga qaytish"
+  },
+  "Вернуться к пройденному материалу": {
+    "en": "Return to covered material",
+    "uz": "Qoplangan materialga qaytish"
+  },
+  "Вероятностная модель": {
+    "en": "Probabilistic model",
+    "uz": "Ehtimoliy model"
+  },
+  "Вероятность": {
+    "en": "Probability",
+    "uz": "Ehtimollik"
+  },
+  "Весь рейтинг": {
+    "en": "Full rating",
+    "uz": "To'liq reyting"
+  },
+  "Взаимодействие факторов": {
+    "en": "Interaction of factors",
+    "uz": "Faktorlarning o'zaro ta'siri"
+  },
+  "Видео": {
+    "en": "Video",
+    "uz": "Video"
+  },
+  "Виды случайных величин": {
+    "en": "Types of random variables",
+    "uz": "Tasodifiy o'zgaruvchilarning turlari"
+  },
+  "Внутренний экзамен": {
+    "en": "Internal exam",
+    "uz": "Ichki imtihon"
+  },
+  "Войди в аккаунт, чтобы продолжить.": {
+    "en": "Sign in to continue.",
+    "uz": "Davom etish uchun tizimga kiring."
+  },
+  "Войди, чтобы задать вопрос": {
+    "en": "Login to ask a question",
+    "uz": "Savol berish uchun tizimga kiring"
+  },
+  "Войди, чтобы записаться на урок": {
+    "en": "Login to sign up for a lesson",
+    "uz": "Darsga yozilish uchun tizimga kiring"
+  },
+  "Войди, чтобы ответить студентам": {
+    "en": "Login to reply to students",
+    "uz": "Talabalarga javob berish uchun tizimga kiring"
+  },
+  "Войди, чтобы ответить студенту": {
+    "en": "Login to reply to student",
+    "uz": "Talabaga javob berish uchun tizimga kiring"
+  },
+  "Войди, чтобы открыть админку": {
+    "en": "Login to open admin area",
+    "uz": "Administrator maydonini ochish uchun tizimga kiring"
+  },
+  "Войди, чтобы открыть план": {
+    "en": "Login to open plan",
+    "uz": "Rejani ochish uchun tizimga kiring"
+  },
+  "Войди, чтобы открыть профиль": {
+    "en": "Login to open profile",
+    "uz": "Profilni ochish uchun tizimga kiring"
+  },
+  "Войди, чтобы открыть расписание": {
+    "en": "Login to open schedule",
+    "uz": "Jadvalni ochish uchun tizimga kiring"
+  },
+  "Войди, чтобы открыть цели": {
+    "en": "Login to unlock goals",
+    "uz": "Maqsadlarni ochish uchun tizimga kiring"
+  },
+  "Войди, чтобы создать цель": {
+    "en": "Login to create a goal",
+    "uz": "Maqsad yaratish uchun tizimga kiring"
+  },
+  "Войди, чтобы увидеть вопрос": {
+    "en": "Login to see question",
+    "uz": "Savolni ko'rish uchun tizimga kiring"
+  },
+  "Войди, чтобы увидеть вопросы": {
+    "en": "Login to see questions",
+    "uz": "Savollarni ko'rish uchun tizimga kiring"
+  },
+  "Войди, чтобы увидеть уведомления": {
+    "en": "Login to see notifications",
+    "uz": "Bildirishnomalarni ko'rish uchun tizimga kiring"
+  },
+  "Войти": {
+    "en": "Login",
+    "uz": "Kirish"
+  },
+  "Вопрос": {
+    "en": "Question",
+    "uz": "Savol"
+  },
+  "Вопрос или задача к уроку": {
+    "en": "Question or task for the lesson",
+    "uz": "Dars uchun savol yoki topshiriq"
+  },
+  "Вопрос не найден": {
+    "en": "Question not found",
+    "uz": "Savol topilmadi"
+  },
+  "Вопрос отправлен. Менторы получили уведомление.": {
+    "en": "Question sent. Mentors received notification.",
+    "uz": "Savol yuborildi. Mentorlar xabarnoma oldilar."
+  },
+  "Вопросов пока нет": {
+    "en": "No questions yet",
+    "uz": "Hozircha savol yo'q"
+  },
+  "Вопросы студентов": {
+    "en": "Student Questions",
+    "uz": "Talabalar uchun savollar"
+  },
+  "Время прошло": {
+    "en": "Time has passed",
+    "uz": "Vaqt o'tdi"
+  },
+  "Все вопросы": {
+    "en": "All questions",
+    "uz": "Barcha savollar"
+  },
+  "Все заявки": {
+    "en": "All applications",
+    "uz": "Barcha ilovalar"
+  },
+  "Все менторы": {
+    "en": "All mentors",
+    "uz": "Barcha murabbiylar"
+  },
+  "Все пользователи": {
+    "en": "All users",
+    "uz": "Barcha foydalanuvchilar"
+  },
+  "Все предметы": {
+    "en": "All items",
+    "uz": "Barcha elementlar"
+  },
+  "Все темы": {
+    "en": "All topics",
+    "uz": "Barcha mavzular"
+  },
+  "Все темы в плане изучены.": {
+    "en": "All topics in the plan have been studied.",
+    "uz": "Rejadagi barcha mavzular o‘rganildi."
+  },
+  "Все темы изучены": {
+    "en": "All topics studied",
+    "uz": "Barcha mavzular o'rganilgan"
+  },
+  "Все темы отмечены как изученные.": {
+    "en": "All topics are marked as studied.",
+    "uz": "Barcha mavzular o'rganilgan deb belgilangan."
+  },
+  "Встать в очередь": {
+    "en": "Get in line",
+    "uz": "Navbatga chiqing"
+  },
+  "Вы в очереди на это время: №{0}.": {
+    "en": "You are in queue at this time: #{0}.",
+    "uz": "Siz hozir navbatdasiz: #{0}."
+  },
+  "Вы вышли из очереди.": {
+    "en": "You have left the queue.",
+    "uz": "Siz navbatni tark etdingiz."
+  },
+  "Вы записаны на урок. Ментор получил уведомление.": {
+    "en": "You are registered for the lesson. The mentor received a notification.",
+    "uz": "Siz darsga ro'yxatdan o'tgansiz. Murabbiy bildirishnoma oldi."
+  },
+  "Вы согласились обсудить урок. Студент получил уведомление.": {
+    "en": "You agreed to discuss the lesson. The student received a notification.",
+    "uz": "Siz darsni muhokama qilishga rozi bo'ldingiz. Talaba xabarnoma oldi."
+  },
+  "Выбери будущее время для очереди.": {
+    "en": "Choose a future tense for the queue.",
+    "uz": "Navbat uchun kelasi zamonni tanlang."
+  },
+  "Выбери будущее время.": {
+    "en": "Choose the future tense.",
+    "uz": "Kelgusi zamonni tanlang."
+  },
+  "Выбери главу": {
+    "en": "Choose a chapter",
+    "uz": "Bo'limni tanlang"
+  },
+  "Выбери ментора и тему": {
+    "en": "Choose a mentor and topic",
+    "uz": "Mentor va mavzuni tanlang"
+  },
+  "Выбери оценку от 1 до 5 и напиши отзыв от 10 символов.": {
+    "en": "Select a rating from 1 to 5 and write a review of 10 characters.",
+    "uz": "1 dan 5 gacha reytingni tanlang va 10 ta belgidan iborat sharh yozing."
+  },
+  "Выбери свободное время ментора или встань в очередь. Ссылку Zoom добавит ментор.": {
+    "en": "Choose your mentor's free time or join the queue. The Zoom link will be added by the mentor.",
+    "uz": "Ustozingizning bo'sh vaqtini tanlang yoki navbatga qo'shiling. Kattalashtirish havolasi murabbiy tomonidan qo'shiladi."
+  },
+  "Выбери тему": {
+    "en": "Choose a topic",
+    "uz": "Mavzuni tanlang"
+  },
+  "Выбери тему книги.": {
+    "en": "Choose a book topic.",
+    "uz": "Kitob mavzusini tanlang."
+  },
+  "Выбери тип цели, предмет и хотя бы одну тему.": {
+    "en": "Select a goal type, subject, and at least one topic.",
+    "uz": "Maqsad turini, mavzuni va kamida bitta mavzuni tanlang."
+  },
+  "Выбери хотя бы одну тему для плана.": {
+    "en": "Choose at least one topic for your plan.",
+    "uz": "Rejangiz uchun kamida bitta mavzuni tanlang."
+  },
+  "Выбери цель": {
+    "en": "Choose a goal",
+    "uz": "Maqsadni tanlang"
+  },
+  "Выбери PDF размером до 50 МБ.": {
+    "en": "Choose a PDF up to 50 MB in size.",
+    "uz": "Hajmi 50 MB gacha bo'lgan PDF-ni tanlang."
+  },
+  "Выбери, к чему готовишься, и собери план из нужных тем.": {
+    "en": "Choose what you are preparing for and put together a plan from the necessary topics.",
+    "uz": "Nimaga tayyorlanayotganingizni tanlang va kerakli mavzulardan reja tuzing."
+  },
+  "Выбери, как будешь пользоваться PeerUp.": {
+    "en": "Choose how you will use PeerUp.",
+    "uz": "PeerUp-dan qanday foydalanishni tanlang."
+  },
+  "Выберите главу": {
+    "en": "Select chapter",
+    "uz": "Bo'limni tanlang"
+  },
+  "Выберите ментора": {
+    "en": "Choose a mentor",
+    "uz": "Murabbiyni tanlang"
+  },
+  "Выберите ментора, тему и будущее время.": {
+    "en": "Select a mentor, topic and future tense.",
+    "uz": "Mentor, mavzu va kelasi zamonni tanlang."
+  },
+  "Выберите тему": {
+    "en": "Select a topic",
+    "uz": "Mavzuni tanlang"
+  },
+  "Выбирай предмет, изучай материалы и спрашивай наставника, когда нужна помощь.": {
+    "en": "Choose a subject, study the materials and ask your mentor when you need help.",
+    "uz": "Mavzuni tanlang, materiallarni o'rganing va yordam kerak bo'lganda ustozingizdan so'rang."
+  },
+  "Выборочные распределения": {
+    "en": "Sample distributions",
+    "uz": "Namuna taqsimoti"
+  },
+  "выбрано": {
+    "en": "selected",
+    "uz": "tanlangan"
+  },
+  "Выбрать время Zoom-урока": {
+    "en": "Select a Zoom lesson time",
+    "uz": "Kattalashtirish dars vaqtini tanlang"
+  },
+  "Выбрать всю главу": {
+    "en": "Select entire chapter",
+    "uz": "Butun bobni tanlang"
+  },
+  "Выбрать обложку (необязательно)": {
+    "en": "Select cover (optional)",
+    "uz": "Qopqoqni tanlang (ixtiyoriy)"
+  },
+  "Выбрать PDF": {
+    "en": "Select PDF",
+    "uz": "PDF-ni tanlang"
+  },
+  "Выбросы, box plot и z-оценка": {
+    "en": "Outliers, box plot and z-score",
+    "uz": "Chiqib ketishlar, quti syujeti va z-skor"
+  },
+  "Выйти": {
+    "en": "Log out",
+    "uz": "Chiqish"
+  },
+  "Выйти из очереди": {
+    "en": "Leave the queue",
+    "uz": "Navbatni tark eting"
+  },
+  "Где применяют статистику": {
+    "en": "Where are statistics used?",
+    "uz": "Statistik ma'lumotlar qayerda qo'llaniladi?"
+  },
+  "Гипергеометрическое распределение": {
+    "en": "Hypergeometric distribution",
+    "uz": "Gipergeometrik taqsimot"
+  },
+  "Гистограмма и другие графики показывают форму распределения и помогают заметить особенности данных.": {
+    "en": "A histogram and other graphs show the shape of a distribution and help you notice features in the data.",
+    "uz": "Gistogramma va boshqa grafiklar tarqatish shaklini ko'rsatadi va ma'lumotlardagi xususiyatlarni sezishga yordam beradi."
+  },
+  "глав": {
+    "en": "chapters",
+    "uz": "boblar"
+  },
+  "глав ·": {
+    "en": "heads ·",
+    "uz": "boshlar ·"
+  },
+  "Глава": {
+    "en": "Chapter",
+    "uz": "Bob"
+  },
+  "Глава {0}": {
+    "en": "Chapter {0}",
+    "uz": "{0}-bob"
+  },
+  "Глава книги": {
+    "en": "Book chapter",
+    "uz": "Kitob bo'limi"
+  },
+  "Глава не найдена": {
+    "en": "Chapter not found",
+    "uz": "Bo'lim topilmadi"
+  },
+  "Главная": {
+    "en": "Home",
+    "uz": "Uy"
+  },
+  "Год": {
+    "en": "Year",
+    "uz": "Yil"
+  },
+  "Графики для числовых данных": {
+    "en": "Graphs for numerical data",
+    "uz": "Raqamli ma'lumotlar uchun grafiklar"
+  },
+  "Данные и статистическое мышление": {
+    "en": "Data and statistical thinking",
+    "uz": "Ma'lumotlar va statistik fikrlash"
+  },
+  "Данные используют для описания ситуации и для выводов о большой группе по небольшой выборке.": {
+    "en": "Data is used to describe a situation and to draw conclusions about a large group from a small sample.",
+    "uz": "Ma'lumotlar vaziyatni tasvirlash va kichik namunadan katta guruh haqida xulosa chiqarish uchun ishlatiladi."
+  },
+  "Данные, вероятность и статистические выводы.": {
+    "en": "Data, probability and statistical inference.",
+    "uz": "Ma'lumotlar, ehtimollik va statistik xulosa."
+  },
+  "Дата и время": {
+    "en": "Date and time",
+    "uz": "Sana va vaqt"
+  },
+  "Два независимых средних": {
+    "en": "Two independent averages",
+    "uz": "Ikki mustaqil o'rtacha"
+  },
+  "Два фактора": {
+    "en": "Two factors",
+    "uz": "Ikki omil"
+  },
+  "Две независимые доли": {
+    "en": "Two independent lobes",
+    "uz": "Ikki mustaqil lob"
+  },
+  "Две характеристики центра данных, которые могут сильно отличаться.": {
+    "en": "Two characteristics of a data center that can be very different.",
+    "uz": "Ma'lumotlar markazining ikkita xususiyati juda boshqacha bo'lishi mumkin."
+  },
+  "Действующие менторы": {
+    "en": "Current mentors",
+    "uz": "Hozirgi murabbiylar"
+  },
+  "Диаграмма рассеяния помогает увидеть направление и форму связи между двумя числовыми признаками.": {
+    "en": "A scatterplot helps you see the direction and shape of the relationship between two numerical features.",
+    "uz": "Tarqalish sxemasi ikkita raqamli xususiyat o'rtasidagi munosabatlarning yo'nalishi va shaklini ko'rishga yordam beradi."
+  },
+  "Дискретная величина принимает отдельные значения, а непрерывная — значения на интервале.": {
+    "en": "A discrete quantity takes on individual values, while a continuous quantity takes on values over an interval.",
+    "uz": "Diskret miqdor individual qiymatlarni oladi, uzluksiz miqdor esa intervalgacha qiymatlarni oladi."
+  },
+  "Дискретное распределение": {
+    "en": "Discrete distribution",
+    "uz": "Diskret taqsimot"
+  },
+  "Дискретные случайные величины": {
+    "en": "Discrete random variables",
+    "uz": "Diskret tasodifiy o'zgaruvchilar"
+  },
+  "Дисперсионный анализ": {
+    "en": "Analysis of variance",
+    "uz": "Dispersiyani tahlil qilish"
+  },
+  "Длительность": {
+    "en": "Duration",
+    "uz": "Davomiyligi"
+  },
+  "Для набора 1, 2, 2, 3, 10 чему равны среднее и медиана?": {
+    "en": "For a set of 1, 2, 2, 3, 10, what are the mean and median?",
+    "uz": "1, 2, 2, 3, 10 toʻplami uchun oʻrtacha va mediana nima?"
+  },
+  "Для непрерывной величины вероятность связана с площадью под кривой на интервале.": {
+    "en": "For a continuous quantity, the probability is related to the area under the curve over the interval.",
+    "uz": "Uzluksiz miqdor uchun ehtimollik oraliqdagi egri chiziq ostidagi maydon bilan bog'liq."
+  },
+  "ДЛЯ СТУДЕНТОВ": {
+    "en": "FOR STUDENTS",
+    "uz": "Talabalar uchun"
+  },
+  "Для этой страницы нет доступа.": {
+    "en": "There is no access for this page.",
+    "uz": "Ushbu sahifaga kirish imkoni yo'q."
+  },
+  "До": {
+    "en": "Before",
+    "uz": "Oldin"
+  },
+  "Добавить": {
+    "en": "Add",
+    "uz": "Qo'shish"
+  },
+  "Добавить книгу": {
+    "en": "Add a book",
+    "uz": "Kitob qo'shing"
+  },
+  "Добавить цель": {
+    "en": "Add a goal",
+    "uz": "Maqsad qo'shing"
+  },
+  "ДОБРО ПОЖАЛОВАТЬ В PEERUP": {
+    "en": "WELCOME TO PEERUP",
+    "uz": "PEERUPGA Xush kelibsiz"
+  },
+  "Дополнительная тема: автоматический подбор факторов и его ограничения.": {
+    "en": "Additional topic: automatic selection of factors and its limitations.",
+    "uz": "Qo'shimcha mavzu: omillarni avtomatik tanlash va uning cheklovlari."
+  },
+  "Дополнительная тема: вероятность не заметить реально существующий эффект.": {
+    "en": "Additional topic: the likelihood of not noticing a really existing effect.",
+    "uz": "Qo'shimcha mavzu: haqiqatan ham mavjud effektni sezmaslik ehtimoli."
+  },
+  "Дополнительная тема: оцениваем вариабельность совокупности.": {
+    "en": "Additional topic: assessing population variability.",
+    "uz": "Qo'shimcha mavzu: aholi o'zgaruvchanligini baholash."
+  },
+  "Дополнительная тема: проверяем предположение о вариабельности.": {
+    "en": "Additional topic: testing the variability assumption.",
+    "uz": "Qo'shimcha mavzu: o'zgaruvchanlik taxminini tekshirish."
+  },
+  "Дополнительная тема: проверяем различие разброса в двух группах.": {
+    "en": "Additional topic: testing the difference in scatter in two groups.",
+    "uz": "Qo'shimcha mavzu: ikki guruhda tarqalish farqini tekshirish."
+  },
+  "Дополнительная тема: проверяем, помогают ли новые факторы.": {
+    "en": "Additional topic: testing whether new factors help.",
+    "uz": "Qo'shimcha mavzu: yangi omillar yordam beradimi yoki yo'qligini tekshirish."
+  },
+  "Дополнительная тема: сочетаем числовые и категориальные признаки.": {
+    "en": "Additional topic: combining numerical and categorical features.",
+    "uz": "Qo'shimcha mavzu: sonli va kategorik xususiyatlarni birlashtirish."
+  },
+  "Достижение": {
+    "en": "Achievement",
+    "uz": "Muvaffaqiyat"
+  },
+  "Достижения": {
+    "en": "Achievements",
+    "uz": "Yutuqlar"
+  },
+  "доступно для просмотра": {
+    "en": "available for viewing",
+    "uz": "ko'rish uchun mavjud"
+  },
+  "Есть ответ": {
+    "en": "There is an answer",
+    "uz": "Javob bor"
+  },
+  "Желаемое время": {
+    "en": "Desired time",
+    "uz": "Istalgan vaqt"
+  },
+  "За первый ответ вы получите 10 баллов.": {
+    "en": "For the first answer you will receive 10 points.",
+    "uz": "Birinchi javob uchun siz 10 ball olasiz."
+  },
+  "За первый ответ на вопрос ментор получает 10 баллов.": {
+    "en": "For the first answer to a question, the mentor receives 10 points.",
+    "uz": "Savolga birinchi javob uchun murabbiy 10 ball oladi."
+  },
+  "Загружаем заявки…": {
+    "en": "Loading applications...",
+    "uz": "Ilovalar yuklanmoqda..."
+  },
+  "Загружаем книгу…": {
+    "en": "Loading the book...",
+    "uz": "Kitob yuklanmoqda..."
+  },
+  "Загружаем менторов…": {
+    "en": "Loading mentors...",
+    "uz": "Murabbiylar yuklanmoqda..."
+  },
+  "Загружаем план…": {
+    "en": "Loading the plan...",
+    "uz": "Reja yuklanmoqda..."
+  },
+  "Загружаем профиль…": {
+    "en": "Loading profile...",
+    "uz": "Profil yuklanmoqda..."
+  },
+  "Загружаем расписание…": {
+    "en": "Loading the schedule...",
+    "uz": "Jadval yuklanmoqda..."
+  },
+  "Загружаем страницу…": {
+    "en": "Loading the page...",
+    "uz": "Sahifa yuklanmoqda..."
+  },
+  "Загружаем уведомления…": {
+    "en": "Loading notifications...",
+    "uz": "Bildirishnomalar yuklanmoqda..."
+  },
+  "Загружаем цели…": {
+    "en": "Loading goals...",
+    "uz": "Maqsadlar yuklanmoqda..."
+  },
+  "Загружаем…": {
+    "en": "Loading...",
+    "uz": "Yuklanmoqda..."
+  },
+  "Загруженные книги появятся внутри выбранного предмета.": {
+    "en": "The downloaded books will appear inside the selected item.",
+    "uz": "Yuklab olingan kitoblar tanlangan element ichida paydo bo'ladi."
+  },
+  "Задать вопрос": {
+    "en": "Ask a question",
+    "uz": "Savol bering"
+  },
+  "Задача или вопрос к занятию": {
+    "en": "Task or question for class",
+    "uz": "Sinf uchun topshiriq yoki savol"
+  },
+  "Закрыть меню": {
+    "en": "Close menu",
+    "uz": "Menyuni yopish"
+  },
+  "Закрыть уведомление": {
+    "en": "Close notification",
+    "uz": "Bildirishnomani yopish"
+  },
+  "занято": {
+    "en": "busy",
+    "uz": "band"
+  },
+  "Записан": {
+    "en": "Recorded",
+    "uz": "Yozib olingan"
+  },
+  "Записаться": {
+    "en": "Sign up",
+    "uz": "Roʻyxatdan oʻtish"
+  },
+  "Записей пока нет.": {
+    "en": "There are no entries yet.",
+    "uz": "Hali hech qanday yozuvlar yo'q."
+  },
+  "Запись отменена. Свободное место предложено первому в очереди.": {
+    "en": "Registration cancelled. A free seat is offered to the first person in line.",
+    "uz": "Roʻyxatdan oʻtish bekor qilindi. Navbatdagi birinchi odamga bepul joy taklif etiladi."
+  },
+  "Зарегистрироваться": {
+    "en": "Register",
+    "uz": "Roʻyxatdan oʻtish"
+  },
+  "Заявка ментора": {
+    "en": "Mentor application",
+    "uz": "Mentor ilovasi"
+  },
+  "Заявка ментора отправлена администратору.": {
+    "en": "The mentor's application has been sent to the administrator.",
+    "uz": "Mentorning arizasi administratorga yuborildi."
+  },
+  "Заявка на урок отправлена ментору.": {
+    "en": "The application for the lesson has been sent to the mentor.",
+    "uz": "Dars uchun ariza murabbiyga yuborildi."
+  },
+  "Заявка отклонена. Пользователь получил уведомление.": {
+    "en": "The application was rejected. The user received a notification.",
+    "uz": "Ariza rad etildi. Foydalanuvchi bildirishnoma oldi."
+  },
+  "Заявка отклонена. Студент получил уведомление.": {
+    "en": "The application was rejected. The student received a notification.",
+    "uz": "Ariza rad etildi. Talaba xabarnoma oldi."
+  },
+  "Заявка отправлена. После подтверждения администратором появится доступ к вопросам студентов.": {
+    "en": "The application has been sent. After confirmation by the administrator, access to student questions will be available.",
+    "uz": "Ariza yuborildi. Administrator tomonidan tasdiqlangach, talaba savollariga kirish mumkin bo‘ladi."
+  },
+  "Заявка принята. Студент получил уведомление.": {
+    "en": "Application accepted. The student received a notification.",
+    "uz": "Ariza qabul qilindi. Talaba xabarnoma oldi."
+  },
+  "Заявки менторов": {
+    "en": "Mentor applications",
+    "uz": "Mentor ilovalari"
+  },
+  "Заявки на уроки": {
+    "en": "Applications for lessons",
+    "uz": "Darslar uchun arizalar"
+  },
+  "Заявки на Zoom-уроки": {
+    "en": "Applications for Zoom lessons",
+    "uz": "Zoom darslari uchun arizalar"
+  },
+  "Заявок пока нет.": {
+    "en": "There are no applications yet.",
+    "uz": "Hozircha hech qanday ilova yoʻq."
+  },
+  "Знак суммы": {
+    "en": "Sum sign",
+    "uz": "Yig'indi belgisi"
+  },
+  "Значимость наклона": {
+    "en": "Significance of slope",
+    "uz": "Nishabning ahamiyati"
+  },
+  "из": {
+    "en": "from",
+    "uz": "dan"
+  },
+  "из 5": {
+    "en": "out of 5",
+    "uz": "5 dan"
+  },
+  "Изменения сохранены.": {
+    "en": "The changes have been saved.",
+    "uz": "O'zgarishlar saqlandi."
+  },
+  "Изменить свой отзыв": {
+    "en": "Change your review",
+    "uz": "Sharhingizni o'zgartiring"
+  },
+  "Изучаем влияние двух факторов и возможное взаимодействие между ними.": {
+    "en": "We study the influence of two factors and the possible interaction between them.",
+    "uz": "Biz ikkita omilning ta'sirini va ular orasidagi mumkin bo'lgan o'zaro ta'sirni o'rganamiz."
+  },
+  "Изучено": {
+    "en": "Studied",
+    "uz": "O'qigan"
+  },
+  "Имя": {
+    "en": "Name",
+    "uz": "Ism"
+  },
+  "Имя автора": {
+    "en": "Author's name",
+    "uz": "muallifning ismi"
+  },
+  "Имя должно содержать не менее двух символов.": {
+    "en": "The name must contain at least two characters.",
+    "uz": "Ism kamida ikkita belgidan iborat bo'lishi kerak."
+  },
+  "ИНДИВИДУАЛЬНОЕ ЗАНЯТИЕ": {
+    "en": "INDIVIDUAL LESSON",
+    "uz": "INDIVIDUAL DARS"
+  },
+  "Индикаторные переменные позволяют включать категории в числовую модель.": {
+    "en": "Indicator variables allow categories to be included in a numerical model.",
+    "uz": "Ko'rsatkich o'zgaruvchilari toifalarni raqamli modelga kiritish imkonini beradi."
+  },
+  "Иногда проще найти вероятность того, что событие не произойдёт.": {
+    "en": "Sometimes it is easier to find the probability that an event will not occur.",
+    "uz": "Ba'zan voqea sodir bo'lmasligi ehtimolini topish osonroq."
+  },
+  "Интервал для дисперсии": {
+    "en": "Interval for variance",
+    "uz": "Dispersiya uchun interval"
+  },
+  "Интервал для доли": {
+    "en": "Interval for beat",
+    "uz": "Beat uchun interval"
+  },
+  "Интервал для среднего: t": {
+    "en": "Interval for average: t",
+    "uz": "O'rtacha uchun interval: t"
+  },
+  "Интервал для среднего: z": {
+    "en": "Interval for average: z",
+    "uz": "O'rtacha uchun interval: z"
+  },
+  "Используем линию регрессии для оценки среднего отклика и нового наблюдения.": {
+    "en": "We use the regression line to estimate the average response and new observation.",
+    "uz": "Biz o'rtacha javob va yangi kuzatuvni baholash uchun regressiya chizig'idan foydalanamiz."
+  },
+  "Используем t-распределение, когда стандартное отклонение совокупности неизвестно.": {
+    "en": "We use the t-distribution when the population standard deviation is unknown.",
+    "uz": "Aholining standart og'ishi noma'lum bo'lsa, biz t-tarqatishdan foydalanamiz."
+  },
+  "Ищем необычные наблюдения и выясняем, почему они появились.": {
+    "en": "We look for unusual observations and find out why they appeared.",
+    "uz": "Biz g'ayrioddiy kuzatuvlarni qidiramiz va ular nima uchun paydo bo'lganligini aniqlaymiz."
+  },
+  "К книгам": {
+    "en": "To books",
+    "uz": "Kitoblarga"
+  },
+  "К предмету": {
+    "en": "To the subject",
+    "uz": "Mavzuga"
+  },
+  "К сайту": {
+    "en": "To the site",
+    "uz": "Saytga"
+  },
+  "К содержанию": {
+    "en": "Back to contents",
+    "uz": "Tarkibga qaytish"
+  },
+  "К теме": {
+    "en": "On topic",
+    "uz": "Mavzu bo'yicha"
+  },
+  "К чему готовимся?": {
+    "en": "What are we preparing for?",
+    "uz": "Biz nimaga tayyorlanyapmiz?"
+  },
+  "КАБИНЕТ МЕНТОРА": {
+    "en": "MENTOR'S OFFICE",
+    "uz": "MENTOR OFFISI"
+  },
+  "Каждый коэффициент описывает связь при фиксированных остальных факторах.": {
+    "en": "Each coefficient describes a relationship with other factors fixed.",
+    "uz": "Har bir koeffitsient boshqa belgilangan omillar bilan bog'liqlikni tavsiflaydi."
+  },
+  "Как графики могут вводить в заблуждение": {
+    "en": "How graphs can be misleading",
+    "uz": "Qanday qilib grafiklar noto'g'ri bo'lishi mumkin"
+  },
+  "Как ментор помог вам разобраться в теме?": {
+    "en": "How did your mentor help you understand the topic?",
+    "uz": "Sizning ustozingiz mavzuni tushunishingizga qanday yordam berdi?"
+  },
+  "Как оценить неизвестный параметр и показать точность оценки.": {
+    "en": "How to estimate an unknown parameter and show the accuracy of the estimate.",
+    "uz": "Noma'lum parametrni qanday baholash va taxminning to'g'riligini ko'rsatish."
+  },
+  "Как понимать стандартное отклонение": {
+    "en": "How to understand standard deviation",
+    "uz": "Standart og'ish qanday tushuniladi"
+  },
+  "Как превратить набор чисел в понятную картину.": {
+    "en": "How to turn a set of numbers into a clear picture.",
+    "uz": "Qanday qilib raqamlar to'plamini aniq rasmga aylantirish mumkin."
+  },
+  "Как собирают данные": {
+    "en": "How data is collected",
+    "uz": "Ma'lumotlar qanday yig'iladi"
+  },
+  "Как устроен статистический тест": {
+    "en": "How does a statistical test work?",
+    "uz": "Statistik test qanday ishlaydi?"
+  },
+  "Как читать графики и диаграммы": {
+    "en": "How to Read Graphs and Charts",
+    "uz": "Grafik va diagrammalarni qanday o'qish kerak"
+  },
+  "Категориальные данные": {
+    "en": "Categorical data",
+    "uz": "Kategorik ma'lumotlar"
+  },
+  "Категории в регрессии": {
+    "en": "Categories in Regression",
+    "uz": "Regressiyadagi toifalar"
+  },
+  "Категории и числа требуют разных таблиц, графиков и способов анализа.": {
+    "en": "Categories and numbers require different tables, graphs, and methods of analysis.",
+    "uz": "Kategoriyalar va raqamlar turli jadvallar, grafiklar va tahlil usullarini talab qiladi."
+  },
+  "Квадратичные и другие члены помогают описать изогнутую связь.": {
+    "en": "Quadratic and other terms help describe a curved relationship.",
+    "uz": "Kvadrat va boshqa atamalar egri munosabatlarni tasvirlashga yordam beradi."
+  },
+  "книг": {
+    "en": "books",
+    "uz": "kitoblar"
+  },
+  "Книг пока нет.": {
+    "en": "There are no books yet.",
+    "uz": "Hozircha kitoblar yo'q."
+  },
+  "книга": {
+    "en": "book",
+    "uz": "kitob"
+  },
+  "Книга добавлена.": {
+    "en": "Book added.",
+    "uz": "Kitob qo'shildi."
+  },
+  "Книга не найдена": {
+    "en": "Book not found",
+    "uz": "Kitob topilmadi"
+  },
+  "Книга опубликована.": {
+    "en": "The book has been published.",
+    "uz": "Kitob nashr etildi."
+  },
+  "Книга скрыта.": {
+    "en": "The book is hidden.",
+    "uz": "Kitob yashirin."
+  },
+  "Книга, с.": {
+    "en": "Book, p.",
+    "uz": "Kitob, p."
+  },
+  "книги": {
+    "en": "books",
+    "uz": "kitoblar"
+  },
+  "Книги": {
+    "en": "Books",
+    "uz": "Kitoblar"
+  },
+  "Книги в библиотеке": {
+    "en": "Books in the library",
+    "uz": "Kutubxonadagi kitoblar"
+  },
+  "Книги временно недоступны": {
+    "en": "Books are temporarily unavailable",
+    "uz": "Kitoblar vaqtinchalik mavjud emas"
+  },
+  "Колоколообразная модель помогает оценивать доли значений по среднему и стандартному отклонению.": {
+    "en": "The bell model helps estimate proportions of values using the mean and standard deviation.",
+    "uz": "Qo'ng'iroq modeli o'rtacha va standart og'ish yordamida qiymatlar nisbatlarini baholashga yordam beradi."
+  },
+  "КОМАНДА": {
+    "en": "TEAM",
+    "uz": "JAMOA"
+  },
+  "Компактная запись суммы упрощает формулы среднего и разброса.": {
+    "en": "The compact notation of the sum simplifies the mean and spread formulas.",
+    "uz": "Yig'indining ixcham belgilanishi o'rtacha va tarqalish formulalarini soddalashtiradi."
+  },
+  "Корреляция и R²": {
+    "en": "Correlation and R²",
+    "uz": "Korrelyatsiya va R²"
+  },
+  "Корреляция описывает направление и силу линейной связи, а R² — долю объяснённого разброса.": {
+    "en": "Correlation describes the direction and strength of a linear relationship, and R² describes the proportion of variance explained.",
+    "uz": "Korrelyatsiya chiziqli munosabatlarning yo'nalishi va kuchini tavsiflaydi va R² tushuntirilgan dispersiya ulushini tavsiflaydi."
+  },
+  "Краткое описание": {
+    "en": "Brief description",
+    "uz": "Qisqacha tavsif"
+  },
+  "Критическое мышление и этика": {
+    "en": "Critical Thinking and Ethics",
+    "uz": "Tanqidiy fikrlash va axloq"
+  },
+  "Линия связи двух переменных, корреляция и прогноз.": {
+    "en": "Line of connection between two variables, correlation and forecast.",
+    "uz": "Ikki o'zgaruvchi o'rtasidagi bog'lanish chizig'i, korrelyatsiya va prognoz."
+  },
+  "ЛИЧНЫЙ ПЛАН": {
+    "en": "PERSONAL PLAN",
+    "uz": "SHAXSIY REJA"
+  },
+  "Масштаб и подписи осей": {
+    "en": "Scale and axis labels",
+    "uz": "Masshtab va eksa teglari"
+  },
+  "Математическое ожидание": {
+    "en": "Expectation",
+    "uz": "Kutish"
+  },
+  "Материалов пока нет": {
+    "en": "No materials yet",
+    "uz": "Hozircha materiallar yo'q"
+  },
+  "Материалы": {
+    "en": "Materials",
+    "uz": "Materiallar"
+  },
+  "МБ": {
+    "en": "MB",
+    "uz": "MB"
+  },
+  "МБ · PDF": {
+    "en": "MB · PDF",
+    "uz": "MB · PDF"
+  },
+  "Ментор": {
+    "en": "Mentor",
+    "uz": "Mentor"
+  },
+  "Ментор добавит ссылку Zoom.": {
+    "en": "The mentor will add a Zoom link.",
+    "uz": "Murabbiy Zoom havolasini qo'shadi."
+  },
+  "Ментор пока не добавил описание.": {
+    "en": "Mentor has not added a description yet.",
+    "uz": "Mentor hali tavsif qo'shmagan."
+  },
+  "Ментор пока не открыл слоты. Ниже можно выбрать время и встать в очередь.": {
+    "en": "The mentor has not yet opened slots. Below you can select a time and join the queue.",
+    "uz": "Mentor hali slotlarni ochmagan. Quyida siz vaqtni tanlashingiz va navbatga qo'shilishingiz mumkin."
+  },
+  "Ментор согласен": {
+    "en": "Mentor agrees",
+    "uz": "Mentor rozi"
+  },
+  "МЕНТОР PEERUP": {
+    "en": "MENTOR PEERUP",
+    "uz": "MENTOR PEERUP"
+  },
+  "Менторов пока нет.": {
+    "en": "There are no mentors yet.",
+    "uz": "Hozircha murabbiylar yo'q."
+  },
+  "Менторы": {
+    "en": "Mentors",
+    "uz": "Murabbiylar"
+  },
+  "МЕНТОРЫ": {
+    "en": "MENTORS",
+    "uz": "MENTORLAR"
+  },
+  "Меры разброса": {
+    "en": "Measures of scatter",
+    "uz": "Tarqalish o'lchovlari"
+  },
+  "Метод наименьших квадратов": {
+    "en": "Least squares method",
+    "uz": "Eng kichik kvadratlar usuli"
+  },
+  "мин": {
+    "en": "min",
+    "uz": "min"
+  },
+  "минут": {
+    "en": "minutes",
+    "uz": "daqiqa"
+  },
+  "минут ·": {
+    "en": "minutes ·",
+    "uz": "daqiqa ·"
+  },
+  "Много категорий": {
+    "en": "Many categories",
+    "uz": "Ko'p toifalar"
+  },
+  "Множественная регрессия": {
+    "en": "Multiple regression",
+    "uz": "Ko'p regressiya"
+  },
+  "Множественные сравнения": {
+    "en": "Multiple comparisons",
+    "uz": "Ko'p taqqoslash"
+  },
+  "Модели с несколькими факторами, их проверка и ограничения.": {
+    "en": "Multifactor models, their testing and limitations.",
+    "uz": "Ko'p faktorli modellar, ularning sinovlari va cheklovlari."
+  },
+  "Моделируем число успехов в фиксированном количестве независимых испытаний.": {
+    "en": "We model the number of successes in a fixed number of independent trials.",
+    "uz": "Biz mustaqil sinovlarning belgilangan sonidagi muvaffaqiyatlar sonini modellashtiramiz."
+  },
+  "Модель времени ожидания между некоторыми случайными событиями.": {
+    "en": "Model of waiting time between some random events.",
+    "uz": "Ba'zi tasodifiy hodisalar orasidagi kutish vaqti modeli."
+  },
+  "Модель с несколькими факторами": {
+    "en": "Multi-factor model",
+    "uz": "Ko'p faktorli model"
+  },
+  "Модель учитывает общую тенденцию и случайное отклонение отдельных наблюдений.": {
+    "en": "The model takes into account the general trend and random deviation of individual observations.",
+    "uz": "Model umumiy tendentsiyani va individual kuzatishlarning tasodifiy og'ishini hisobga oladi."
+  },
+  "Мои вопросы": {
+    "en": "My questions",
+    "uz": "Mening savollarim"
+  },
+  "Мои заявки": {
+    "en": "My applications",
+    "uz": "Mening ilovalarim"
+  },
+  "Мои слоты": {
+    "en": "My slots",
+    "uz": "Mening uyalarim"
+  },
+  "Мои уроки": {
+    "en": "My lessons",
+    "uz": "Mening darslarim"
+  },
+  "Мои цели": {
+    "en": "My goals",
+    "uz": "Mening maqsadlarim"
+  },
+  "Моя очередь": {
+    "en": "My turn",
+    "uz": "Mening navbatim"
+  },
+  "Мультиколлинеарность и экстраполяция способны сделать выводы ненадёжными.": {
+    "en": "Multicollinearity and extrapolation can make conclusions unreliable.",
+    "uz": "Multikollinearlik va ekstrapolyatsiya xulosalarni ishonchsiz qilishi mumkin."
+  },
+  "На равных по длине интервалах вероятность одинакова.": {
+    "en": "At intervals of equal length the probability is the same.",
+    "uz": "Bir xil uzunlikdagi oraliqlarda ehtimollik bir xil bo'ladi."
+  },
+  "Навигация": {
+    "en": "Navigation",
+    "uz": "Navigatsiya"
+  },
+  "Навигация админки": {
+    "en": "Admin navigation",
+    "uz": "Administrator navigatsiyasi"
+  },
+  "Навигация по темам книги": {
+    "en": "Navigation by book topics",
+    "uz": "Kitob mavzulari bo'yicha navigatsiya"
+  },
+  "Название": {
+    "en": "Title",
+    "uz": "Sarlavha"
+  },
+  "Название или номер темы": {
+    "en": "Topic name or number",
+    "uz": "Mavzu nomi yoki raqami"
+  },
+  "Название книги": {
+    "en": "Book title",
+    "uz": "Kitob nomi"
+  },
+  "Название курса": {
+    "en": "Course name",
+    "uz": "Kurs nomi"
+  },
+  "Назначай любые роли, включая администратора.": {
+    "en": "Assign any roles, including administrator.",
+    "uz": "Har qanday rollarni, shu jumladan administratorni tayinlang."
+  },
+  "Назначай роли студента, наставника и преподавателя.": {
+    "en": "Assign the roles of student, mentor and teacher.",
+    "uz": "Talaba, murabbiy va o'qituvchi rollarini belgilang."
+  },
+  "Найти тему": {
+    "en": "Find a topic",
+    "uz": "Mavzu toping"
+  },
+  "Найти тему: медиана, вероятность, p-value…": {
+    "en": "Find a topic: median, probability, p-value...",
+    "uz": "Mavzuni toping: median, ehtimollik, p-qiymati..."
+  },
+  "Напиши вопрос подробнее.": {
+    "en": "Write your question in more detail.",
+    "uz": "Savolingizni batafsilroq yozing."
+  },
+  "Напиши ответ подробнее.": {
+    "en": "Write your answer in more detail.",
+    "uz": "Javobingizni batafsilroq yozing."
+  },
+  "Находим вероятность «A или B» и учитываем общие исходы двух событий.": {
+    "en": "We find the probability of “A or B” and take into account the overall outcomes of the two events.",
+    "uz": "Biz \"A yoki B\" ehtimolini topamiz va ikkita hodisaning umumiy natijalarini hisobga olamiz."
+  },
+  "Не удалось загрузить новые книги. Попробуй обновить страницу.": {
+    "en": "Failed to download new books. Try refreshing the page.",
+    "uz": "Yangi kitoblar yuklab olinmadi. Sahifani yangilab ko‘ring."
+  },
+  "Не удалось показать страницу.": {
+    "en": "Failed to display page.",
+    "uz": "Sahifani ko‘rsatib bo‘lmadi."
+  },
+  "Неверный email или пароль либо срок входа истёк.": {
+    "en": "Invalid email or password or login has expired.",
+    "uz": "Yaroqsiz elektron pochta yoki parol yoki login muddati tugagan."
+  },
+  "Независимые события": {
+    "en": "Independent events",
+    "uz": "Mustaqil hodisalar"
+  },
+  "Нелинейные члены": {
+    "en": "Nonlinear terms",
+    "uz": "Nochiziqli atamalar"
+  },
+  "необязательно": {
+    "en": "optional",
+    "uz": "ixtiyoriy"
+  },
+  "Необязательно": {
+    "en": "Optional",
+    "uz": "Ixtiyoriy"
+  },
+  "Неподходящий масштаб и выборочное представление данных способны исказить впечатление.": {
+    "en": "Inappropriate scale and selective presentation of data can distort the impression.",
+    "uz": "Noto'g'ri masshtab va ma'lumotlarning tanlab taqdim etilishi taassurotni buzishi mumkin."
+  },
+  "Непрерывные распределения": {
+    "en": "Continuous distributions",
+    "uz": "Doimiy taqsimotlar"
+  },
+  "Непрерывные случайные величины": {
+    "en": "Continuous random variables",
+    "uz": "Uzluksiz tasodifiy o'zgaruvchilar"
+  },
+  "Несмещённость и точность": {
+    "en": "Unbiased and Accurate",
+    "uz": "Xolis va aniq"
+  },
+  "Нет аккаунта? Зарегистрироваться": {
+    "en": "Don't have an account? Register",
+    "uz": "Hisobingiz yo'qmi? Roʻyxatdan oʻtish"
+  },
+  "Нет активных целей": {
+    "en": "No active targets",
+    "uz": "Faol maqsadlar yo'q"
+  },
+  "Нет доступа": {
+    "en": "No access",
+    "uz": "Kirish yo'q"
+  },
+  "Нет оценок": {
+    "en": "No ratings",
+    "uz": "Baholar yoʻq"
+  },
+  "Нет соединения с сервером PeerUp. Попробуй ещё раз позже.": {
+    "en": "There is no connection to the PeerUp server. Please try again later.",
+    "uz": "PeerUp serveriga ulanish yo'q. Keyinroq qayta urinib ko‘ring."
+  },
+  "НОВАЯ ЦЕЛЬ": {
+    "en": "NEW GOAL",
+    "uz": "YANGI MAQSAD"
+  },
+  "Новые заявки": {
+    "en": "New applications",
+    "uz": "Yangi ilovalar"
+  },
+  "Новые заявки и ответы появятся здесь.": {
+    "en": "New requests and responses will appear here.",
+    "uz": "Bu yerda yangi soʻrovlar va javoblar paydo boʻladi."
+  },
+  "Новые материалы появятся здесь.": {
+    "en": "New materials will appear here.",
+    "uz": "Bu erda yangi materiallar paydo bo'ladi."
+  },
+  "Новых вопросов нет": {
+    "en": "No new questions",
+    "uz": "Yangi savollar yo'q"
+  },
+  "Новых заявок нет.": {
+    "en": "There are no new applications.",
+    "uz": "Yangi ilovalar mavjud emas."
+  },
+  "Номер страницы": {
+    "en": "Page number",
+    "uz": "Sahifa raqami"
+  },
+  "Нормальное распределение": {
+    "en": "Normal distribution",
+    "uz": "Oddiy taqsimot"
+  },
+  "Нужен индивидуальный разбор?": {
+    "en": "Need an individual analysis?",
+    "uz": "Shaxsiy tahlil kerakmi?"
+  },
+  "Нужного времени нет?": {
+    "en": "Don't have the time you need?",
+    "uz": "Sizga kerak bo'lgan vaqtingiz yo'qmi?"
+  },
+  "Нужный размер выборки": {
+    "en": "Required Sample Size",
+    "uz": "Kerakli namuna hajmi"
+  },
+  "Нулевая гипотеза, p-value и решения по выборочным данным.": {
+    "en": "Null hypothesis, p-value and decisions on sample data.",
+    "uz": "Null gipoteza, p-qiymati va namunaviy ma'lumotlar bo'yicha qarorlar."
+  },
+  "О книге": {
+    "en": "About the book",
+    "uz": "Kitob haqida"
+  },
+  "О книге {0}": {
+    "en": "About the book {0}",
+    "uz": "Kitob haqida {0}"
+  },
+  "О книге Statistics": {
+    "en": "About the book Statistics",
+    "uz": "\"Statistika\" kitobi haqida"
+  },
+  "О себе": {
+    "en": "About me",
+    "uz": "Men haqimda"
+  },
+  "О чём эта книга и кому она подойдёт": {
+    "en": "What is this book about and who is it suitable for?",
+    "uz": "Bu kitob nima haqida va u kimga mos keladi?"
+  },
+  "Обзор": {
+    "en": "Review",
+    "uz": "Ko‘rib chiqish"
+  },
+  "Обложка · PNG/JPEG, до 3 МБ": {
+    "en": "Cover PNG/JPEG, up to 3 MB",
+    "uz": "Muqova PNG/JPEG, 3 MB gacha"
+  },
+  "Обложка должна быть не больше 3 МБ.": {
+    "en": "The cover must be no more than 3 MB.",
+    "uz": "Muqova 3 MB dan oshmasligi kerak."
+  },
+  "Обложка книги {0}": {
+    "en": "Book cover {0}",
+    "uz": "Kitob muqovasi {0}"
+  },
+  "Обложка книги Statistics, 12-е издание": {
+    "en": "Cover of the book Statistics, 12th edition",
+    "uz": "“Statistika” kitobining muqovasi, 12-nashr"
+  },
+  "Обновляем вероятность гипотезы после получения нового свидетельства.": {
+    "en": "We update the probability of the hypothesis after receiving new evidence.",
+    "uz": "Biz yangi dalillarni olganimizdan so'ng gipoteza ehtimolini yangilaymiz."
+  },
+  "ОБУЧЕНИЕ": {
+    "en": "TRAINING",
+    "uz": "TRENING"
+  },
+  "Объединение и пересечение": {
+    "en": "Union and intersection",
+    "uz": "Birlashma va kesishish"
+  },
+  "Объясни решение и следующий шаг": {
+    "en": "Explain the solution and next step",
+    "uz": "Yechim va keyingi qadamni tushuntiring"
+  },
+  "Ограничения хи-квадрат": {
+    "en": "Chi-square restrictions",
+    "uz": "Chi-kvadrat cheklovlari"
+  },
+  "Одинаковый": {
+    "en": "Same",
+    "uz": "Xuddi shunday"
+  },
+  "Однофакторный ANOVA": {
+    "en": "One-way ANOVA",
+    "uz": "Bir tomonlama ANOVA"
+  },
+  "Одобренный ментор сможет отвечать на вопросы студентов.": {
+    "en": "An approved mentor will be available to answer student questions.",
+    "uz": "Tasdiqlangan ustoz talabalarning savollariga javob beradi."
+  },
+  "Одобренных менторов пока нет.": {
+    "en": "There are no approved mentors yet.",
+    "uz": "Hali tasdiqlangan murabbiylar yo'q."
+  },
+  "Одобрить": {
+    "en": "Approve",
+    "uz": "Tasdiqlash"
+  },
+  "Ожидает ответа": {
+    "en": "Awaiting response",
+    "uz": "Javob kutilmoqda"
+  },
+  "Ожидают время": {
+    "en": "Waiting for time",
+    "uz": "Vaqtni kutish"
+  },
+  "Ожидают решения": {
+    "en": "Awaiting decision",
+    "uz": "Qaror kutilmoqda"
+  },
+  "Ожидающих запросов нет.": {
+    "en": "There are no pending requests.",
+    "uz": "Kutilayotgan so‘rovlar yo‘q."
+  },
+  "Описание данных": {
+    "en": "Data Description",
+    "uz": "Ma'lumotlar tavsifi"
+  },
+  "Описательная статистика помогает увидеть типичное значение, разброс и необычные наблюдения. Она не объясняет причину результата, но помогает задать правильные вопросы.": {
+    "en": "Descriptive statistics help you see typical values, dispersion, and unusual observations. It doesn't explain the reason for the result, but it helps you ask the right questions.",
+    "uz": "Ta'riflovchi statistika odatiy qiymatlarni, dispersiyani va noodatiy kuzatuvlarni ko'rishga yordam beradi. Bu natijaning sababini tushuntirmaydi, lekin to'g'ri savollarni berishga yordam beradi."
+  },
+  "Описываем распределение частот по нескольким взаимоисключающим категориям.": {
+    "en": "We describe the distribution of frequencies in several mutually exclusive categories.",
+    "uz": "Biz bir-birini istisno qiladigan bir nechta toifalarda chastotalarning taqsimlanishini tasvirlaymiz."
+  },
+  "Описываем число редких событий за заданный промежуток времени или пространства.": {
+    "en": "We describe the number of rare events over a given period of time or space.",
+    "uz": "Biz ma'lum bir vaqt yoki makonda noyob hodisalar sonini tasvirlaymiz."
+  },
+  "Определяем возможные исходы и вероятность интересующего нас события.": {
+    "en": "We determine the possible outcomes and probability of the event we are interested in.",
+    "uz": "Bizni qiziqtirgan hodisaning mumkin bo'lgan natijalari va ehtimolini aniqlaymiz."
+  },
+  "Определяем, какую разницу между группами нужно оценить.": {
+    "en": "We determine what difference between the groups needs to be assessed.",
+    "uz": "Guruhlar orasidagi qanday farqni baholash kerakligini aniqlaymiz."
+  },
+  "Опубликована": {
+    "en": "Published",
+    "uz": "Chop etilgan"
+  },
+  "Опубликовать": {
+    "en": "Publish",
+    "uz": "Nashr qilish"
+  },
+  "Опубликовать книгу": {
+    "en": "Publish a book",
+    "uz": "Kitob nashr eting"
+  },
+  "Организация": {
+    "en": "Organization",
+    "uz": "Tashkilot"
+  },
+  "Основная книга курса ·": {
+    "en": "Main Course Book ·",
+    "uz": "Asosiy dars kitobi ·"
+  },
+  "Основная навигация": {
+    "en": "Main navigation",
+    "uz": "Asosiy navigatsiya"
+  },
+  "ОСНОВНОЕ": {
+    "en": "BASIC",
+    "uz": "ASOSIY"
+  },
+  "Основные понятия": {
+    "en": "Basic Concepts",
+    "uz": "Asosiy tushunchalar"
+  },
+  "Оставить отзыв": {
+    "en": "Leave a review",
+    "uz": "Sharh qoldiring"
+  },
+  "ответ": {
+    "en": "answer",
+    "uz": "javob"
+  },
+  "Ответ": {
+    "en": "Answer",
+    "uz": "Javob"
+  },
+  "Ответ на вопрос бесплатный. Индивидуальный Zoom-урок — платная услуга. Сейчас можно оставить заявку; оплата пока не подключена.": {
+    "en": "Answering the question is free. Individual Zoom lesson is a paid service. Now you can leave a request; payment is not connected yet.",
+    "uz": "Savolga javob berish bepul. Individual Zoom darsi pullik xizmatdir. Endi siz so'rov qoldirishingiz mumkin; to'lov hali ulanmagan."
+  },
+  "Ответ наставника": {
+    "en": "Mentor's response",
+    "uz": "Mentorning javobi"
+  },
+  "Ответ отправлен студенту.": {
+    "en": "The response has been sent to the student.",
+    "uz": "Javob talabaga yuborildi."
+  },
+  "Ответ студенту": {
+    "en": "Reply to student",
+    "uz": "Talabaga javob"
+  },
+  "ответа": {
+    "en": "answer",
+    "uz": "javob"
+  },
+  "Ответить": {
+    "en": "Reply",
+    "uz": "Javob bering"
+  },
+  "ответов": {
+    "en": "answers",
+    "uz": "javoblar"
+  },
+  "отзыв": {
+    "en": "review",
+    "uz": "ko'rib chiqish"
+  },
+  "Отзыв": {
+    "en": "Review",
+    "uz": "Ko‘rib chiqish"
+  },
+  "Отзыв можно оставить после ответа ментора или урока, отмеченного как проведённый.": {
+    "en": "Feedback can be left after a response from a mentor or a lesson marked as completed.",
+    "uz": "Fikr-mulohaza ustozning javobidan yoki tugallangan deb belgilangan darsdan keyin qoldirilishi mumkin."
+  },
+  "Отзыв отправлен.": {
+    "en": "Review sent.",
+    "uz": "Sharh yuborildi."
+  },
+  "Отзыв сохранён.": {
+    "en": "Review saved.",
+    "uz": "Sharh saqlandi."
+  },
+  "отзыва": {
+    "en": "review",
+    "uz": "ko'rib chiqish"
+  },
+  "отзывов": {
+    "en": "reviews",
+    "uz": "sharhlar"
+  },
+  "Отзывов пока нет.": {
+    "en": "There are no reviews yet.",
+    "uz": "Hozircha sharhlar yo'q."
+  },
+  "Отзывы": {
+    "en": "Reviews",
+    "uz": "Sharhlar"
+  },
+  "Отклонена": {
+    "en": "Rejected",
+    "uz": "Rad etilgan"
+  },
+  "Отклонить": {
+    "en": "Reject",
+    "uz": "Rad etish"
+  },
+  "Открываем PDF…": {
+    "en": "Opening the PDF...",
+    "uz": "PDF ochilmoqda..."
+  },
+  "Открывай удобное время. Студент запишется сразу; если есть очередь, место получит первый в ней.": {
+    "en": "Open at a convenient time. The student will enroll immediately; if there is a queue, the first one in it will get a place.",
+    "uz": "Qulay vaqtda oching. Talaba darhol ro'yxatdan o'tadi; navbat bo'lsa, unda birinchi bo'lgan joy oladi."
+  },
+  "Открытая тетрадь на учебном столе": {
+    "en": "Open notebook on study table",
+    "uz": "O'quv stolida daftarni oching"
+  },
+  "Открытых слотов пока нет.": {
+    "en": "There are no open slots yet.",
+    "uz": "Hozircha ochiq joylar yo'q."
+  },
+  "Открыть": {
+    "en": "Open",
+    "uz": "Ochiq"
+  },
+  "Открыть время": {
+    "en": "Open time",
+    "uz": "Ochiq vaqt"
+  },
+  "Открыть книгу": {
+    "en": "Open book",
+    "uz": "Ochiq kitob"
+  },
+  "Открыть книгу {0}": {
+    "en": "Open book {0}",
+    "uz": "{0} kitobini ochish"
+  },
+  "Открыть книгу Statistics": {
+    "en": "Open the Statistics book",
+    "uz": "Statistika kitobini oching"
+  },
+  "Открыть меню": {
+    "en": "Open menu",
+    "uz": "Menyuni oching"
+  },
+  "Открыть план": {
+    "en": "Open plan",
+    "uz": "Ochiq reja"
+  },
+  "Открыть профиль": {
+    "en": "Open profile",
+    "uz": "Profilni oching"
+  },
+  "Открыть слот": {
+    "en": "Open slot",
+    "uz": "Ochiq slot"
+  },
+  "Открыть страницу темы в книге": {
+    "en": "Open the topic page in the book",
+    "uz": "Kitobdagi mavzu sahifasini oching"
+  },
+  "Открыть тему": {
+    "en": "Open topic",
+    "uz": "Ochiq mavzu"
+  },
+  "Открыть тему {0}": {
+    "en": "Open topic {0}",
+    "uz": "{0} mavzusini ochish"
+  },
+  "Открыть темы": {
+    "en": "Open topics",
+    "uz": "Ochiq mavzular"
+  },
+  "Открыть это время": {
+    "en": "Open this time",
+    "uz": "Bu safar oching"
+  },
+  "Открыть Zoom": {
+    "en": "Open Zoom",
+    "uz": "Masshtabni oching"
+  },
+  "Отменён": {
+    "en": "Canceled",
+    "uz": "Bekor qilingan"
+  },
+  "Отменено": {
+    "en": "Canceled",
+    "uz": "Bekor qilingan"
+  },
+  "Отменить запись": {
+    "en": "Cancel entry",
+    "uz": "Kirishni bekor qilish"
+  },
+  "Отметь то, что хочешь изучить или повторить.": {
+    "en": "Mark what you want to study or repeat.",
+    "uz": "O'rganmoqchi bo'lgan narsani belgilang yoki takrorlang."
+  },
+  "Отправить вопрос": {
+    "en": "Submit a question",
+    "uz": "Savol yuboring"
+  },
+  "Отправить заявку": {
+    "en": "Send a request",
+    "uz": "So'rov yuboring"
+  },
+  "Отправить заявку ментора": {
+    "en": "Submit a mentor request",
+    "uz": "Mentor so'rovini yuboring"
+  },
+  "Отправить ответ": {
+    "en": "Send reply",
+    "uz": "Javob yuboring"
+  },
+  "Отправить отзыв": {
+    "en": "Send feedback",
+    "uz": "Fikr-mulohaza yuboring"
+  },
+  "Отправляем…": {
+    "en": "We send...",
+    "uz": "Biz yuboramiz ..."
+  },
+  "Оцениваем долю в совокупности по доле в большой выборке.": {
+    "en": "We estimate the share in the population by the share in the large sample.",
+    "uz": "Biz aholi ulushini katta tanlamadagi ulushga qarab baholaymiz."
+  },
+  "Оцениваем связь результата сразу с несколькими признаками.": {
+    "en": "We evaluate the connection between the result and several characteristics at once.",
+    "uz": "Biz bir vaqtning o'zida natija va bir nechta xususiyatlar o'rtasidagi bog'liqlikni baholaymiz."
+  },
+  "Оцениваем, есть ли свидетельства линейной связи между переменными.": {
+    "en": "We evaluate whether there is evidence of a linear relationship between the variables.",
+    "uz": "Biz o'zgaruvchilar o'rtasida chiziqli munosabatlar mavjudligini baholaymiz."
+  },
+  "Оцениваем, насколько необычны данные при условии верности нулевой гипотезы.": {
+    "en": "We evaluate how unusual the data is if the null hypothesis is true.",
+    "uz": "Agar nol gipoteza to'g'ri bo'lsa, biz ma'lumotlarning qanchalik g'ayrioddiy ekanligini baholaymiz."
+  },
+  "Оценка": {
+    "en": "Evaluation",
+    "uz": "Baholash"
+  },
+  "Оценка и доверительные интервалы": {
+    "en": "Estimation and confidence intervals",
+    "uz": "Baholash va ishonch oraliqlari"
+  },
+  "Оценка и прогноз": {
+    "en": "Assessment and forecast",
+    "uz": "Baholash va prognoz"
+  },
+  "Оценка коэффициентов": {
+    "en": "Odds estimation",
+    "uz": "Imkoniyatlarni baholash"
+  },
+  "Очередь пуста.": {
+    "en": "The queue is empty.",
+    "uz": "Navbat boʻsh."
+  },
+  "Ошибка второго рода": {
+    "en": "Error of the second type",
+    "uz": "Ikkinchi turdagi xato"
+  },
+  "Параметр для сравнения": {
+    "en": "Parameter for comparison",
+    "uz": "Taqqoslash uchun parametr"
+  },
+  "Парные наблюдения": {
+    "en": "Paired observations",
+    "uz": "Juftlashgan kuzatishlar"
+  },
+  "Пароль": {
+    "en": "Password",
+    "uz": "Parol"
+  },
+  "Пароль — не менее 12 символов.": {
+    "en": "Password - at least 12 characters.",
+    "uz": "Parol - kamida 12 belgidan iborat."
+  },
+  "Пароль слишком длинный.": {
+    "en": "The password is too long.",
+    "uz": "Parol juda uzun."
+  },
+  "Перед расчётом определяем параметр совокупности и подходящую выборочную статистику.": {
+    "en": "Before the calculation, we determine the population parameter and the appropriate sample statistics.",
+    "uz": "Hisoblashdan oldin biz populyatsiya parametrini va tegishli namunaviy statistikani aniqlaymiz."
+  },
+  "Перейти к теме": {
+    "en": "Go to topic",
+    "uz": "Mavzuga o'ting"
+  },
+  "Перенести в архив": {
+    "en": "Move to archive",
+    "uz": "Arxivga o'tish"
+  },
+  "Перестановки и сочетания помогают считать число возможных вариантов.": {
+    "en": "Permutations and combinations help count the number of possible options.",
+    "uz": "Permutatsiyalar va kombinatsiyalar mumkin bo'lgan variantlar sonini hisoblashga yordam beradi."
+  },
+  "Пересчитываем вероятность, когда уже известно дополнительное условие.": {
+    "en": "We recalculate the probability when the additional condition is already known.",
+    "uz": "Qo'shimcha shart allaqachon ma'lum bo'lganda, ehtimollikni qayta hisoblaymiz."
+  },
+  "План по темам": {
+    "en": "Plan by topic",
+    "uz": "Mavzu bo'yicha rejalashtirish"
+  },
+  "Планирование исследования": {
+    "en": "Study planning",
+    "uz": "O'qishni rejalashtirish"
+  },
+  "Планируем количество наблюдений для сравнения с заданной точностью.": {
+    "en": "We plan the number of observations for comparison with a given accuracy.",
+    "uz": "Berilgan aniqlik bilan taqqoslash uchun kuzatishlar sonini rejalashtiramiz."
+  },
+  "Планируем объём данных под желаемую точность оценки.": {
+    "en": "We plan the volume of data according to the desired accuracy of the assessment.",
+    "uz": "Biz ma'lumotlar hajmini baholashning kerakli aniqligiga qarab rejalashtiramiz."
+  },
+  "ПЛАТНЫЕ ЗАНЯТИЯ": {
+    "en": "PAID CLASSES",
+    "uz": "TO'LIK DARSLAR"
+  },
+  "Плотность вероятности, нормальное распределение и проверка его применимости.": {
+    "en": "Probability density, normal distribution and verification of its applicability.",
+    "uz": "Ehtimollar zichligi, normal taqsimoti va uning qo'llanilishini tekshirish."
+  },
+  "По ошибкам модели ищем нарушения предпосылок и необычные точки.": {
+    "en": "Based on model errors, we look for violations of assumptions and unusual points.",
+    "uz": "Modeldagi xatolarga asoslanib, biz taxminlar va g'ayrioddiy fikrlarning buzilishini qidiramiz."
+  },
+  "Повторить темы": {
+    "en": "Repeat topics",
+    "uz": "Mavzularni takrorlash"
+  },
+  "Повторить темы к проверке в вузе": {
+    "en": "Repeat topics for testing at the university",
+    "uz": "Universitetda test uchun mavzularni takrorlang"
+  },
+  "Подбираем линию, уменьшающую сумму квадратов ошибок прогноза.": {
+    "en": "We select a line that reduces the sum of squared forecast errors.",
+    "uz": "Kvadratchali prognoz xatolar yig'indisini kamaytiradigan chiziqni tanlaymiz."
+  },
+  "Подготовиться по выбранным темам": {
+    "en": "Prepare for selected topics",
+    "uz": "Tanlangan mavzularga tayyorlaning"
+  },
+  "Подождите…": {
+    "en": "Wait...",
+    "uz": "Kutib turing..."
+  },
+  "Подписи, масштаб и форма распределения.": {
+    "en": "Captions, scale and distribution shape.",
+    "uz": "Sarlavhalar, masshtab va tarqatish shakli."
+  },
+  "Подставляем значения факторов и учитываем неопределённость прогноза.": {
+    "en": "We substitute the values of the factors and take into account the uncertainty of the forecast.",
+    "uz": "Biz omillar qiymatlarini almashtiramiz va prognozning noaniqligini hisobga olamiz."
+  },
+  "Подсчитываем частоты и доли категорий, чтобы увидеть состав группы.": {
+    "en": "We count the frequencies and shares of categories to see the composition of the group.",
+    "uz": "Guruh tarkibini ko'rish uchun biz chastotalar va toifalarning ulushlarini hisoblaymiz."
+  },
+  "Поиск по темам статистики": {
+    "en": "Search by statistics topics",
+    "uz": "Statistik mavzular bo'yicha qidirish"
+  },
+  "Поиск темы": {
+    "en": "Search for a topic",
+    "uz": "Mavzuni qidiring"
+  },
+  "Пока нет материалов": {
+    "en": "No materials yet",
+    "uz": "Hozircha materiallar yo'q"
+  },
+  "Пока нет целей": {
+    "en": "No goals yet",
+    "uz": "Hozircha gol yo'q"
+  },
+  "Показатели центра отвечают на вопрос о типичном значении, но по-разному реагируют на выбросы.": {
+    "en": "Center indicators answer the question of a typical value, but respond differently to outliers.",
+    "uz": "Markaz ko'rsatkichlari odatiy qiymat haqidagi savolga javob beradi, lekin chetga chiqqanlarga boshqacha javob beradi."
+  },
+  "Полезность модели в целом": {
+    "en": "Usefulness of the model as a whole",
+    "uz": "Bir butun sifatida modelning foydaliligi"
+  },
+  "Полный пример анализа": {
+    "en": "Full example analysis",
+    "uz": "To'liq misol tahlili"
+  },
+  "Положение значения в группе": {
+    "en": "Position of value in group",
+    "uz": "Guruhdagi qiymatning o'rni"
+  },
+  "Пользователи": {
+    "en": "Users",
+    "uz": "Foydalanuvchilar"
+  },
+  "Помогать с вопросами": {
+    "en": "Help with questions",
+    "uz": "Savollar bilan yordam bering"
+  },
+  "ПОМОЩЬ ПО ТЕМЕ": {
+    "en": "HELP ON THE TOPIC",
+    "uz": "MAVZU BO'YICHA YORDAM"
+  },
+  "Попробуй ещё раз.": {
+    "en": "Try again.",
+    "uz": "Qayta urinib ko'ring."
+  },
+  "После главы ты поймёшь, почему оценки меняются от выборки к выборке и как размер выборки влияет на точность.": {
+    "en": "After this chapter, you'll understand why estimates vary from sample to sample and how sample size affects accuracy.",
+    "uz": "Ushbu bo'limdan so'ng siz nega hisob-kitoblar namunadan namunaga o'zgarishini va namuna hajmi aniqlikka qanday ta'sir qilishini tushunasiz."
+  },
+  "После главы ты сможешь выбрать метод построения интервала и объяснить, что он говорит о неизвестном параметре.": {
+    "en": "After the chapter, you will be able to choose a method for constructing an interval and explain what it says about the unknown parameter.",
+    "uz": "Bo'limdan so'ng siz intervalni qurish usulini tanlashingiz va noma'lum parametr haqida nima deyilganini tushuntirishingiz mumkin."
+  },
+  "После главы ты сможешь выбрать подходящий график и описать центр, разброс и необычные значения в наборе данных.": {
+    "en": "After the chapter, you will be able to select an appropriate plot and describe the center, spread, and unusual values in a data set.",
+    "uz": "Bo'limdan so'ng siz tegishli syujetni tanlashingiz va ma'lumotlar to'plamidagi markazni, tarqalishni va noodatiy qiymatlarni tavsiflashingiz mumkin bo'ladi."
+  },
+  "После главы ты сможешь выбрать способ сравнения для независимых групп и парных наблюдений.": {
+    "en": "After the chapter, you will be able to choose how to compare for independent groups and paired observations.",
+    "uz": "Bo'limdan so'ng siz mustaqil guruhlar va juftlashgan kuzatishlar uchun qanday solishtirishni tanlashingiz mumkin bo'ladi."
+  },
+  "После главы ты сможешь записать события и рассчитать вероятность простых и условных случаев.": {
+    "en": "After the chapter, you will be able to record events and calculate the probability of simple and conditional cases.",
+    "uz": "Bo'limdan so'ng siz voqealarni yozib olishingiz va oddiy va shartli holatlarning ehtimolini hisoblashingiz mumkin."
+  },
+  "После главы ты сможешь описывать число событий распределением и находить ожидаемый результат.": {
+    "en": "After the chapter, you will be able to describe the number of events by distribution and find the expected result.",
+    "uz": "Bo'limdan so'ng siz tarqatish bo'yicha voqealar sonini tasvirlab bera olasiz va kutilgan natijani topasiz."
+  },
+  "После главы ты сможешь отличить выборку от совокупности и понять, какие данные нужны для вопроса исследования.": {
+    "en": "After the chapter, you will be able to distinguish a sample from a population and understand what data is needed for a research question.",
+    "uz": "Bobdan so'ng siz namunani populyatsiyadan ajrata olasiz va tadqiqot savoli uchun qanday ma'lumotlar kerakligini tushunasiz."
+  },
+  "После главы ты сможешь оценивать вероятности на интервалах и проверять, подходит ли нормальная модель.": {
+    "en": "After the chapter, you will be able to estimate probabilities on intervals and check whether the normal model fits.",
+    "uz": "Bo'limdan so'ng siz oraliqlar bo'yicha ehtimolliklarni baholashingiz va oddiy modelning mos kelishini tekshirishingiz mumkin."
+  },
+  "После главы ты сможешь поставить вопрос о различии нескольких средних и понять результат ANOVA.": {
+    "en": "After the chapter, you will be able to ask the difference between several means and understand the result of ANOVA.",
+    "uz": "Bo'limdan so'ng siz bir nechta vositalar orasidagi farqni so'rashingiz va ANOVA natijasini tushunishingiz mumkin."
+  },
+  "После главы ты сможешь построить простую модель связи и проверить, насколько осторожным должен быть прогноз.": {
+    "en": "After the chapter, you will be able to build a simple communication model and check how conservative the forecast should be.",
+    "uz": "Bo'limdan so'ng siz oddiy aloqa modelini qurishingiz va prognoz qanchalik konservativ bo'lishi kerakligini tekshirishingiz mumkin."
+  },
+  "После главы ты сможешь сравнивать частоты категорий и проверять связь между двумя категориальными признаками.": {
+    "en": "After the chapter, you will be able to compare category frequencies and check the relationship between two categorical features.",
+    "uz": "Bo'limdan so'ng siz kategoriya chastotalarini solishtirishingiz va ikkita kategorik xususiyat o'rtasidagi munosabatni tekshirishingiz mumkin."
+  },
+  "После главы ты сможешь сформулировать гипотезы, прочитать p-value и осторожно интерпретировать результат теста.": {
+    "en": "After the chapter, you will be able to formulate hypotheses, read p-values, and carefully interpret test results.",
+    "uz": "Bo'limdan so'ng siz gipotezalarni shakllantirishingiz, p-qiymatlarini o'qishingiz va test natijalarini diqqat bilan sharhlay olasiz."
+  },
+  "После главы ты сможешь читать коэффициенты модели с несколькими факторами и замечать её слабые места.": {
+    "en": "After the chapter, you will be able to read the coefficients of a multifactor model and notice its weaknesses.",
+    "uz": "Bo'limdan so'ng siz ko'p faktorli modelning koeffitsientlarini o'qishingiz va uning zaif tomonlarini ko'rishingiz mumkin."
+  },
+  "После общего теста выясняем, какие именно группы различаются.": {
+    "en": "After the general test, we find out which groups differ.",
+    "uz": "Umumiy testdan so'ng biz qaysi guruhlar farqlanishini bilib olamiz."
+  },
+  "После регистрации администратор рассмотрит заявку ментора. Пока можно пользоваться аккаунтом студента.": {
+    "en": "After registration, the administrator will review the mentor's application. For now, you can use your student account.",
+    "uz": "Ro'yxatdan o'tgandan so'ng, administrator mentorning arizasini ko'rib chiqadi. Hozircha siz talaba hisobingizdan foydalanishingiz mumkin."
+  },
+  "Посмотреть профиль": {
+    "en": "View profile",
+    "uz": "Profilni ko'rish"
+  },
+  "Посмотреть рейтинг": {
+    "en": "View rating",
+    "uz": "Reytingni ko'rish"
+  },
+  "Посмотреть ссылку": {
+    "en": "View link",
+    "uz": "Havolani ko'rish"
+  },
+  "Почему одного среднего недостаточно.": {
+    "en": "Why average is not enough.",
+    "uz": "Nima uchun o'rtacha etarli emas."
+  },
+  "Почему результаты разных выборок отличаются и как работает центральная предельная теорема.": {
+    "en": "Why the results of different samples differ and how the central limit theorem works.",
+    "uz": "Nima uchun turli xil namunalarning natijalari farqlanadi va markaziy chegara teoremasi qanday ishlaydi."
+  },
+  "Пошаговый отбор": {
+    "en": "Step by step selection",
+    "uz": "Bosqichma-bosqich tanlash"
+  },
+  "Правила подсчёта исходов": {
+    "en": "Rules for counting outcomes",
+    "uz": "Natijalarni hisoblash qoidalari"
+  },
+  "Правило сложения": {
+    "en": "Addition rule",
+    "uz": "Qo'shish qoidasi"
+  },
+  "Предмет": {
+    "en": "Item",
+    "uz": "Element"
+  },
+  "ПРЕДМЕТ": {
+    "en": "SUBJECT",
+    "uz": "MAVZU"
+  },
+  "Предмет и срок": {
+    "en": "Subject and term",
+    "uz": "Mavzu va muddat"
+  },
+  "Предмет не найден": {
+    "en": "Item not found",
+    "uz": "Element topilmadi"
+  },
+  "Предметы": {
+    "en": "Items",
+    "uz": "Elementlar"
+  },
+  "Предпосылки модели": {
+    "en": "Model Prerequisites",
+    "uz": "Model talablari"
+  },
+  "Представляем, как меняется статистика при повторном отборе выборок одинакового размера.": {
+    "en": "Let's imagine how statistics change when samples of the same size are re-selected.",
+    "uz": "Keling, bir xil o'lchamdagi namunalar qayta tanlanganda statistika qanday o'zgarishini tasavvur qilaylik."
+  },
+  "Предыдущая заявка не была одобрена. Можно отправить новую.": {
+    "en": "The previous application was not approved. You can send a new one.",
+    "uz": "Oldingi ariza tasdiqlanmagan. Siz yangisini yuborishingiz mumkin."
+  },
+  "Предыдущая страница": {
+    "en": "Previous page",
+    "uz": "Oldingi sahifa"
+  },
+  "Презентации": {
+    "en": "Presentations",
+    "uz": "Taqdimotlar"
+  },
+  "Преподаватель": {
+    "en": "Teacher",
+    "uz": "O'qituvchi"
+  },
+  "При достаточном размере выборки распределение средних приближается к нормальному.": {
+    "en": "With a sufficient sample size, the distribution of means approaches normal.",
+    "uz": "Etarli namuna hajmi bilan vositalarning taqsimlanishi normal holatga yaqinlashadi."
+  },
+  "При подходящих условиях нормальная модель упрощает расчёты для числа успехов.": {
+    "en": "Under suitable conditions, the normal model simplifies the calculations for the number of successes.",
+    "uz": "Tegishli sharoitlarda oddiy model muvaffaqiyatlar soni bo'yicha hisob-kitoblarni soddalashtiradi."
+  },
+  "Приближение биномиального распределения": {
+    "en": "Approximation of the binomial distribution",
+    "uz": "Binomiy taqsimotning yaqinlashishi"
+  },
+  "Принять": {
+    "en": "Accept",
+    "uz": "Qabul qiling"
+  },
+  "Проверить ответ": {
+    "en": "Check answer",
+    "uz": "Javobni tekshiring"
+  },
+  "Проверка гипотез": {
+    "en": "Testing hypotheses",
+    "uz": "Gipotezalarni tekshirish"
+  },
+  "Проверка нормальности": {
+    "en": "Normality check",
+    "uz": "Oddiylikni tekshirish"
+  },
+  "Проверь дату, длительность, тему и ссылку Zoom.": {
+    "en": "Check the date, duration, topic and Zoom link.",
+    "uz": "Sana, davomiylik, mavzu va Zoom havolasini tekshiring."
+  },
+  "Проверь описание, названия, год и ссылки. Для ссылок нужен адрес https://.": {
+    "en": "Check the description, titles, year and links. Links require https:// address.",
+    "uz": "Tavsif, sarlavhalar, yil va havolalarni tekshiring. Havolalar https:// manzilini talab qiladi."
+  },
+  "Проверь поля и файл: нужен PDF до 50 МБ, обложка PNG или JPEG.": {
+    "en": "Check the fields and file: you need a PDF up to 50 MB, a PNG or JPEG cover.",
+    "uz": "Maydonlarni va faylni tekshiring: sizga 50 MB gacha bo'lgan PDF, PNG yoki JPEG muqova kerak."
+  },
+  "Проверь себя": {
+    "en": "Test yourself",
+    "uz": "O'zingizni sinab ko'ring"
+  },
+  "Проверяем вход…": {
+    "en": "Checking the entrance...",
+    "uz": "Kirish tekshirilmoqda..."
+  },
+  "Проверяем источник, формулировку вопроса и ограничения данных перед выводом.": {
+    "en": "We check the source, the wording of the question, and the limitations of the data before making a conclusion.",
+    "uz": "Xulosa qilishdan oldin manbani, savolning matnini va ma'lumotlarning cheklovlarini tekshiramiz."
+  },
+  "Проверяем предположение о доле по большой выборке.": {
+    "en": "We check the assumption about the share using a large sample.",
+    "uz": "Biz katta namuna yordamida ulush haqidagi taxminni tekshiramiz."
+  },
+  "Проверяем предположение о среднем при подходящих условиях для z-статистики.": {
+    "en": "We test the mean assumption under appropriate conditions for the z-statistic.",
+    "uz": "Biz o'rtacha taxminni z-statistika uchun tegishli sharoitlarda sinab ko'ramiz."
+  },
+  "Проверяем связь между двумя категориальными признаками.": {
+    "en": "We check the relationship between two categorical features.",
+    "uz": "Biz ikkita kategorik xususiyat o'rtasidagi munosabatni tekshiramiz."
+  },
+  "Проверяем среднее при неизвестном стандартном отклонении совокупности.": {
+    "en": "We check the mean when the standard deviation of the population is unknown.",
+    "uz": "Biz aholining standart og'ishi noma'lum bo'lganda o'rtachani tekshiramiz."
+  },
+  "Проверяем условия, от которых зависит надёжность выводов регрессии.": {
+    "en": "We check the conditions on which the reliability of regression conclusions depends.",
+    "uz": "Biz regressiya xulosalarining ishonchliligi bog'liq bo'lgan shartlarni tekshiramiz."
+  },
+  "Проверяем, есть ли различия средних среди нескольких групп.": {
+    "en": "We check whether there are differences in means among several groups.",
+    "uz": "Biz bir nechta guruhlar o'rtasida vositalarda farq bor-yo'qligini tekshiramiz."
+  },
+  "Проверяем, меняет ли одно событие вероятность другого, и применяем правило умножения.": {
+    "en": "We check whether one event changes the probability of another, and apply the multiplication rule.",
+    "uz": "Biz bir hodisa ikkinchisining ehtimolligini o'zgartiradimi yoki yo'qligini tekshiramiz va ko'paytirish qoidasini qo'llaymiz."
+  },
+  "Проверяем, объясняет ли набор факторов часть изменчивости результата.": {
+    "en": "We check whether a set of factors explains part of the variability in the result.",
+    "uz": "Biz omillar to'plami natijadagi o'zgaruvchanlikning bir qismini tushuntiradimi yoki yo'qligini tekshiramiz."
+  },
+  "Прогноз по модели": {
+    "en": "Model forecast",
+    "uz": "Model prognozi"
+  },
+  "Прогресс цели {0}": {
+    "en": "Goal progress {0}",
+    "uz": "Maqsadning borishi {0}"
+  },
+  "Продлить:": {
+    "en": "Renew:",
+    "uz": "Yangilash:"
+  },
+  "Продолжи работу в PeerUp.": {
+    "en": "Continue working in PeerUp.",
+    "uz": "PeerUp'da ishlashni davom eting."
+  },
+  "Продумываем факторы, группы и случайное распределение до сбора данных.": {
+    "en": "We think about factors, groups and random assignment before collecting data.",
+    "uz": "Ma'lumot to'plashdan oldin biz omillar, guruhlar va tasodifiy tayinlash haqida o'ylaymiz."
+  },
+  "Простая линейная регрессия": {
+    "en": "Simple Linear Regression",
+    "uz": "Oddiy chiziqli regressiya"
+  },
+  "Противоположное событие": {
+    "en": "Opposite event",
+    "uz": "Qarama-qarshi hodisa"
+  },
+  "Профиль": {
+    "en": "Profile",
+    "uz": "Profil"
+  },
+  "Профиль ментора": {
+    "en": "Mentor profile",
+    "uz": "Mentor profili"
+  },
+  "Профиль ментора сохранён.": {
+    "en": "The mentor's profile has been saved.",
+    "uz": "Murabbiyning profili saqlandi."
+  },
+  "Профиль сохранён.": {
+    "en": "Profile saved.",
+    "uz": "Profil saqlandi."
+  },
+  "Проходим путь от графика и модели до проверки условий и интерпретации.": {
+    "en": "We go from the graph and model to checking conditions and interpretation.",
+    "uz": "Biz grafik va modeldan shartlarni tekshirish va sharhlashga o'tamiz."
+  },
+  "Процентили и квартиль показывают, где наблюдение находится относительно остальных.": {
+    "en": "Percentiles and quartiles show where an observation ranks relative to the rest.",
+    "uz": "Foizlar va kvartillar kuzatuv qolganlarga nisbatan qayerda joylashganligini ko'rsatadi."
+  },
+  "Прочитать все": {
+    "en": "Read all",
+    "uz": "Hammasini o'qing"
+  },
+  "Публичный профиль ментора": {
+    "en": "Mentor's public profile",
+    "uz": "Mentorning ochiq profili"
+  },
+  "Пять студентов решали задачу 2, 3, 3, 4 и 18 минут. Среднее время: (2 + 3 + 3 + 4 + 18) ÷ 5 = 6 минут. Медиана — число в середине упорядоченного ряда: 3 минуты. Значение 18 повышает среднее, но не меняет медиану.": {
+    "en": "Five students solved the problem for 2, 3, 3, 4 and 18 minutes. Average time: (2 + 3 + 3 + 4 + 18) ÷ 5 = 6 minutes. Median is the number in the middle of an ordered series: 3 minutes. A value of 18 raises the mean but does not change the median.",
+    "uz": "Beshta talaba 2, 3, 3, 4 va 18 daqiqa davomida masalani yechishdi. O'rtacha vaqt: (2 + 3 + 3 + 4 + 18) ÷ 5 = 6 daqiqa. Median - tartiblangan seriyaning o'rtasida joylashgan raqam: 3 daqiqa. 18 qiymati o'rtachani oshiradi, lekin medianani o'zgartirmaydi."
+  },
+  "РАБОТА": {
+    "en": "WORK",
+    "uz": "ISH"
+  },
+  "Равномерное распределение": {
+    "en": "Uniform distribution",
+    "uz": "Yagona taqsimlash"
+  },
+  "Разбираем разницу между «A или B» и «A и B».": {
+    "en": "Let's look at the difference between \"A or B\" and \"A and B\".",
+    "uz": "Keling, \"A yoki B\" va \"A va B\" o'rtasidagi farqni ko'rib chiqaylik."
+  },
+  "Разброс данных": {
+    "en": "Data scatter",
+    "uz": "Ma'lumotlarning tarqalishi"
+  },
+  "Развить навыки": {
+    "en": "Develop skills",
+    "uz": "Ko'nikmalarni rivojlantirish"
+  },
+  "Раздел не найден": {
+    "en": "Section not found",
+    "uz": "Bo'lim topilmadi"
+  },
+  "Различаем генеральную совокупность, выборку, параметр и статистику выборки.": {
+    "en": "We distinguish between a population, a sample, a parameter, and a sample statistic.",
+    "uz": "Biz populyatsiya, namuna, parametr va namunaviy statistikani ajratamiz."
+  },
+  "Размах, дисперсия и стандартное отклонение показывают, насколько значения отличаются друг от друга.": {
+    "en": "Range, variance, and standard deviation show how different values ​​are from each other.",
+    "uz": "Diapazon, dispersiya va standart og'ish qiymatlarning bir-biridan qanchalik farq qilishini ko'rsatadi."
+  },
+  "Размер двух выборок": {
+    "en": "Two sample size",
+    "uz": "Ikki namuna o'lchami"
+  },
+  "Разобрать то, что пока даётся трудно": {
+    "en": "Understanding what is still difficult",
+    "uz": "Nimani tushunish hali ham qiyin"
+  },
+  "Ранее отправленные заявки (": {
+    "en": "Previously submitted applications (",
+    "uz": "Ilgari topshirilgan arizalar ("
+  },
+  "Расписание": {
+    "en": "Schedule",
+    "uz": "Jadval"
+  },
+  "Распределение данных": {
+    "en": "Data distribution",
+    "uz": "Ma'lumotlarni taqsimlash"
+  },
+  "Распределение Пуассона": {
+    "en": "Poisson distribution",
+    "uz": "Puasson taqsimoti"
+  },
+  "Распределения для счётных исходов: ожидание, биномиальная модель и другие случаи.": {
+    "en": "Distributions for counting outcomes: expectation, binomial model and other cases.",
+    "uz": "Natijalarni hisoblash uchun taqsimotlar: kutish, binomial model va boshqa holatlar."
+  },
+  "Расскажите, какие темы объясняете и как помогаете студентам": {
+    "en": "Tell us what topics you explain and how you help students",
+    "uz": "Qaysi mavzularni tushuntirayotganingizni va talabalarga qanday yordam berayotganingizni bizga ayting"
+  },
+  "Рассмотреть": {
+    "en": "Consider",
+    "uz": "O'ylab ko'ring"
+  },
+  "Рейтинг менторов": {
+    "en": "Mentor rating",
+    "uz": "Mentor reytingi"
+  },
+  "Решение по заявке сразу появится у студента в уведомлениях. Оплата и Zoom-ссылка пока не подключены.": {
+    "en": "The decision on the application will immediately appear in the student’s notifications. Payment and Zoom link are not connected yet.",
+    "uz": "Ariza bo'yicha qaror darhol talabaning bildirishnomalarida paydo bo'ladi. Toʻlov va Zoom havolasi hali ulanmagan."
+  },
+  "Роль": {
+    "en": "Role",
+    "uz": "Rol"
+  },
+  "Роль обновлена.": {
+    "en": "The role has been updated.",
+    "uz": "Rol yangilandi."
+  },
+  "С.": {
+    "en": "S.",
+    "uz": "S."
+  },
+  "свободно": {
+    "en": "free",
+    "uz": "bepul"
+  },
+  "Свободно": {
+    "en": "Free",
+    "uz": "Bepul"
+  },
+  "Своё название": {
+    "en": "Your name",
+    "uz": "Sizning ismingiz"
+  },
+  "Связь двух переменных": {
+    "en": "Relationship between two variables",
+    "uz": "Ikki o'zgaruvchi o'rtasidagi munosabat"
+  },
+  "Сервер не смог выполнить запрос ({0}).": {
+    "en": "The server was unable to complete the request ({0}).",
+    "uz": "Server so‘rovni bajara olmadi ({0})."
+  },
+  "Сертификат": {
+    "en": "Certificate",
+    "uz": "Sertifikat"
+  },
+  "Сертификаты": {
+    "en": "Certificates",
+    "uz": "Sertifikatlar"
+  },
+  "Скрыта": {
+    "en": "Hidden",
+    "uz": "Yashirin"
+  },
+  "Скрыть": {
+    "en": "Hide",
+    "uz": "Yashirish"
+  },
+  "Следим за ожидаемыми частотами и условиями применения теста.": {
+    "en": "We monitor the expected frequencies and conditions for using the test.",
+    "uz": "Biz kutilgan chastotalar va testdan foydalanish shartlarini kuzatib boramiz."
+  },
+  "Следующая страница": {
+    "en": "Next page",
+    "uz": "Keyingi sahifa"
+  },
+  "СЛЕДУЮЩАЯ ТЕМА": {
+    "en": "NEXT TOPIC",
+    "uz": "KEYINGI MAVZU"
+  },
+  "Следующая тема:": {
+    "en": "Next topic:",
+    "uz": "Keyingi mavzu:"
+  },
+  "Слот открыт. Если на это время уже была очередь, первый студент записан автоматически.": {
+    "en": "The slot is open. If there was already a queue at this time, the first student is enrolled automatically.",
+    "uz": "Slot ochiq. Agar bu vaqtda navbat mavjud bo'lsa, birinchi talaba avtomatik ravishda ro'yxatga olinadi."
+  },
+  "Слот продлён до {0} минут.": {
+    "en": "The slot has been extended to {0} minutes.",
+    "uz": "Slot {0} daqiqaga uzaytirildi."
+  },
+  "Слот убран.": {
+    "en": "The slot has been removed.",
+    "uz": "Slot olib tashlandi."
+  },
+  "Слоты ментора": {
+    "en": "Mentor slots",
+    "uz": "Mentor slotlari"
+  },
+  "Случайная выборка": {
+    "en": "Random sample",
+    "uz": "Tasodifiy namuna"
+  },
+  "Случайный отбор помогает уменьшить систематическую ошибку при сборе данных.": {
+    "en": "Random sampling helps reduce bias in data collection.",
+    "uz": "Tasodifiy tanlab olish ma'lumotlar to'plashda noto'g'rilikni kamaytirishga yordam beradi."
+  },
+  "Смешанные модели": {
+    "en": "Mixed models",
+    "uz": "Aralash modellar"
+  },
+  "Смотрим на форму данных и графики перед применением нормальной модели.": {
+    "en": "We look at the shape of the data and graphs before applying the normal model.",
+    "uz": "Oddiy modelni qo'llashdan oldin biz ma'lumotlar va grafiklarning shakliga qaraymiz."
+  },
+  "Сначала выбери ментора и тему.": {
+    "en": "First, choose a mentor and a topic.",
+    "uz": "Birinchidan, murabbiy va mavzuni tanlang."
+  },
+  "Сначала проверь подписи осей и единицы измерения. Гистограмма показывает, как часто значения попадают в интервалы. Изменение во времени удобнее читать по линии, а распределение — по гистограмме.": {
+    "en": "First check the axis labels and units of measurement. The histogram shows how often values ​​fall within intervals. It is more convenient to read the change over time using a line, and the distribution using a histogram.",
+    "uz": "Avval eksa yorliqlari va o'lchov birliklarini tekshiring. Gistogramma qiymatlar qanchalik tez-tez intervalgacha tushishini ko'rsatadi. Vaqt bo'yicha o'zgarishlarni chiziq yordamida, taqsimotni esa gistogramma yordamida o'qish qulayroqdir."
+  },
+  "Снять выбор главы": {
+    "en": "Deselect chapter",
+    "uz": "Bobni tanlashni bekor qiling"
+  },
+  "События и вероятность": {
+    "en": "Events and probability",
+    "uz": "Hodisalar va ehtimollik"
+  },
+  "События, правила вычисления вероятностей и случайная выборка.": {
+    "en": "Events, rules for calculating probabilities and random sampling.",
+    "uz": "Hodisalar, ehtimolliklarni hisoblash qoidalari va tasodifiy tanlab olish."
+  },
+  "Согласиться": {
+    "en": "Agree",
+    "uz": "Rozi"
+  },
+  "Содержание": {
+    "en": "Contents",
+    "uz": "Tarkib"
+  },
+  "Создаём…": {
+    "en": "We create...",
+    "uz": "Biz yaratamiz ..."
+  },
+  "Создать аккаунт": {
+    "en": "Create an account",
+    "uz": "Hisob yaratish"
+  },
+  "Создать первую цель": {
+    "en": "Create first goal",
+    "uz": "Birinchi maqsadni yarating"
+  },
+  "Создать план": {
+    "en": "Create a plan",
+    "uz": "Reja tuzing"
+  },
+  "СООБЩЕНИЯ": {
+    "en": "MESSAGES",
+    "uz": "XABARLAR"
+  },
+  "СООБЩЕСТВО": {
+    "en": "COMMUNITY",
+    "uz": "JAMOAT"
+  },
+  "Сопоставляем отклонение с масштабом данных и формой распределения.": {
+    "en": "We compare the deviation with the scale of the data and the shape of the distribution.",
+    "uz": "Biz og'ishni ma'lumotlar miqyosi va taqsimot shakli bilan taqqoslaymiz."
+  },
+  "Сохранить имя": {
+    "en": "Save name",
+    "uz": "Ismni saqlang"
+  },
+  "Сохранить отзыв": {
+    "en": "Save review",
+    "uz": "Sharhni saqlash"
+  },
+  "Сохранить профиль": {
+    "en": "Save profile",
+    "uz": "Profilni saqlash"
+  },
+  "Сохранить ссылку": {
+    "en": "Save link",
+    "uz": "Havolani saqlash"
+  },
+  "Сохраняем…": {
+    "en": "Let's save...",
+    "uz": "Saqlaylik..."
+  },
+  "Способ отбора наблюдений влияет на то, каким выводам можно доверять.": {
+    "en": "The way observations are selected influences which conclusions can be trusted.",
+    "uz": "Kuzatishlarning tanlangan usuli qanday xulosalarga ishonish mumkinligiga ta'sir qiladi."
+  },
+  "Сравнение вложенных моделей": {
+    "en": "Comparing Nested Models",
+    "uz": "Ichki modellarni solishtirish"
+  },
+  "Сравнение двух выборок": {
+    "en": "Comparison of two samples",
+    "uz": "Ikki namunani taqqoslash"
+  },
+  "Сравнение дисперсий": {
+    "en": "Comparison of Variances",
+    "uz": "Farqlarni solishtirish"
+  },
+  "Сравнение средних сразу нескольких групп и основы дизайна исследования.": {
+    "en": "Comparison of means of several groups at once and the basis of study design.",
+    "uz": "Bir vaqtning o'zida bir nechta guruhlarning vositalarini taqqoslash va o'rganishni loyihalash asoslari."
+  },
+  "Сравнение средних, долей и связанных наблюдений.": {
+    "en": "Comparison of means, proportions, and related observations.",
+    "uz": "Vositalar, nisbatlar va tegishli kuzatuvlarni solishtirish."
+  },
+  "Сравниваем доли события в двух группах.": {
+    "en": "We compare the shares of the event in two groups.",
+    "uz": "Ikki guruhdagi tadbir aktsiyalarini solishtiramiz."
+  },
+  "Сравниваем наблюдаемые данные с тем, чего ожидали бы при нулевой гипотезе.": {
+    "en": "We compare the observed data with what would be expected under the null hypothesis.",
+    "uz": "Biz kuzatilgan ma'lumotlarni nol gipoteza ostida kutilgan narsalar bilan solishtiramiz."
+  },
+  "Сравниваем наблюдаемые и ожидаемые частоты категорий.": {
+    "en": "We compare observed and expected category frequencies.",
+    "uz": "Biz kuzatilgan va kutilgan toifa chastotalarini solishtiramiz."
+  },
+  "Сравниваем средние в группах, сформированных независимо.": {
+    "en": "We compare the averages in groups formed independently.",
+    "uz": "Mustaqil ravishda tuzilgan guruhlardagi o'rtacha ko'rsatkichlarni solishtiramiz."
+  },
+  "Средневзвешенное по вероятностям описывает долгосрочный средний результат.": {
+    "en": "The probability-weighted average describes the long-term average outcome.",
+    "uz": "Ehtimollik bilan o'lchangan o'rtacha uzoq muddatli o'rtacha natijani tavsiflaydi."
+  },
+  "Среднее 10; медиана 2": {
+    "en": "Average 10; median 2",
+    "uz": "Oʻrtacha 10; median 2"
+  },
+  "Среднее 2; медиана 3,6": {
+    "en": "Average 2; median 3.6",
+    "uz": "O'rtacha 2; median 3.6"
+  },
+  "Среднее 3,6; медиана 2": {
+    "en": "Average 3.6; median 2",
+    "uz": "O‘rtacha 3,6; median 2"
+  },
+  "Среднее выборки и ЦПТ": {
+    "en": "Sample average and CPT",
+    "uz": "O'rtacha namuna va CPT"
+  },
+  "Среднее и медиана: в чём разница?": {
+    "en": "Mean and median: what's the difference?",
+    "uz": "O'rtacha va median: farq nima?"
+  },
+  "Среднее, медиана и мода": {
+    "en": "Mean, median and mode",
+    "uz": "O'rtacha, median va rejim"
+  },
+  "Срок": {
+    "en": "Deadline",
+    "uz": "Muddati"
+  },
+  "Ссылка должна начинаться с https://": {
+    "en": "The link must start with https://",
+    "uz": "Havola https:// bilan boshlanishi kerak"
+  },
+  "Ссылка на подтверждение": {
+    "en": "Confirmation link",
+    "uz": "Tasdiqlash havolasi"
+  },
+  "Ссылка на Zoom": {
+    "en": "Zoom link",
+    "uz": "Kattalashtirish havolasi"
+  },
+  "Ссылка Zoom отправлена студенту.": {
+    "en": "The Zoom link has been sent to the student.",
+    "uz": "Zoom havolasi talabaga yuborildi."
+  },
+  "статистика": {
+    "en": "statistics",
+    "uz": "statistika"
+  },
+  "Статистика": {
+    "en": "Statistics",
+    "uz": "Statistika"
+  },
+  "Статистика помогает собирать данные, находить в них закономерности и делать выводы с учётом неопределённости.": {
+    "en": "Statistics helps us collect data, find patterns in it, and draw conclusions given uncertainty.",
+    "uz": "Statistika bizga ma'lumotlarni to'plash, undagi naqshlarni topish va noaniqlik sharoitida xulosalar chiqarishga yordam beradi."
+  },
+  "Стать ментором": {
+    "en": "Become a mentor",
+    "uz": "Murabbiyga aylaning"
+  },
+  "Страница {0} книги {1}": {
+    "en": "Page {0} of book {1}",
+    "uz": "{1}-kitobning {0}-sahifasi"
+  },
+  "Строим интервал для среднего при условиях, позволяющих использовать нормальную статистику.": {
+    "en": "We construct an interval for the average under conditions that allow us to use normal statistics.",
+    "uz": "Oddiy statistik ma'lumotlardan foydalanishga imkon beradigan sharoitlarda o'rtacha uchun intervalni tuzamiz."
+  },
+  "Студент": {
+    "en": "Student",
+    "uz": "Talaba"
+  },
+  "Студент записан": {
+    "en": "Student registered",
+    "uz": "Talaba ro'yxatdan o'tgan"
+  },
+  "Суперадмин": {
+    "en": "Superadmin",
+    "uz": "Superadmin"
+  },
+  "Считаем успехи при отборе без возвращения из конечной группы.": {
+    "en": "We count successes in selection without returning from the final group.",
+    "uz": "Biz tanlovdagi muvaffaqiyatlarni yakuniy guruhdan qaytmasdan hisoblaymiz."
+  },
+  "Таблица вероятностей показывает, насколько вероятно каждое значение.": {
+    "en": "The probability table shows how likely each value is.",
+    "uz": "Ehtimollar jadvali har bir qiymatning qanchalik ehtimoli borligini ko'rsatadi."
+  },
+  "Таблица одного признака": {
+    "en": "Table of one characteristic",
+    "uz": "Bir xarakteristikaning jadvali"
+  },
+  "Таблица сопряжённости": {
+    "en": "Conjugation table",
+    "uz": "Konjugatsiya jadvali"
+  },
+  "Таблицы категорий и критерии хи-квадрат.": {
+    "en": "Category tables and chi-square tests.",
+    "uz": "Kategoriyalar jadvallari va chi-kvadrat testlari."
+  },
+  "Таблицы, графики, среднее, разброс и необычные значения.": {
+    "en": "Tables, graphs, average, scatter and unusual values.",
+    "uz": "Jadvallar, grafiklar, o'rtacha, tarqoq va noodatiy qiymatlar."
+  },
+  "тем": {
+    "en": "those",
+    "uz": "bular"
+  },
+  "Тема": {
+    "en": "Subject",
+    "uz": "Mavzu"
+  },
+  "Тема {0} изучена": {
+    "en": "Topic {0} explored",
+    "uz": "{0}-mavzu oʻrganildi"
+  },
+  "Тема книги": {
+    "en": "Theme of the book",
+    "uz": "Kitob mavzusi"
+  },
+  "Тема не найдена": {
+    "en": "Topic not found",
+    "uz": "Mavzu topilmadi"
+  },
+  "Тема не найдена.": {
+    "en": "Topic not found.",
+    "uz": "Mavzu topilmadi."
+  },
+  "Темы для плана": {
+    "en": "Topics for the plan",
+    "uz": "Reja uchun mavzular"
+  },
+  "Тест для дисперсии": {
+    "en": "Test for variance",
+    "uz": "Farqlanish uchun test"
+  },
+  "Тест для доли": {
+    "en": "Test for share",
+    "uz": "Ulashish uchun sinov"
+  },
+  "Тест для среднего: t": {
+    "en": "Test for average: t",
+    "uz": "O'rtacha uchun test: t"
+  },
+  "Тест для среднего: z": {
+    "en": "Test for average: z",
+    "uz": "O'rtacha test: z"
+  },
+  "Типичные ловушки регрессии": {
+    "en": "Common Regression Pitfalls",
+    "uz": "Umumiy regressiya tuzoqlari"
+  },
+  "Типы данных": {
+    "en": "Data Types",
+    "uz": "Ma'lumotlar turlari"
+  },
+  "У какой группы разброс больше?": {
+    "en": "Which group has more variation?",
+    "uz": "Qaysi guruhda ko'proq farq bor?"
+  },
+  "Убрать слот": {
+    "en": "Remove slot",
+    "uz": "Slotni olib tashlang"
+  },
+  "Уведомлений пока нет": {
+    "en": "No notifications yet",
+    "uz": "Hozircha bildirishnomalar yo‘q"
+  },
+  "Уведомления": {
+    "en": "Notifications",
+    "uz": "Bildirishnomalar"
+  },
+  "Уведомления: {0} непрочитанных": {
+    "en": "Notifications: {0} unread",
+    "uz": "Bildirishnomalar: {0} ta oʻqilmagan"
+  },
+  "Увеличить масштаб": {
+    "en": "Zoom in",
+    "uz": "Kattalashtirish"
+  },
+  "Удалить {0} {1}": {
+    "en": "Delete {0} {1}",
+    "uz": "Oʻchirish: {0} {1}"
+  },
+  "Уже есть аккаунт? Войти": {
+    "en": "Already have an account? Login",
+    "uz": "Hisobingiz bormi? Kirish"
+  },
+  "Укажи точное время и длительность. Если такой слот освободится или ментор откроет его, первый в очереди запишется автоматически.": {
+    "en": "Indicate the exact time and duration. If such a slot becomes available or a mentor opens it, the first in line will sign up automatically.",
+    "uz": "Aniq vaqt va muddatni ko'rsating. Agar bunday slot mavjud bo'lsa yoki uni murabbiy ochsa, birinchi navbatda avtomatik ravishda ro'yxatdan o'tadi."
+  },
+  "Укажи формулу, задачу или шаг решения": {
+    "en": "Specify a formula, problem or solution step",
+    "uz": "Formula, muammo yoki yechim bosqichini belgilang"
+  },
+  "Уменьшить масштаб": {
+    "en": "Zoom out",
+    "uz": "Kichraytirish"
+  },
+  "УПРАВЛЕНИЕ PEERUP": {
+    "en": "PEERUP MANAGEMENT",
+    "uz": "PEERUP BOSHQARMASI"
+  },
+  "Управлять": {
+    "en": "Manage",
+    "uz": "Boshqarish"
+  },
+  "Урок отменён. Студент получил уведомление.": {
+    "en": "Lesson cancelled. The student received a notification.",
+    "uz": "Dars bekor qilindi. Talaba xabarnoma oldi."
+  },
+  "Урок отмечен как проведённый.": {
+    "en": "The lesson is marked as completed.",
+    "uz": "Dars tugallangan deb belgilanadi."
+  },
+  "Урок отмечен как проведённый. Студент может оставить отзыв.": {
+    "en": "The lesson is marked as completed. The student can leave a review.",
+    "uz": "Dars tugallangan deb belgilanadi. Talaba sharh qoldirishi mumkin."
+  },
+  "Урок отмечен как проведённый. Студент получил уведомление и может оставить отзыв.": {
+    "en": "The lesson is marked as completed. The student has received a notification and can provide feedback.",
+    "uz": "Dars tugallangan deb belgilanadi. Talaba bildirishnoma oldi va fikr bildirishi mumkin."
+  },
+  "Урок проведён": {
+    "en": "Lesson completed",
+    "uz": "Dars yakunlandi"
+  },
+  "Условная вероятность": {
+    "en": "Conditional probability",
+    "uz": "Shartli ehtimollik"
+  },
+  "Учебная цель": {
+    "en": "Learning objective",
+    "uz": "O'quv maqsadi"
+  },
+  "Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.": {
+    "en": "Statistics textbook: collecting and describing data, probability, hypothesis testing and regression. For 1st and 2nd year students.",
+    "uz": "Statistika darsligi: ma'lumotlarni yig'ish va tavsiflash, ehtimollik, gipotezani tekshirish va regressiya. 1 va 2 kurs talabalari uchun."
+  },
+  "Учись в своём темпе.": {
+    "en": "Learn at your own pace.",
+    "uz": "O'z tezligingiz bilan o'rganing."
+  },
+  "Учитываем известный источник различий между наблюдениями.": {
+    "en": "We take into account the known source of differences between observations.",
+    "uz": "Biz kuzatishlar orasidagi farqlarning ma'lum manbasini hisobga olamiz."
+  },
+  "Файл слишком большой: PDF до 50 МБ.": {
+    "en": "File too large: PDF up to 50 MB.",
+    "uz": "Fayl juda katta: PDF 50 MB gacha."
+  },
+  "Формула Байеса": {
+    "en": "Bayes formula",
+    "uz": "Bayes formulasi"
+  },
+  "Формулировка гипотез": {
+    "en": "Formulation of hypotheses",
+    "uz": "Gipotezalarni shakllantirish"
+  },
+  "Хорошая оценка в среднем попадает в цель и не слишком сильно колеблется.": {
+    "en": "A good score is on target on average and doesn't fluctuate too much.",
+    "uz": "Yaxshi ball o'rtacha maqsadga erishiladi va juda ko'p o'zgarmaydi."
+  },
+  "Хочешь помогать студентам с вопросами по статистике?": {
+    "en": "Want to help students with statistics questions?",
+    "uz": "Talabalarga statistik savollar bilan yordam berishni xohlaysizmi?"
+  },
+  "Цвет заголовка": {
+    "en": "Header color",
+    "uz": "Sarlavha rangi"
+  },
+  "Цвет таблицы": {
+    "en": "Table color",
+    "uz": "Jadval rangi"
+  },
+  "Цель в архиве. Верни её в активные, чтобы отмечать темы.": {
+    "en": "The goal is in the archive. Return it to active to mark topics.",
+    "uz": "Maqsad arxivda. Mavzularni belgilash uchun uni faolga qaytaring."
+  },
+  "Цель перенесена в архив.": {
+    "en": "The target has been moved to the archive.",
+    "uz": "Maqsad arxivga ko'chirildi."
+  },
+  "Цель снова активна.": {
+    "en": "The target is active again.",
+    "uz": "Maqsad yana faol."
+  },
+  "Цель создана. План готов.": {
+    "en": "The goal has been created. The plan is ready.",
+    "uz": "Maqsad yaratildi. Reja tayyor."
+  },
+  "Чётко записываем нулевую и альтернативную гипотезы до расчёта теста.": {
+    "en": "We clearly write down the null and alternative hypotheses before calculating the test.",
+    "uz": "Testni hisoblashdan oldin biz nol va muqobil gipotezalarni aniq yozamiz."
+  },
+  "Читать и задавать вопросы": {
+    "en": "Read and ask questions",
+    "uz": "O'qing va savollar bering"
+  },
+  "Читать книгу": {
+    "en": "Read a book",
+    "uz": "Kitob o'qing"
+  },
+  "Что изучает статистика": {
+    "en": "What does statistics study?",
+    "uz": "Statistika nimani o'rganadi?"
+  },
+  "Что изучает статистика, какие бывают данные и как их собирают.": {
+    "en": "What statistics studies, what data there is and how it is collected.",
+    "uz": "Statistika nimani o'rganadi, qanday ma'lumotlar mavjud va ular qanday yig'iladi."
+  },
+  "Что именно оцениваем": {
+    "en": "What exactly are we assessing?",
+    "uz": "Biz aniq nimani baholaymiz?"
+  },
+  "Что непонятно?": {
+    "en": "What is unclear?",
+    "uz": "Nima aniq emas?"
+  },
+  "Что означает p-value": {
+    "en": "What does p-value mean?",
+    "uz": "P-qiymati nimani anglatadi?"
+  },
+  "Что помогает заметить необычное значение?": {
+    "en": "What helps you notice an unusual meaning?",
+    "uz": "G'ayrioddiy ma'noni sezishga nima yordam beradi?"
+  },
+  "Что проверить перед сравнением столбцов?": {
+    "en": "What to check before comparing columns?",
+    "uz": "Ustunlarni solishtirishdan oldin nimani tekshirish kerak?"
+  },
+  "Что такое выборочное распределение": {
+    "en": "What is sampling distribution",
+    "uz": "Namuna taqsimoti nima"
+  },
+  "Что такое описательная статистика?": {
+    "en": "What are descriptive statistics?",
+    "uz": "Ta'riflovchi statistika nima?"
+  },
+  "Что хотите разобрать?": {
+    "en": "What do you want to sort out?",
+    "uz": "Nimani hal qilmoqchisiz?"
+  },
+  "Экзамен по предмету": {
+    "en": "Subject exam",
+    "uz": "Mavzu bo'yicha imtihon"
+  },
+  "Экспоненциальное распределение": {
+    "en": "Exponential distribution",
+    "uz": "Eksponensial taqsimot"
+  },
+  "Эта страница предназначена для другой роли.": {
+    "en": "This page is for a different role.",
+    "uz": "Bu sahifa boshqa rol uchun."
+  },
+  "Это время уже занято или действие недоступно. Обнови расписание.": {
+    "en": "This time is already taken or the action is not available. Update your schedule.",
+    "uz": "Bu vaqt allaqachon olingan yoki amal mavjud emas. Jadvalingizni yangilang."
+  },
+  "Этот адрес уже зарегистрирован или действие недоступно.": {
+    "en": "This address is already registered or the action is not available.",
+    "uz": "Bu manzil allaqachon roʻyxatdan oʻtgan yoki amal mavjud emas."
+  },
+  "Эффект одного фактора может меняться при изменении другого.": {
+    "en": "The effect of one factor may change when another changes.",
+    "uz": "Bir omilning ta'siri boshqasi o'zgarganda o'zgarishi mumkin."
+  },
+  "Я хочу быть": {
+    "en": "I want to be",
+    "uz": "Men bo'lishni xohlayman"
+  },
+  "PDF книги · до 50 МБ": {
+    "en": "PDF books · up to 50 MB",
+    "uz": "PDF kitoblar · 50 MB gacha"
+  },
+  "PDF книги {0}": {
+    "en": "PDF books {0}",
+    "uz": "PDF kitoblar {0}"
+  },
+  "PDF пока недоступен здесь.": {
+    "en": "PDF is not yet available here.",
+    "uz": "PDF hali bu yerda mavjud emas."
+  },
+  "STATISTICS · 12-Е ИЗДАНИЕ": {
+    "en": "STATISTICS 12TH EDITION",
+    "uz": "STATISTIKA 12-NASHRI"
+  },
+  "Zoom-урок": {
+    "en": "Zoom lesson",
+    "uz": "Kattalashtirish darsi"
+  },
+  "Zoom-уроки": {
+    "en": "Zoom lessons",
+    "uz": "Kattalashtirish darslari"
+  }
+}

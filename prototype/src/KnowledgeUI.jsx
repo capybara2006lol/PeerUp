@@ -1,12 +1,12 @@
 import { ArrowLeft, ArrowRight, BookOpen, Chalkboard, ChartBar, PlayCircle } from '@phosphor-icons/react';
 import { booksForSubject, subjects } from './knowledgeCatalog';
+import { formatCount } from './formatCount';
 
 const categories = [
   { id: 'books', title: 'Книги', icon: BookOpen },
   { id: 'presentations', title: 'Презентации', icon: Chalkboard },
   { id: 'videos', title: 'Видео', icon: PlayCircle },
 ];
-const bookCountLabel = count => `${count} ${count % 10 === 1 && count % 100 !== 11 ? 'книга' : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? 'книги' : 'книг'}`;
 
 export function KnowledgePage({ onNavigate, uploadedBooks = [] }) {
   return <main className="knowledge-page">
@@ -14,7 +14,7 @@ export function KnowledgePage({ onNavigate, uploadedBooks = [] }) {
     <div className="knowledge-content"><div className="knowledge-subjects">
       {subjects.map(subject => <button className="knowledge-subject-card" type="button" key={subject.id} onClick={() => onNavigate(`/subjects/${subject.id}`)}>
         <span className="knowledge-subject-icon"><ChartBar size={32} weight="regular"/></span>
-        <span className="knowledge-subject-copy"><small>ПРЕДМЕТ</small><strong>{subject.title}</strong><span>{subject.course}</span><em>{bookCountLabel(booksForSubject(uploadedBooks, subject).length)}</em></span>
+        <span className="knowledge-subject-copy"><small>ПРЕДМЕТ</small><strong>{subject.title}</strong><span>{subject.course}</span><em>{formatCount(booksForSubject(uploadedBooks, subject).length, 'book')}</em></span>
         <ArrowRight className="knowledge-card-arrow" size={22}/>
       </button>)}
     </div></div>
@@ -35,7 +35,7 @@ export function SubjectPage({ subject, onNavigate, uploadedBooks = [] }) {
         const count = category.id === 'books' ? bookCount : 0;
         return <button className="knowledge-material-card" type="button" key={category.id} onClick={() => onNavigate(`/subjects/${subject.id}/${category.id}`)}>
           <span className="knowledge-material-icon"><Icon size={30} weight="regular"/></span>
-          <strong>{category.title}</strong><span>{count ? bookCountLabel(count) : 'Пока нет материалов'}</span>
+          <strong>{category.title}</strong><span>{count ? formatCount(count, 'book') : 'Пока нет материалов'}</span>
           <ArrowRight size={20} className="knowledge-material-arrow"/>
         </button>;
       })}</div>
