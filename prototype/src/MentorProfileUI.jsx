@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Certificate, Medal, Star, Trophy, X } from '@phosphor-icons/react';
 import { loadMentorProfile, saveMentorProfile, saveMentorReview } from './api';
+import { chapters } from './bookCatalog';
 import './mentor-profile.css';
 
 const editableItems = values => values.map(item => ({
@@ -33,6 +34,7 @@ export function MentorProfileEditor({ user, onNavigate, onToast }) {
   const [bio, setBio] = useState('');
   const [achievements, setAchievements] = useState([]);
   const [certificates, setCertificates] = useState([]);
+  const [expertiseChapters, setExpertiseChapters] = useState([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -41,6 +43,7 @@ export function MentorProfileEditor({ user, onNavigate, onToast }) {
       if (!active) return;
       setProfile(data); setBio(data.bio); setAchievements(editableItems(data.achievements));
       setCertificates(editableItems(data.certificates));
+      setExpertiseChapters(data.expertiseChapters || []);
     }).catch(problem => { if (active) setError(problem.message); });
     return () => { active = false; };
   }, [user.id]);
@@ -48,9 +51,10 @@ export function MentorProfileEditor({ user, onNavigate, onToast }) {
   async function submit(event) {
     event.preventDefault(); setError(''); setBusy(true);
     try {
-      const data = await saveMentorProfile({ bio: bio.trim(), achievements: itemPayload(achievements), certificates: itemPayload(certificates) });
+      const data = await saveMentorProfile({ bio: bio.trim(), achievements: itemPayload(achievements), certificates: itemPayload(certificates), expertiseChapters });
       setProfile(data); setBio(data.bio); setAchievements(editableItems(data.achievements));
       setCertificates(editableItems(data.certificates));
+      setExpertiseChapters(data.expertiseChapters || []);
       onToast('Профиль ментора сохранён.');
     } catch (problem) { setError(problem.message); }
     finally { setBusy(false); }
@@ -64,6 +68,7 @@ export function MentorProfileEditor({ user, onNavigate, onToast }) {
       <div className="mentor-editor-rating"><span><Medal size={20}/>{profile.points} баллов · {counted(profile.answersCount, 'ответ', 'ответа', 'ответов')}</span><span><Star size={20}/>{profile.averageRating == null ? 'Нет оценок' : `${profile.averageRating} / 5 · ${counted(profile.reviewCount, 'отзыв', 'отзыва', 'отзывов')}`}</span></div>
       <form onSubmit={submit} className="mentor-edit-form">
         <label>О себе<textarea value={bio} onChange={event => setBio(event.target.value)} maxLength={2000} rows={5} placeholder="Расскажите, какие темы объясняете и как помогаете студентам"/></label>
+        <fieldset className="expertise-choice"><legend>Мои темы статистики</legend><div>{chapters.map(chapter=><label key={chapter.id}><input type="checkbox" checked={expertiseChapters.includes(chapter.id)} onChange={event=>setExpertiseChapters(items=>event.target.checked?[...items,chapter.id]:items.filter(id=>id!==chapter.id))}/><span>{chapter.id}. {chapter.title}</span></label>)}</div></fieldset>
         <ProfileItemsEditor title="Достижения" itemLabel="Достижение" values={achievements} onChange={setAchievements}/>
         <ProfileItemsEditor title="Сертификаты" itemLabel="Сертификат" values={certificates} onChange={setCertificates}/>
         <button className="cta" type="submit" disabled={busy}>{busy ? 'Сохраняем…' : 'Сохранить профиль'}</button>
@@ -113,6 +118,7 @@ export function MentorDetailPage({ mentorId, user, onNavigate, onToast }) {
       <p className="eyebrow">МЕНТОР PEERUP</p><h1>{profile.displayName}</h1>
       <div className="mentor-public-metrics"><div><Medal size={24}/><strong>{profile.points}</strong><span>баллов · {counted(profile.answersCount, 'ответ', 'ответа', 'ответов')}</span></div><div><Star size={24}/><strong>{profile.averageRating == null ? '—' : `${profile.averageRating} / 5`}</strong><span>{counted(profile.reviewCount, 'отзыв', 'отзыва', 'отзывов')}</span></div></div>
       <section className="mentor-public-section"><h2>О себе</h2><p>{profile.bio || 'Ментор пока не добавил описание.'}</p></section>
+      {!!profile.expertiseChapters?.length && <section className="mentor-public-section"><h2>Темы, с которыми помогает</h2><p>{profile.expertiseChapters.map(id=>chapters.find(chapter=>chapter.id===id)?.title).filter(Boolean).join(' · ')}</p></section>}
       <PublicItems title="Достижения" values={profile.achievements} icon={Trophy}/>
       <PublicItems title="Сертификаты" values={profile.certificates} icon={Certificate}/>
       {user?.role === 'STUDENT' && <button type="button" className="cta mentor-book-action" onClick={() => onNavigate(`/book-lesson/${mentorId}`)}>Выбрать время Zoom-урока <ArrowRight size={18}/></button>}

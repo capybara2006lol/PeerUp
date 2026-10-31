@@ -28,6 +28,7 @@ async function request(path, options = {}) {
     if (response.status === 401) throw new Error('Неверный email или пароль либо срок входа истёк.');
     if (response.status === 403) throw new Error('Для этой страницы нет доступа.');
     if (response.status === 413) throw new Error('Файл слишком большой: PDF до 50 МБ.');
+    if (response.status === 400 && path === '/auth/register') throw new Error('Проверьте факультет, направление, курс и выбранные темы.');
     if (response.status === 400 && path === '/admin/books') throw new Error('Проверь поля и файл: нужен PDF до 50 МБ, обложка PNG или JPEG.');
     if (response.status === 400 && path === '/mentor/profile') throw new Error('Проверь описание, названия, год и ссылки. Для ссылок нужен адрес https://.');
     if (response.status === 400 && path.endsWith('/review')) throw new Error('Выбери оценку от 1 до 5 и напиши отзыв от 10 символов.');
@@ -86,6 +87,9 @@ export const answerQuestion = (id, answer) => request(`/mentor/questions/${id}/a
   method: 'POST', body: JSON.stringify({ answer }),
 });
 export const loadMentorLeaderboard = () => request('/mentors/leaderboard');
+export const loadBookmarks = () => request('/bookmarks');
+export const addBookmark = fields => request('/bookmarks', { method: 'POST', body: JSON.stringify(fields) });
+export const removeBookmark = id => request(`/bookmarks/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const loadMyMentorScore = () => request('/mentor/score');
 export const loadMentorProfile = id => request(`/mentors/${encodeURIComponent(id)}`);
 export const saveMentorProfile = fields => request('/mentor/profile', {

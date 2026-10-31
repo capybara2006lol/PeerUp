@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle, House, UploadSimple, UsersThree, XCircle } from '@phosphor-icons/react';
 import { roleLabels } from './AuthUI';
 import { subjects } from './knowledgeCatalog';
+import { chapters } from './bookCatalog';
 
 const adminSections = [
   { path: '/admin', label: 'Обзор', icon: House },
-  { path: '/admin/mentors', label: 'Заявки менторов', icon: CheckCircle },
+  { path: '/admin/mentors', label: 'Заявки наставников', icon: CheckCircle },
   { path: '/admin/books', label: 'Книги', icon: BookOpen },
   { path: '/admin/users', label: 'Пользователи', icon: UsersThree },
 ];
@@ -23,13 +24,13 @@ export function AdminShell({ route, user, onNavigate, children }) {
 
 export function AdminDashboard({ users, books, onNavigate }) {
   const pending = users.filter(user => user.mentorRequestStatus === 'PENDING');
-  const mentors = users.filter(user => user.role === 'MENTOR');
+  const mentors = users.filter(user => user.role === 'MENTOR' || user.role === 'TEACHER');
   return <div className="admin-screen">
     <div className="admin-screen-heading"><div><p className="eyebrow">УПРАВЛЕНИЕ PEERUP</p><h1>Обзор</h1></div></div>
     <div className="admin-stats">
-      <button type="button" onClick={() => onNavigate('/admin/mentors')}><span>Заявки менторов</span><strong>{pending.length}</strong><small>Рассмотреть <ArrowRight size={15}/></small></button>
+      <button type="button" onClick={() => onNavigate('/admin/mentors')}><span>Заявки наставников</span><strong>{pending.length}</strong><small>Рассмотреть <ArrowRight size={15}/></small></button>
       <button type="button" onClick={() => onNavigate('/admin/books')}><span>Книги в библиотеке</span><strong>{books.filter(book => book.published).length}</strong><small>Управлять <ArrowRight size={15}/></small></button>
-      <button type="button" onClick={() => onNavigate('/admin/users')}><span>Менторы</span><strong>{mentors.length}</strong><small>Все пользователи <ArrowRight size={15}/></small></button>
+      <button type="button" onClick={() => onNavigate('/admin/users')}><span>Наставники</span><strong>{mentors.length}</strong><small>Все пользователи <ArrowRight size={15}/></small></button>
     </div>
     <section className="admin-panel">
       <div className="admin-panel-head"><h2>Новые заявки</h2><button type="button" onClick={() => onNavigate('/admin/mentors')}>Все заявки <ArrowRight size={16}/></button></div>
@@ -43,7 +44,7 @@ export function MentorApplications({ users, onApprove, onReject }) {
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
   const pending = users.filter(user => user.mentorRequestStatus === 'PENDING');
-  const mentors = users.filter(user => user.role === 'MENTOR');
+  const mentors = users.filter(user => user.role === 'MENTOR' || user.role === 'TEACHER');
   async function decide(id, action) {
     setError(''); setBusyId(id);
     try { await action(id); }
@@ -51,16 +52,16 @@ export function MentorApplications({ users, onApprove, onReject }) {
     finally { setBusyId(''); }
   }
   return <div className="admin-screen">
-    <div className="admin-screen-heading"><div><p className="eyebrow">КОМАНДА</p><h1>Заявки менторов</h1><p>Одобренный ментор сможет отвечать на вопросы студентов.</p></div></div>
+    <div className="admin-screen-heading"><div><p className="eyebrow">КОМАНДА</p><h1>Заявки наставников</h1><p>После одобрения ментор или преподаватель сможет отвечать студентам.</p></div></div>
     {error && <p className="auth-error" role="alert">{error}</p>}
     <section className="admin-panel"><div className="admin-panel-head"><h2>Ожидают решения</h2><span className="admin-count">{pending.length}</span></div>
       {pending.length ? <div className="admin-application-list">{pending.map(user => <div className="admin-application" key={user.id}>
-        <span className="admin-initials">{user.displayName.slice(0, 1).toUpperCase()}</span><div className="admin-application-info"><strong>{user.displayName}</strong><span>{user.email}</span></div>
-        <div className="admin-application-actions"><button type="button" className="approve" disabled={busyId === user.id} onClick={() => decide(user.id, id => onApprove(id, 'MENTOR'))}><CheckCircle size={18}/>Одобрить</button><button type="button" disabled={busyId === user.id} onClick={() => decide(user.id, onReject)}><XCircle size={18}/>Отклонить</button></div>
+        <span className="admin-initials">{user.displayName.slice(0, 1).toUpperCase()}</span><div className="admin-application-info"><strong>{user.displayName}</strong><span>{user.email}</span><span>Роль: {roleLabels[user.requestedRole] || 'Ментор'} · {user.faculty || 'Факультет не указан'} · {user.program || 'Направление не указано'}{user.courseYear ? ` · ${user.courseYear} курс` : ''}</span><span>Темы: {(user.expertiseChapters || []).map(id=>chapters.find(chapter=>chapter.id===id)?.title).filter(Boolean).join(', ') || 'Не указаны'}</span>{user.experienceNote && <span>Опыт: {user.experienceNote}</span>}</div>
+        <div className="admin-application-actions"><button type="button" className="approve" disabled={busyId === user.id} onClick={() => decide(user.id, id => onApprove(id, user.requestedRole === 'TEACHER' ? 'TEACHER' : 'MENTOR'))}><CheckCircle size={18}/>Одобрить</button><button type="button" disabled={busyId === user.id} onClick={() => decide(user.id, onReject)}><XCircle size={18}/>Отклонить</button></div>
       </div>)}</div> : <p className="admin-empty">Заявок пока нет.</p>}
     </section>
-    <section className="admin-panel"><div className="admin-panel-head"><h2>Действующие менторы</h2><span className="admin-count">{mentors.length}</span></div>
-      {mentors.length ? <div className="admin-compact-list">{mentors.map(user => <div key={user.id}><span className="admin-initials">{user.displayName.slice(0, 1).toUpperCase()}</span><div><strong>{user.displayName}</strong><span>{user.email}</span></div><span className="admin-state live">Ментор</span></div>)}</div> : <p className="admin-empty">Менторов пока нет.</p>}
+    <section className="admin-panel"><div className="admin-panel-head"><h2>Действующие наставники</h2><span className="admin-count">{mentors.length}</span></div>
+      {mentors.length ? <div className="admin-compact-list">{mentors.map(user => <div key={user.id}><span className="admin-initials">{user.displayName.slice(0, 1).toUpperCase()}</span><div><strong>{user.displayName}</strong><span>{user.email}</span></div><span className="admin-state live">{roleLabels[user.role]}</span></div>)}</div> : <p className="admin-empty">Наставников пока нет.</p>}
     </section>
   </div>;
 }

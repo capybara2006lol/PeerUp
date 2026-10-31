@@ -8,6 +8,7 @@ import "./knowledge.css";
 import "./home.css";
 import "./auth.css";
 import "./admin.css";
+import "./topnav.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
