@@ -16,6 +16,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { getLanguage, t } from './i18n.js';
 import { localizedNotification } from './notificationText.js';
 import { formatCount } from './formatCount.js';
+import { rememberUser, storedUser } from './authStorage.js';
 import { TopicMentors } from './TopicMentors';
 
 const lessons = [
@@ -47,6 +48,7 @@ const questionContext = (q, getSection) => q?.section && getSection(q.section)
   ? { title: `${q.section} · ${getSection(q.section).title}`, lead: getSection(q.section).summary, route: `/section/${q.section}` }
   : { title: getLesson(q?.lesson).title, lead: getLesson(q?.lesson).lead, route: `/lesson/${q?.lesson || 'mean'}` };
 const statisticsBookId = 'statistics';
+const sessionRetryMessage = 'Нет связи с сервером. Вход сохранён; проверка повторится автоматически.';
 // The PDF includes 27 front-matter pages before the book's printed page 1.
 const pdfPageFor = section => section?.page ? Number(section.page) + 27 : 1;
 
@@ -446,8 +448,8 @@ export function App(){
   const [adminBooks,setAdminBooks]=useState([]);
   const [booksReady,setBooksReady]=useState(false);
   const [bookError,setBookError]=useState('');
-  const [user,setUser]=useState(null);
-  const [authReady,setAuthReady]=useState(!savedToken());
+  const [user,setUser]=useState(storedUser);
+  const [authReady,setAuthReady]=useState(()=>!savedToken()||Boolean(storedUser()));
   const [returnTo,setReturnTo]=useState('');
   const [apiError,setApiError]=useState('');
   const [catalogError,setCatalogError]=useState('');
@@ -456,6 +458,7 @@ export function App(){
   const [notificationError,setNotificationError]=useState('');
   const [toast,setToast]=useState(null);
   const knownNotificationIds=useRef(null);
+  useEffect(()=>{if(user)rememberUser(user)},[user]);
   function showToast(text){setToast({id:Date.now(),text});}
   useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(null),5500);return()=>clearTimeout(timer)},[toast]);
   useEffect(()=>{
@@ -473,9 +476,20 @@ export function App(){
   },[]);
   useEffect(()=>{
     let active=true;
-    loadMe().then(account=>{if(active)setUser(account)}).catch(()=>{if(active)setUser(null)})
-      .finally(()=>{if(active)setAuthReady(true)});
-    return ()=>{active=false};
+    let retry;
+    async function restoreSession(){
+      try{
+        const account=await loadMe();
+        if(active){setUser(account);setApiError('');setAuthReady(true)}
+      }catch{
+        if(!active)return;
+        if(!savedToken())setUser(null);
+        else {setApiError(sessionRetryMessage);retry=setTimeout(restoreSession,10000)}
+        setAuthReady(true);
+      }
+    }
+    restoreSession();
+    return ()=>{active=false;clearTimeout(retry)};
   },[]);
   useEffect(()=>{
     if(!user?.id){setNotificationFeed({items:[],unreadCount:0});setNotificationsLoading(false);knownNotificationIds.current=null;return;}
@@ -508,7 +522,7 @@ export function App(){
   useEffect(()=>{
     if(route!=='/profile'||!authReady||!savedToken())return;
     let active=true;
-    loadMe().then(account=>{if(active)setUser(account)}).catch(()=>{if(active)setUser(null)});
+    loadMe().then(account=>{if(active){setUser(account);setApiError('')}}).catch(()=>{if(active){if(!savedToken())setUser(null);else setApiError(sessionRetryMessage)}});
     return ()=>{active=false};
   },[route,authReady]);
   useEffect(()=>{

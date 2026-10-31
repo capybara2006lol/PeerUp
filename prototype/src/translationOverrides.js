@@ -1,5 +1,7 @@
 // Reviewed product and statistics terms; the remaining source phrases live in translations.json.
 export const translationOverrides = {
+  'Нет связи с сервером. Вход сохранён; проверка повторится автоматически.': { en: 'Cannot reach the server. Your sign-in is saved; verification will retry automatically.', uz: 'Server bilan aloqa yo‘q. Kirishingiz saqlandi; tekshiruv avtomatik takrorlanadi.' },
+  'Сервер PeerUp временно недоступен. Вход сохранён; попробуй ещё раз позже.': { en: 'PeerUp server is temporarily unavailable. Your sign-in is saved; try again later.', uz: 'PeerUp serveri vaqtincha ishlamayapti. Kirish saqlandi; keyinroq qayta urinib ko‘ring.' },
   'Действующие наставники': { en: 'Active mentors', uz: 'Faol ustozlar' },
   'Наставники': { en: 'Mentors', uz: 'Ustozlar' },
   'Наставников пока нет.': { en: 'No mentors yet.', uz: 'Hozircha ustozlar yo‘q.' },

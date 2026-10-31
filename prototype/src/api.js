@@ -1,4 +1,4 @@
-import { clearToken, rememberToken, savedToken } from './authStorage.js';
+import { clearToken, rememberToken, rememberUser, savedToken } from './authStorage.js';
 
 export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 const statisticsPdfUrl = (typeof window !== 'undefined' ? window.PEERUP_CONFIG?.statisticsPdfUrl : null)
@@ -21,7 +21,8 @@ async function request(path, options = {}) {
     throw new Error('Нет соединения с сервером PeerUp. Попробуй ещё раз позже.');
   }
   if (!response.ok) {
-    if (response.status === 401 && token && !path.startsWith('/auth/login')) {
+    if (response.status === 401 && token && !path.startsWith('/auth/login')
+      && response.headers.get('content-type')?.includes('application/json')) {
       clearToken();
       dispatchEvent(new Event('peerup:auth-expired'));
     }
@@ -41,17 +42,22 @@ async function request(path, options = {}) {
     if (response.status === 409) throw new Error('Этот адрес уже зарегистрирован или действие недоступно.');
     throw new Error(`Сервер не смог выполнить запрос (${response.status}).`);
   }
+  if (response.status !== 204 && !response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('Сервер PeerUp временно недоступен. Вход сохранён; попробуй ещё раз позже.');
+  }
   return response.status === 204 ? null : response.json();
 }
 
 function rememberAuth(response) {
-  rememberToken(response.token, response.expiresAt);
+  rememberToken(response.token, response.expiresAt, response.user);
   return response.user;
 }
 
 export const register = fields => request('/auth/register', { method: 'POST', body: JSON.stringify(fields) }).then(rememberAuth);
 export const login = fields => request('/auth/login', { method: 'POST', body: JSON.stringify(fields) }).then(rememberAuth);
-export const loadMe = () => savedToken() ? request('/auth/me') : Promise.resolve(null);
+export const loadMe = () => savedToken()
+  ? request('/auth/me', { signal: AbortSignal.timeout(10000) }).then(user => { rememberUser(user); return user; })
+  : Promise.resolve(null);
 export const updateProfile = displayName => request('/auth/me', { method: 'PATCH', body: JSON.stringify({ displayName }) });
 export const requestMentorRole = () => request('/auth/mentor-request', { method: 'POST' });
 export async function logout() {
