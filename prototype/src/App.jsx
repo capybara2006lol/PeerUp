@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowLeft, Bell, BookOpen, BookBookmark, CalendarDots, ChatCircleDots, ChatCircleText, CheckCircle, GearSix, GraduationCap, House, List, MagnifyingGlass, Medal, SignOut, Star, Target, UserCircle, UsersThree, X } from '@phosphor-icons/react';
+import { ArrowRight, ArrowLeft, Bell, BookOpen, BookBookmark, CalendarDots, ChatCircleDots, ChatCircleText, CheckCircle, GearSix, House, List, MagnifyingGlass, Medal, SignOut, Star, Target, UserCircle, UsersThree, X } from '@phosphor-icons/react';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
 import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookPdfUrl, uploadedBookCoverUrl, loadNotifications, readNotification, readAllNotifications, loadBookmarks, addBookmark, removeBookmark } from './api';
@@ -52,7 +52,7 @@ const sessionRetryMessage = 'Нет связи с сервером. Вход с�
 // The PDF includes 27 front-matter pages before the book's printed page 1.
 const pdfPageFor = section => section?.page ? Number(section.page) + 27 : 1;
 
-function Logo(){ return <button className="logo" onClick={()=>go('/')} aria-label="PeerUp — главная"><GraduationCap className="brand-cap" size={36} weight="duotone" aria-hidden="true"/>Peer<span>Up</span></button> }
+function Logo(){ return <button className="logo" onClick={()=>go('/')} aria-label="PeerUp — главная"><img src="/assets/peerup-logo.png" width="547" height="170" alt="" aria-hidden="true"/></button> }
 const sidebarGroups = user => [
   { label: 'ОСНОВНОЕ', items: [
     { id: 'home', label: 'Главная', path: '/', icon: House },

@@ -16,7 +16,7 @@
 
 ## Remaining polish
 
-- P3: The mobile brand uses the existing Phosphor graduation-cap icon. The reference's custom cap logo can replace it when an approved logo asset is available.
+- The approved designer logo now replaces the temporary cap icon and text wordmark in the header and drawer. Its matching icon is the favicon.
 - P3: The generated books artwork follows the reference palette and composition but is a new illustration, not a pixel-for-pixel copy.
 
 ## Final result
