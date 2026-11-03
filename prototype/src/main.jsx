@@ -9,6 +9,7 @@ import "./home.css";
 import "./auth.css";
 import "./admin.css";
 import "./topnav.css";
+import "./mobile-redesign.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

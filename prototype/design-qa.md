@@ -1,33 +1,23 @@
-# Design QA — PeerUp MVP
+# Design QA — mobile PeerUp home and menu
 
-## Evidence
+## Reference and implementation
 
-- Source visual truth: `public/qa/source-home.png`, `public/qa/source-lesson.png`, `public/qa/source-mentor.png` (each 1487 × 1058 px).
-- Implementation: `http://localhost:4173/` and the same-origin side-by-side comparison views at `/qa/compare.html?view=home`, `?view=lesson`, and `?view=mentor`.
-- Browser-rendered implementation screenshots: captured in the Codex in-app browser during this QA pass at a 1440 × 1024 CSS viewport, device scale factor 1. The browser tool displayed the captures in this task; it did not provide a filesystem path for them.
-- Comparison normalization: source visuals and live 1440 × 1024 implementation iframes were displayed side by side at 720 × 512 px. Source images were scaled to that comparison size. The slight 1487:1058 versus 1440:1024 ratio difference is under 0.2%.
-- States: home, lesson `mean`, mentor queue, question form, student question pending, mentor answer, student question answered; narrow 390 × 844 home and lesson.
+- User screenshots: `codex-clipboard-b990088c-921c-410c-90dd-fb569e1c22a3.png` (home) and `codex-clipboard-7f83770e-8712-4c25-ae7e-f877329971cf.png` (open drawer).
+- Checked the running site at `http://127.0.0.1:4173/#/` in the in-app browser at mobile widths 575 and 375 CSS pixels. Also checked the desktop width at 1280 pixels.
+- Compared the home and open-drawer states against the corresponding references. The reference shows a signed-in user; the checked browser is a guest, so it correctly shows **Войти** instead of notification and avatar controls.
 
 ## Findings
 
-No actionable P0, P1, or P2 visual issue remains in the reviewed screens.
+- The mobile header, navy serif hero, cap-and-books artwork, rounded knowledge-base action, four quick cards, recommended materials, navy help banner, bottom navigation and left drawer follow the reference hierarchy.
+- The 375-pixel screen wraps the hero title to three lines. Text and controls remain readable and the page has no horizontal overflow.
+- The drawer groups working destinations and highlights the current section. Clicking **База знаний** opened `#/knowledge`; the header search opened `#/topics`; both routes rendered their content. The bottom bar exposes home, knowledge base, question, and profile routes.
+- The reference's Pro subscription, friends, chats and article action were replaced by existing PeerUp destinations because those features and payment are not configured. The banner leads to the working question flow.
+- Russian, Uzbek and English source strings for the new UI are present. The application build and frontend test suites pass.
 
-- **Typography:** The navy serif heading and sans-serif body preserve the reference hierarchy. The implementation uses Playfair Display and DM Sans, with Georgia and Arial fallbacks. Longer user questions wrap without clipping.
-- **Spacing and layout:** Home retains the two-column hero and pale blue process strip. The lesson retains the three-column reading layout; mentor queue retains the question list and contextual panel. Layout collapses to one column at narrow widths without horizontal overflow.
-- **Colors:** Off-white, midnight navy, royal blue, and pale blue surfaces track the selected visual direction; focus and status colors remain legible.
-- **Images and icons:** Generated notebook assets match the academic still-life direction. Phosphor icons are used for standard UI symbols; there are no CSS or handcrafted SVG substitutes for reference imagery.
-- **Copy:** The homepage reflects the expanded learn-then-ask flow. Remaining course sections are explicitly labeled as demonstrative until the trusted course base is loaded.
-- **Interaction:** Student can open a lesson, submit a question, see it in the mentor queue, receive a mentor explanation, and read the answer. Lesson quiz selection and checking work. Browser console showed no errors during the checked flow.
+## Remaining polish
 
-## Comparison history
-
-1. Initial narrow-screen pass: header navigation needed wrapping and the home headline split awkwardly. Fixed responsive nav wrapping and reduced the small-screen headline size. The post-fix 390 × 844 browser capture shows all navigation items and a three-line headline with no horizontal overflow.
-2. Initial mentor comparison: contextual panel repeated the entire question after the title. Replaced the duplicate with the associated lesson's learning context. The post-fix side-by-side mentor comparison shows distinct question, lesson, and context sections.
-
-## Follow-up polish
-
-- P3: Expand lesson articles using the actual trusted content. The present text demonstrates page structure and interaction, not a complete statistics curriculum.
-- P3: If real students use the prototype over multiple visits, add saved questions and account-specific access; current question/answer state lives in the open browser session.
+- P3: The mobile brand uses the existing Phosphor graduation-cap icon. The reference's custom cap logo can replace it when an approved logo asset is available.
+- P3: The generated books artwork follows the reference palette and composition but is a new illustration, not a pixel-for-pixel copy.
 
 ## Final result
 
