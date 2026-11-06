@@ -21,7 +21,7 @@
 .sidebar-group { margin-bottom: 22px; }
 .sidebar-group-label {
   margin: 0 0 9px 28px;
-  color: #98a1b2;
+  color: #52617a;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: .025em;
@@ -47,7 +47,7 @@
   transition: background .16s, color .16s;
 }
 
-.sidebar-link svg { flex: none; color: #70798b; }
+.sidebar-link svg { flex: none; color: #52617a; }
 .sidebar-link:hover { background: #f8f9fb; }
 .sidebar-link.is-active { background: #f6f7f9; color: #07153f; font-weight: 600; }
 .sidebar-link.is-active svg { color: #17243d; }
@@ -71,7 +71,7 @@
     justify-content: space-between;
     align-items: center;
     margin: -7px 18px 18px 28px;
-    color: #68748d;
+    color: #52617a;
     font-size: 14px;
     font-weight: 700;
   }

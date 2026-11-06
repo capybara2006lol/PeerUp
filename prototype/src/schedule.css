@@ -7,12 +7,12 @@
 .schedule-panel h2{margin:0 0 16px;color:#091641;font-size:27px}
 .schedule-panel>p{margin:0;color:#60708d;line-height:1.55}
 .schedule-panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
-.schedule-panel-head span{color:#70809c;font-size:13px}
+.schedule-panel-head span{color: #52617a;font-size:13px}
 .schedule-field,.schedule-topic-fields label,.schedule-custom-time label,.schedule-open-form label,.schedule-zoom-form label{display:flex;flex-direction:column;gap:7px;color:#0a1640;font-size:14px;font-weight:700}
 .schedule-field{margin-bottom:16px}
 .schedule-topic-fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .schedule-topic-fields label:last-child{grid-column:1/-1}
-.schedule-topic-fields small{display:inline;color:#8390a6;font-size:12px;font-weight:400}
+.schedule-topic-fields small{display:inline;color: #52617a;font-size:12px;font-weight:400}
 .schedule-panel input,.schedule-panel select,.schedule-panel textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #bdcbe0;border-radius:9px;background:#fff;color:#0b1742;font:inherit;font-size:14px;font-weight:400}
 .schedule-panel textarea{resize:vertical;line-height:1.5}
 .schedule-slot-list{display:grid;gap:11px}
@@ -20,28 +20,28 @@
 .schedule-slot{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px}
 .schedule-slot>div{display:flex;flex-direction:column;gap:7px}
 .schedule-slot strong,.schedule-mentor-slot strong{font-size:16px;color:#0a1640}
-.schedule-slot span{display:flex;align-items:center;gap:5px;color:#64728c;font-size:13px}
+.schedule-slot span{display:flex;align-items:center;gap:5px;color: #52617a;font-size:13px}
 .schedule-slot .cta,.schedule-slot .outline-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:14px;padding:11px 14px;min-height:44px}
 .schedule-custom-time,.schedule-open-form{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;align-items:end;gap:12px;margin-top:18px}
 .schedule-custom-time .outline-button,.schedule-open-form .cta{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:10px 15px;white-space:nowrap;font-size:14px}
 .schedule-my-item{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 0;border-top:1px solid #e5eaf2}
 .schedule-my-item:first-of-type{border-top:0}
 .schedule-my-item strong{color:#0a1640;font-size:15px}
-.schedule-my-item span,.schedule-my-item small{color:#687792;font-size:13px;line-height:1.4}
+.schedule-my-item span,.schedule-my-item small{color: #52617a;font-size:13px;line-height:1.4}
 .schedule-my-item a{display:inline-flex;align-items:center;gap:5px;color:#1956c3;font-size:13px;font-weight:700}
 .schedule-text-action{padding:0;border:0;background:transparent;color:#1956c3;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left}
 .schedule-text-action:disabled{opacity:.5;cursor:default}
 .schedule-mentor-slot{padding:18px}
 .schedule-mentor-slot-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
 .schedule-mentor-slot-head>div{display:flex;flex-direction:column;gap:5px}
-.schedule-mentor-slot-head span{color:#687792;font-size:13px}
+.schedule-mentor-slot-head span{color: #52617a;font-size:13px}
 .schedule-booking-detail{display:grid;justify-items:start;gap:11px;margin-top:15px;padding-top:15px;border-top:1px solid #e2e8f1}
 .schedule-booking-detail p{display:flex;align-items:center;gap:6px;margin:0;color:#4d5d79;font-size:14px;line-height:1.5}
 .schedule-zoom-form{display:flex;align-items:end;gap:10px;width:100%}
 .schedule-zoom-form label{flex:1;min-width:0}
 .schedule-zoom-form .outline-button{min-height:46px;white-space:nowrap}
 .schedule-extend,.schedule-inline-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px}
-.schedule-extend span{color:#73809a;font-size:13px}
+.schedule-extend span{color: #52617a;font-size:13px}
 .schedule-extend button{border:1px solid #c8d7f1;border-radius:7px;background:#fff;color:#1956c3;padding:6px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .schedule-extend button:disabled{opacity:.5;cursor:default}
 .schedule-legacy summary{cursor:pointer;color:#0a1640;font-weight:700}

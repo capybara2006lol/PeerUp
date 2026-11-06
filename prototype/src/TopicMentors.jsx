@@ -16,10 +16,10 @@ export function TopicMentors({ chapterIds, onNavigate }) {
   if (!chapterIds.length || !loaded) return null;
   return <section className="topic-mentors" aria-label="Менторы по этой теме">
     <h2>Менторы по этой теме</h2>
-    {matching.length ? <div>{matching.map(mentor => <button key={mentor.id} type="button" onClick={() => onNavigate(`/mentors/${mentor.id}`)}>
+    {matching.length ? <div>{matching.map(mentor => <a key={mentor.id} href={`/mentors/${mentor.id}`}>
       <span className="topic-mentor-avatar"><Medal size={20}/></span>
       <span><strong>{mentor.displayName}</strong><small>{mentor.role === 'TEACHER' ? 'Преподаватель' : 'Ментор'} · {mentor.points} баллов</small></span>
       <ArrowRight size={18}/>
-    </button>)}</div> : <p>По этой теме пока нет наставников.</p>}
+    </a>)}</div> : <p>Пока никто не указал эту главу в профиле. Можно задать вопрос в общей очереди по теме.</p>}
   </section>;
 }

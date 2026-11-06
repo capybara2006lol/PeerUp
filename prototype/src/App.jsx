@@ -1,13 +1,24 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { MenuDialog } from './MenuDialog';
+import { go, routeNow, migrateLegacyRoute } from './router.js';
+import { track } from './analytics.js';
+import { RecoveryPage } from './RecoveryPage';
+import { topicNotes } from './topicNotes.js';
+import { lazy, Suspense, createContext, useContext, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft, Bell, BookOpen, BookBookmark, CalendarDots, ChatCircleDots, ChatCircleText, CheckCircle, GearSix, House, List, MagnifyingGlass, Medal, SignOut, Star, Target, UserCircle, UsersThree, X } from '@phosphor-icons/react';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
 import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookPdfUrl, uploadedBookCoverUrl, loadNotifications, readNotification, readAllNotifications, loadBookmarks, addBookmark, removeBookmark } from './api';
 import { AccessGate, AdminUsers, AuthPage, ProfilePage, canAnswer, canManageUsers, roleLabels } from './AuthUI';
-import { AdminBooks, AdminDashboard, AdminShell, MentorApplications } from './AdminUI';
+const AdminBooks = lazy(() => import('./AdminUI').then(module => ({default: module.AdminBooks})));
+const AdminDashboard = lazy(() => import('./AdminUI').then(module => ({default: module.AdminDashboard})));
+const AdminShell = lazy(() => import('./AdminUI').then(module => ({default: module.AdminShell})));
+const MentorApplications = lazy(() => import('./AdminUI').then(module => ({default: module.MentorApplications})));
 import { MentorLeaderboard, MentorScoreCard, MentorLessonRequests } from './MentorFeatures';
-import { StudentSchedulePage, MentorSchedulePage } from './ScheduleUI';
-import { GoalCreatePage, GoalDetailPage, GoalsPage } from './GoalUI';
+const StudentSchedulePage = lazy(() => import('./ScheduleUI').then(module => ({default: module.StudentSchedulePage})));
+const MentorSchedulePage = lazy(() => import('./ScheduleUI').then(module => ({default: module.MentorSchedulePage})));
+const GoalCreatePage = lazy(() => import('./GoalUI').then(module => ({default: module.GoalCreatePage})));
+const GoalDetailPage = lazy(() => import('./GoalUI').then(module => ({default: module.GoalDetailPage})));
+const GoalsPage = lazy(() => import('./GoalUI').then(module => ({default: module.GoalsPage})));
 import { MentorDetailPage } from './MentorProfileUI';
 import { NotificationsPage, NotificationToast } from './NotificationUI';
 import { KnowledgePage, SubjectPage, EmptyMaterialsPage, isMaterialCategory } from './KnowledgeUI';
@@ -25,8 +36,6 @@ const lessons = [
   { id:'spread', title:'Разброс данных', lead:'Почему одного среднего недостаточно.', body:'В двух группах средний балл может быть одинаковым. Но если в первой все набрали около 70, а во второй часть получила 40 и часть 100, группы сильно различаются. Размах и стандартное отклонение помогают описать эту разницу.', quiz:'У какой группы разброс больше?', choices:['68, 70, 72','40, 70, 100','Одинаковый'], right:1 },
   { id:'charts', title:'Как читать графики и диаграммы', lead:'Подписи, масштаб и форма распределения.', body:'Сначала проверь подписи осей и единицы измерения. Гистограмма показывает, как часто значения попадают в интервалы. Изменение во времени удобнее читать по линии, а распределение — по гистограмме.', quiz:'Что проверить перед сравнением столбцов?', choices:['Цвет заголовка','Масштаб и подписи осей','Имя автора'], right:1 },
 ];
-const routeNow = () => decodeURIComponent(location.hash.slice(1) || '/');
-const go = (path) => { location.hash = path; scrollTo(0,0); };
 const getLesson = (id) => lessons.find(x=>x.id===id) || lessons[1];
 const short = (text) => text.length > 90 ? text.slice(0,90)+'…' : text;
 const makeCatalog = source => {
@@ -52,7 +61,7 @@ const sessionRetryMessage = 'Нет связи с сервером. Вход с�
 // The PDF includes 27 front-matter pages before the book's printed page 1.
 const pdfPageFor = section => section?.page ? Number(section.page) + 27 : 1;
 
-function Logo(){ return <button className="logo" onClick={()=>go('/')} aria-label="PeerUp — главная"><img src="/assets/peerup-logo.png" width="547" height="170" alt="" aria-hidden="true"/></button> }
+function Logo(){ return <a className="logo" href={'/'} aria-label="PeerUp — главная"><img src="/assets/peerup-logo.png" width="547" height="170" alt="" aria-hidden="true"/></a> }
 const sidebarGroups = user => [
   { label: 'ОСНОВНОЕ', items: [
     { id: 'home', label: 'Главная', path: '/', icon: House },
@@ -98,7 +107,7 @@ function Header({route,menuOpen,onMenuToggle,user,onLogout,unreadCount=0,showMen
   const items=sidebarGroups(user).flatMap(group=>group.items);
   const primaryIds=['home','knowledge','topics','ask','leaderboard'];
   const selected=activeNav(route);
-  const navigate=path=>{go(path);if(menuOpen)onMenuToggle()};
+
   const drawerGroups=[
     {label:'ОСНОВНОЕ',ids:['home','knowledge','topics']},
     {label:'ОБУЧЕНИЕ',ids:['ask','goals','questions','lessons']},
@@ -106,9 +115,9 @@ function Header({route,menuOpen,onMenuToggle,user,onLogout,unreadCount=0,showMen
     {label:'ПРОФИЛЬ',ids:['profile','notifications','settings','admin']},
   ];
   return <header className="header site-header"><div className="site-header-main"><Logo/>
-    {showMenu&&<nav className="top-primary" aria-label="Основная навигация">{items.filter(item=>primaryIds.includes(item.id)).map(item=><button key={item.id} className={selected===item.id?'active':''} type="button" aria-current={selected===item.id?'page':undefined} onClick={()=>navigate(item.path)}>{item.label}</button>)}</nav>}
-    <div className="header-actions">{showMenu&&<button className="header-search" type="button" onClick={()=>navigate('/topics')} aria-label="Поиск материалов"><MagnifyingGlass size={20}/><span>Поиск материалов...</span></button>}<span className="header-language"><LanguageSwitcher/></span>{user?<><button className="notification-bell" type="button" onClick={()=>navigate('/notifications')} aria-label={`Уведомления: ${unreadCount} непрочитанных`}><Bell size={23}/>{unreadCount>0&&<span className="notification-badge">{unreadCount>99?'99+':unreadCount}</span>}</button><button className="header-user profile-shortcut" type="button" onClick={()=>navigate('/profile')} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></button><button className="mobile-avatar" type="button" onClick={()=>navigate('/profile')} aria-label="Открыть профиль"><UserCircle size={28} weight="duotone"/></button></>:<button className="header-login" type="button" onClick={()=>navigate('/login')}>Войти</button>}{showMenu&&<button type="button" className="top-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-top-menu" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={22}/>:<List size={22}/>}<span>Меню</span></button>}</div>
-  </div>{showMenu&&menuOpen&&<><button className="mobile-menu-scrim" type="button" aria-label="Закрыть меню" onClick={onMenuToggle}/><nav id="peerup-top-menu" className="top-menu" aria-label="Все разделы"><div className="drawer-heading"><Logo/><button type="button" aria-label="Закрыть меню" onClick={onMenuToggle}><X size={22}/></button></div><button className="drawer-primary" type="button" onClick={()=>navigate('/ask')}><ChatCircleText size={24}/>Задать вопрос<ArrowRight size={20}/></button>{drawerGroups.map(group=><div className="drawer-group" key={group.label}><p>{group.label}</p>{group.ids.map(id=>items.find(item=>item.id===id)).filter(Boolean).map(item=>{const Icon=item.icon;return <button key={item.id} type="button" className={selected===item.id?'active':''} aria-current={selected===item.id?'page':undefined} onClick={()=>navigate(item.path)}><Icon size={23}/>{item.label}{item.id==='notifications'&&unreadCount>0&&<span className="top-unread">{unreadCount}</span>}</button>})}</div>)}<div className="drawer-footer"><LanguageSwitcher/>{user&&<button type="button" onClick={()=>{onLogout();onMenuToggle()}}><SignOut size={23}/>Выйти</button>}{!user&&<button type="button" onClick={()=>navigate('/login')}><UserCircle size={23}/>Войти</button>}</div></nav></>}</header>;
+    {showMenu&&<nav className="top-primary" aria-label="Основная навигация">{items.filter(item=>primaryIds.includes(item.id)).map(item=><a key={item.id} className={selected===item.id?'active':''} aria-current={selected===item.id?'page':undefined} href={item.path}>{item.label}</a>)}</nav>}
+    <div className="header-actions">{showMenu&&<a className="header-search" href={'/topics'} aria-label="Поиск материалов"><MagnifyingGlass size={20}/><span>Поиск материалов...</span></a>}<span className="header-language"><LanguageSwitcher/></span>{user?<><a className="notification-bell" href={'/notifications'} aria-label={`Уведомления: ${unreadCount} непрочитанных`}><Bell size={23}/>{unreadCount>0&&<span className="notification-badge">{unreadCount>99?'99+':unreadCount}</span>}</a><a className="header-user profile-shortcut" href={'/profile'} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></a><a className="mobile-avatar" href={'/profile'} aria-label="Открыть профиль"><UserCircle size={28} weight="duotone"/></a></>:<a className="header-login" href={'/login'}>Войти</a>}{showMenu&&<button type="button" className="top-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-top-menu" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={22}/>:<List size={22}/>}<span>Меню</span></button>}</div>
+  </div>{showMenu&&menuOpen&&<MenuDialog onClose={onMenuToggle}><div className="drawer-heading"><Logo/><button type="button" aria-label="Закрыть меню" onClick={onMenuToggle}><X size={22}/></button></div><a className="drawer-primary" href={'/ask'}><ChatCircleText size={24}/>Задать вопрос<ArrowRight size={20}/></a>{drawerGroups.map(group=><div className="drawer-group" key={group.label}><p>{group.label}</p>{group.ids.map(id=>items.find(item=>item.id===id)).filter(Boolean).map(item=>{const Icon=item.icon;return <a key={item.id} className={selected===item.id?'active':''} aria-current={selected===item.id?'page':undefined} href={item.path}><Icon size={23}/>{item.label}{item.id==='notifications'&&unreadCount>0&&<span className="top-unread">{unreadCount}</span>}</a>})}</div>)}<div className="drawer-footer"><LanguageSwitcher/>{user&&<button type="button" onClick={()=>{onLogout();onMenuToggle()}}><SignOut size={23}/>Выйти</button>}{!user&&<a href={'/login'}><UserCircle size={23}/>Войти</a>}</div></MenuDialog>}</header>;
 }
 function MobileBottomNav({route,user}){
   const selected=activeNav(route);
@@ -118,41 +127,41 @@ function MobileBottomNav({route,user}){
     {id:'ask',label:'Задать вопрос',path:'/ask',icon:ChatCircleText},
     {id:'profile',label:'Профиль',path:user?'/profile':'/login',icon:UserCircle},
   ];
-  return <nav className="mobile-bottom-nav" aria-label="Быстрая навигация">{entries.map(entry=>{const Icon=entry.icon;return <button key={entry.id} type="button" className={selected===entry.id?'active':''} aria-current={selected===entry.id?'page':undefined} onClick={()=>go(entry.path)}><Icon size={24} weight={selected===entry.id?'fill':'regular'}/><span>{entry.label}</span></button>})}</nav>;
+  return <nav className="mobile-bottom-nav" aria-label="Быстрая навигация">{entries.map(entry=>{const Icon=entry.icon;return <a key={entry.id} className={selected===entry.id?'active':''} aria-current={selected===entry.id?'page':undefined} href={entry.path}><Icon size={24} weight={selected===entry.id?'fill':'regular'}/><span>{entry.label}</span></a>})}</nav>;
 }
-function SettingsPage({user}){return <main className="page settings-page"><h1>Настройки</h1><section><h2>Язык сайта</h2><LanguageSwitcher/></section><section><h2>Быстрый доступ</h2><button className="outline-button" onClick={()=>go('/topics')}>Темы</button>{user&&<><button className="outline-button" onClick={()=>go('/notifications')}>Уведомления</button><button className="outline-button" onClick={()=>go('/profile')}>Профиль</button></>}</section></main>}
+function SettingsPage({user}){return <main className="page settings-page"><h1>Настройки</h1><section><h2>Язык сайта</h2><LanguageSwitcher/></section><section><h2>Быстрый доступ</h2><a className="outline-button" href={'/topics'}>Темы</a>{user&&<><a className="outline-button" href={'/notifications'}>Уведомления</a><a className="outline-button" href={'/profile'}>Профиль</a></>}</section></main>}
 function CTA({children,onClick,type='button',light=false,disabled=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick} disabled={disabled}>{children}<ArrowRight size={20}/></button>}
 
 function Home({user}){
   const {sections, getChapter}=useCatalog();
   const [query,setQuery]=useState('');
+  useEffect(()=>{if(!query.trim())return;const timer=setTimeout(()=>track('topic_search'),400);return()=>clearTimeout(timer)},[query]);
   const normalized=query.trim().toLocaleLowerCase('ru');
   const matches=normalized?sections.filter(section=>`${section.number} ${section.title} ${section.summary} ${getChapter(section.chapterId).title}`.toLocaleLowerCase('ru').includes(normalized)).slice(0,5):[];
   return <main className="welcome-page">
     <section className="welcome-hero">
       <div className="welcome-copy">
-        <p className="welcome-kicker">ДОБРО ПОЖАЛОВАТЬ В PEERUP</p>
-        <h1>Учись в своём темпе.</h1>
-        <p className="welcome-lead">Выбирай предмет, изучай материалы и спрашивай наставника, когда нужна помощь.</p>
-        <CTA onClick={()=>go('/knowledge')}>База знаний</CTA>
+
+        <h1>Разберись в статистике.</h1>
+        <p className="welcome-lead">Для студентов 1–2 курсов и тех, кто учится самостоятельно. Найди тему, открой нужную страницу учебника Statistics на английском или задай вопрос наставнику.</p>
+        <a className="cta" href="/topics">Найти тему <ArrowRight size={20}/></a>
       </div>
-      <img className="welcome-photo" src="/assets/hero-study.webp" alt="Открытая тетрадь на учебном столе"/>
-      <img className="welcome-illustration" src="/assets/hero-graduation.webp" alt="Академическая шапочка на книгах"/>
+      <picture className="welcome-art"><source media="(max-width: 800px)" srcSet="/assets/hero-graduation.webp"/><img className="welcome-photo" src="/assets/hero-study.webp" alt="" fetchPriority="high"/></picture>
     </section>
-    <section className="home-quick" aria-label="Популярные функции"><h2>Популярные функции</h2><div className="home-quick-grid">
-      {[{label:'Рейтинг менторов',path:'/mentors',icon:Star},{label:user?.role==='STUDENT'?'Мои цели':'Темы',path:user?.role==='STUDENT'?'/goals':'/topics',icon:Target},{label:'Задать вопрос',path:'/ask',icon:ChatCircleDots},{label:'База знаний',path:'/knowledge',icon:BookBookmark}].map(item=>{const Icon=item.icon;return <button key={item.path} type="button" onClick={()=>go(item.path)}><Icon size={32} weight="regular"/><span>{item.label}</span></button>})}
-    </div></section>
-    <section className="home-recommended" aria-label="Рекомендуемые материалы"><div className="home-section-title"><h2>Рекомендуемые материалы</h2><button type="button" onClick={()=>go('/knowledge')}>Все <ArrowRight size={19}/></button></div><div className="home-materials">
-      <button type="button" className="home-material" onClick={()=>go('/book/statistics')}><img src="/assets/statistics-cover.webp" alt="Обложка книги Statistics"/><span>Книга</span><strong>Statistics</strong><small>McClave & Sincich</small></button>
-      <button type="button" className="home-material" onClick={()=>go('/topics')}><img src="/assets/hero-statistics.webp" alt="Учебные материалы по статистике"/><span>Темы</span><strong>Основы статистики</strong><small>Содержание курса</small></button>
-    </div></section>
-    <section className="home-help-banner"><div><h2>Нужна помощь с темой?</h2><p>Задай вопрос наставнику.</p></div><button type="button" onClick={()=>go('/ask')}>Задать вопрос <ArrowRight size={18}/></button></section>
     <section className="welcome-find" aria-label="Поиск темы">
       <div className="welcome-find-heading"><h2>Найти тему</h2><p>Поиск по темам статистики</p></div>
       <label className="welcome-search" htmlFor="welcome-topic-search"><MagnifyingGlass size={22}/><input id="welcome-topic-search" aria-label="Поиск темы" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Название или номер темы"/></label>
-      {normalized&&<div className="welcome-results" aria-live="polite">{matches.length?matches.map(section=><button key={section.number} type="button" onClick={()=>go(`/section/${section.number}`)}><span>{section.number}</span><strong>{section.title}</strong><small>Книга, с. {section.page}</small><ArrowRight size={17}/></button>):<p>Тема не найдена.</p>}</div>}
+      {normalized&&<div className="welcome-results" aria-live="polite">{matches.length?matches.map(section=><a key={section.number} href={`/section/${section.number}`}><span>{section.number}</span><strong>{section.title}</strong><small>Книга, с. {section.page}</small><ArrowRight size={17}/></a>):<p>Тема не найдена.</p>}</div>}
       {normalized&&<TopicMentors chapterIds={[...new Set(matches.map(section=>section.chapterId))]} onNavigate={go}/>}
     </section>
+    <section className="home-quick" aria-label="Популярные функции"><h2>Популярные функции</h2><div className="home-quick-grid">
+      {[{label:'Рейтинг менторов',path:'/mentors',icon:Star},{label:user?.role==='STUDENT'?'Мои цели':'Темы',path:user?.role==='STUDENT'?'/goals':'/topics',icon:Target},{label:'Задать вопрос',path:'/ask',icon:ChatCircleDots},{label:'База знаний',path:'/knowledge',icon:BookBookmark}].map(item=>{const Icon=item.icon;return <a key={item.path} href={item.path}><Icon size={32} weight="regular"/><span>{item.label}</span></a>})}
+    </div></section>
+    <section className="home-recommended" aria-label="Рекомендуемые материалы"><div className="home-section-title"><h2>Рекомендуемые материалы</h2><a href={'/knowledge'}>Все <ArrowRight size={19}/></a></div><div className="home-materials">
+      <a className="home-material" href={'/book/statistics'}><img src="/assets/statistics-cover.webp" alt="Обложка книги Statistics"/><span>Книга</span><strong>Statistics</strong><small>McClave & Sincich</small></a>
+      <a className="home-material" href={'/topics'}><img src="/assets/hero-statistics.webp" alt="Учебные материалы по статистике"/><span>Темы</span><strong>Основы статистики</strong><small>Содержание курса</small></a>
+    </div></section>
+    <section className="home-help-banner"><div><h2>Нужна помощь с темой?</h2><p>Задай вопрос наставнику.</p></div><a href={'/ask'}>Задать вопрос <ArrowRight size={18}/></a></section>
   </main>;
 }
 
@@ -169,17 +178,17 @@ function Books({subject=subjectById('statistics'),uploadedBooks=[],bookError=''}
   const otherBooks=subjectBooks.filter(book=>book.id!==statisticsBookId);
   const count=subjectBooks.length;
   return <main className="books-page">
-    <div className="books-heading"><button className="back" type="button" onClick={()=>go(`/subjects/${subject.id}`)}><ArrowLeft size={18}/>{subject.title}</button><h1>Книги</h1><p>{formatCount(count, 'book')}</p></div>
+    <div className="books-heading"><a className="back" href={`/subjects/${subject.id}`}><ArrowLeft size={18}/>{subject.title}</a><h1>Книги</h1><p>{formatCount(count, 'book')}</p></div>
     <div className="books-inner">
       <section className="books-collection" aria-label="Библиотека PeerUp">
         {bookError && <p className="books-error" role="alert">Не удалось загрузить новые книги. Попробуй обновить страницу.</p>}
         {count===0&&<p className="books-empty">Книг пока нет.</p>}
         <div className="books-grid">{statisticsBook&&<article className="book-card">
-          <button className="book-cover-button" type="button" onClick={()=>go('/book/statistics')} aria-label="Открыть книгу Statistics"><img src="/assets/statistics-cover.webp" alt="Обложка книги Statistics, 12-е издание"/></button>
-          <div className="book-card-body"><h3>{statisticsBook.title}</h3><p>{statisticsBook.authors}</p><span>{t('12-е издание')} · {formatCount(chapters.length, 'chapter')} · {formatCount(sections.length, 'topic')}</span><button type="button" onClick={()=>go('/book/statistics')}><BookOpen size={18}/>Открыть книгу</button></div>
+          <a className="book-cover-button" href={'/book/statistics'} aria-label="Открыть книгу Statistics"><img src="/assets/statistics-cover.webp" alt="Обложка книги Statistics, 12-е издание"/></a>
+          <div className="book-card-body"><h3>{statisticsBook.title}</h3><p>{statisticsBook.authors}</p><span>{t('12-е издание')} · {formatCount(chapters.length, 'chapter')} · {formatCount(sections.length, 'topic')}</span><a href={'/book/statistics'}><BookOpen size={18}/>Открыть книгу</a></div>
         </article>}{otherBooks.map(book => <article className="book-card" key={book.id}>
-          <button className="book-cover-button" type="button" onClick={()=>go(`/book/${book.id}`)} aria-label={`Открыть книгу ${book.title}`}><UploadedCover book={book}/></button>
-          <div className="book-card-body"><h3>{book.title}</h3><p>{book.authors}</p><span>{book.subject} · PDF</span><button type="button" onClick={()=>go(`/book/${book.id}`)}><BookOpen size={18}/>Открыть книгу</button></div>
+          <a className="book-cover-button" href={`/book/${book.id}`} aria-label={`Открыть книгу ${book.title}`}><UploadedCover book={book}/></a>
+          <div className="book-card-body"><h3>{book.title}</h3><p>{book.authors}</p><span>{book.subject} · PDF</span><a href={`/book/${book.id}`}><BookOpen size={18}/>Открыть книгу</a></div>
         </article>)}</div>
       </section>
     </div>
@@ -189,30 +198,38 @@ function Books({subject=subjectById('statistics'),uploadedBooks=[],bookError=''}
 function BookDetail({book=null}){
   const {chapters}=useCatalog();
   if(book&&book.id!==statisticsBookId)return <main className="book-detail-page">
-    <button className="back" onClick={()=>go(`/subjects/${subjectForBook(book).id}/books`)}><ArrowLeft size={18}/>К книгам</button>
+    <a className="back" href={`/subjects/${subjectForBook(book).id}/books`}><ArrowLeft size={18}/>К книгам</a>
     <section className="book-detail-layout" aria-label={`О книге ${book.title}`}>
       <UploadedCover book={book} className="book-detail-cover"/>
-      <div className="book-detail-copy"><p className="eyebrow">{book.subject}</p><h1>{book.title}</h1><p className="book-detail-authors">{book.authors}</p><p className="book-detail-meta">PDF · {Math.max(1,Math.round(book.pdfSize/1024/1024))} МБ</p><h2>О книге</h2><p className="book-detail-description">{book.description}</p><CTA onClick={()=>go(`/book/${book.id}/read`)}>Читать книгу</CTA></div>
+      <div className="book-detail-copy"><p className="eyebrow">{book.subject}</p><h1>{book.title}</h1><p className="book-detail-authors">{book.authors}</p><p className="book-detail-meta">PDF · {Math.max(1,Math.round(book.pdfSize/1024/1024))} МБ</p><h2>О книге</h2><p className="book-detail-description">{book.description}</p><a className="cta" href={`/book/${book.id}/read`}>Читать книгу<ArrowRight size={20}/></a></div>
     </section>
   </main>;
   return <main className="book-detail-page">
-    <button className="back" onClick={()=>go('/subjects/statistics/books')}><ArrowLeft size={18}/>К книгам</button>
+    <a className="back" href={'/subjects/statistics/books'}><ArrowLeft size={18}/>К книгам</a>
     <section className="book-detail-layout" aria-label="О книге Statistics">
       <img className="book-detail-cover" src="/assets/statistics-cover.webp" alt="Обложка книги Statistics, 12-е издание"/>
       <div className="book-detail-copy">
         <p className="eyebrow">FUNDAMENTAL OF STATISTICS</p>
         <h1>{book?.title||'Statistics'}</h1>
         <p className="book-detail-authors">{book?.authors||'James T. McClave · Terry Sincich'}</p>
-        <p className="book-detail-meta">12-е издание · 904 страницы · {formatCount(chapters.length, 'chapter')}</p>
+        <p className="book-detail-meta">12-е издание · 904 страницы · {((book?.pdfSize || 27338805)/1048576).toFixed(1)} MiB · {formatCount(chapters.length, 'chapter')}</p>
         <h2>О книге</h2>
         <p className="book-detail-description">{book?.description||'Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.'}</p>
-        <CTA onClick={()=>go('/book/statistics/read')}>Читать книгу</CTA>
+        <a className="cta" href={'/book/statistics/read'}>Читать книгу<ArrowRight size={20}/></a>
       </div>
     </section>
   </main>;
 }
 
-function PdfPage({document,page,zoom,title='Statistics'}){
+function ReaderError({message,onRetry,pdfUrl,page}){
+  return <div className="book-reader-state">
+    <p role="alert">{message}</p>
+    <button type="button" className="outline-button" onClick={onRetry}>Попробовать снова</button>
+    <a href={pdfUrl.split('#')[0]+'#page='+page} target="_blank" rel="noopener noreferrer">Открыть PDF в новой вкладке</a>
+  </div>;
+}
+
+function PdfPage({document,page,zoom,title='Statistics',pdfUrl,onRetry,report}){
   const canvasRef=useRef(null);
   const scrollRef=useRef(null);
   const [error,setError]=useState('');
@@ -242,10 +259,10 @@ function PdfPage({document,page,zoom,title='Statistics'}){
       canvas.style.height=`${viewport.height}px`;
       renderTask=pdfPage.render({canvasContext:canvas.getContext('2d'),viewport,transform:pixelRatio===1?undefined:[pixelRatio,0,0,pixelRatio,0,0]});
       return renderTask.promise;
-    }).then(()=>{if(!cancelled)setRendering(false)}).catch(problem=>{if(!cancelled&&problem.name!=='RenderingCancelledException'){setError('Не удалось показать страницу.');setRendering(false)}});
+    }).then(()=>{if(!cancelled){setRendering(false);report('reader_ready')}}).catch(problem=>{if(!cancelled&&problem.name!=='RenderingCancelledException'){report('reader_error');setError('Не удалось показать страницу.');setRendering(false)}});
     return ()=>{cancelled=true;renderTask?.cancel()};
   },[document,page,zoom,containerWidth]);
-  return <div className="book-pdf-scroll" ref={scrollRef}>{error?<p role="alert">{error}</p>:<>{rendering&&<span className="book-pdf-loading">Загружаем страницу…</span>}<canvas key={`${page}-${zoom}-${containerWidth}`} ref={canvasRef} aria-label={`Страница ${page} книги ${title}`}/></>}</div>;
+  return <div className="book-pdf-scroll" ref={scrollRef}>{error?<ReaderError message={error} onRetry={onRetry} pdfUrl={pdfUrl} page={page}/>:<>{rendering&&<span role="status" className="book-pdf-loading">Загружаем страницу…</span>}<canvas key={`${page}-${zoom}-${containerWidth}`} ref={canvasRef} aria-label={`Страница ${page} книги ${title}`}/></>}</div>;
 }
 
 function BookReader({initialNumber=null,book=null}){
@@ -256,6 +273,19 @@ function BookReader({initialNumber=null,book=null}){
   const [zoom,setZoom]=useState(1);
   const [pdfDoc,setPdfDoc]=useState(null);
   const [pdfError,setPdfError]=useState(false);
+  const [attempt,setAttempt]=useState(0);
+  const readerEvents=useRef(new Set());
+  function report(name){
+    if(readerEvents.current.has(name))return;
+    readerEvents.current.add(name);
+    track(name);
+  }
+  function retry(){
+    readerEvents.current.clear();
+    setPdfDoc(null);
+    setPdfError(false);
+    setAttempt(previous=>previous+1);
+  }
   const bookId=book?.id||statisticsBookId;
   const [bookmarks,setBookmarks]=useState([]);
   const [showBookmarks,setShowBookmarks]=useState(false);
@@ -289,17 +319,18 @@ function BookReader({initialNumber=null,book=null}){
   useEffect(()=>{
     let cancelled=false;
     let loadingTask;
+    report('reader_open');
     import('pdfjs-dist').then(pdfjs=>{
       if(cancelled)return null;
       pdfjs.GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
       loadingTask=pdfjs.getDocument({
-        url:pdfUrl,disableStream:!pdfUrl.includes('/storage/v1/object/public/'),
+        url:pdfUrl,disableStream:true,
         disableAutoFetch:true,rangeChunkSize:65536,
       });
       return loadingTask.promise;
-    }).then(document=>{if(document&&!cancelled)setPdfDoc(document);else document?.destroy()}).catch(()=>{if(!cancelled)setPdfError(true)});
+    }).then(document=>{if(document&&!cancelled)setPdfDoc(document);else document?.destroy()}).catch(()=>{if(!cancelled){report('reader_error');setPdfError(true)}});
     return ()=>{cancelled=true;loadingTask?.destroy()};
-  },[pdfUrl]);
+  },[pdfUrl,attempt]);
   function turnPage(next){setPage(Math.max(1,Math.min(pdfDoc?.numPages||904,next)))}
   function jumpToPage(input){
     const requested=Number(input.value);
@@ -317,7 +348,7 @@ function BookReader({initialNumber=null,book=null}){
   }
   return <main className="pdf-viewer-page" aria-label={`PDF книги ${book?.title||'Statistics'}`}>
     <div className="pdf-viewer-bar">
-      <button className="pdf-viewer-back" type="button" onClick={()=>go(book?`/book/${book.id}`:'/book/statistics')}><ArrowLeft size={18}/>О книге</button>
+      <a className="pdf-viewer-back" href={book?`/book/${book.id}`:'/book/statistics'}><ArrowLeft size={18}/>О книге</a>
       <strong>{book?.title||'Statistics'}.pdf</strong>
       <LanguageSwitcher/>
       <button className={'pdf-bookmark-toggle'+(currentBookmark?' is-saved':'')} type="button" disabled={bookmarkBusy||!pdfDoc} onClick={toggleBookmark} aria-label={currentBookmark?'Удалить закладку':'Сохранить страницу'}><BookBookmark size={19}/>{currentBookmark?'Сохранено':'Закладка'}</button>
@@ -344,13 +375,18 @@ function BookReader({initialNumber=null,book=null}){
         </select>
       </label>
     </nav>}
-    {pdfError?<div className="book-reader-state"><p>PDF пока недоступен здесь.</p><button className="outline-button" onClick={()=>go(book?`/book/${book.id}`:'/book/statistics')}>О книге <ArrowRight size={17}/></button></div>:pdfDoc?<PdfPage document={pdfDoc} page={page} zoom={zoom} title={book?.title||'Statistics'}/>:<div className="book-reader-state">Открываем PDF…</div>}
+    {pdfError
+      ? <ReaderError message="Не удалось открыть книгу." onRetry={retry} pdfUrl={pdfUrl} page={page}/>
+      : pdfDoc
+        ? <PdfPage report={report} document={pdfDoc} page={page} zoom={zoom} pdfUrl={pdfUrl} onRetry={retry} title={book?.title||'Statistics'}/>
+        : <div className="book-reader-state" role="status">Открываем PDF…</div>}
   </main>;
 }
 
 function Catalog(){
   const {chapters, sections, getChapter}=useCatalog();
   const [query,setQuery]=useState('');
+  useEffect(()=>{if(!query.trim())return;const timer=setTimeout(()=>track('topic_search'),400);return()=>clearTimeout(timer)},[query]);
   const [openId,setOpenId]=useState(1);
   const normalized=query.trim().toLocaleLowerCase('ru');
   const matches=normalized ? sections.filter(section => {
@@ -358,12 +394,12 @@ function Catalog(){
     return `${section.number} ${section.title} ${section.summary} ${chapter.title}`.toLocaleLowerCase('ru').includes(normalized);
   }) : [];
   return <main className="page catalog-page">
-    <button className="back" onClick={()=>go('/subjects/statistics/books')}><ArrowLeft size={18}/>К книгам</button>
+    <a className="back" href={'/subjects/statistics/books'}><ArrowLeft size={18}/>К книгам</a>
     <h1>Содержание</h1>
     <p className="catalog-book-title">McClave & Sincich · Statistics, 12th edition</p>
     <p className="catalog-meta">{formatCount(chapters.length, 'chapter')} · {formatCount(sections.length, 'topic')}</p>
     <label className="catalog-search"><MagnifyingGlass size={23}/><span className="sr-only">Поиск темы</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти тему: медиана, вероятность, p-value…"/></label>
-    <div className="catalog-main compact-catalog">{normalized ? <>{matches.length ? <div className="search-results">{matches.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>{getChapter(section.chapterId).title}</em></span><ArrowRight size={20}/></button>)}</div> : <div className="catalog-empty">Тема не найдена.</div>}</> : chapters.map(chapter=><section className="chapter-card" key={chapter.id}><button className="chapter-toggle" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span className="chapter-index">{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><small>{chapter.sections.length} тем</small><ArrowRight size={19}/></button>{openId===chapter.id&&<div className="chapter-sections">{chapter.sections.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>С. {section.page} книги</em></span><ArrowRight size={19}/></button>)}</div>}</section>)}
+    <div className="catalog-main compact-catalog">{normalized ? <>{matches.length ? <div className="search-results">{matches.map(section=><a key={section.number} className="section-row" href={`/section/${section.number}`}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>{getChapter(section.chapterId).title}</em></span><ArrowRight size={20}/></a>)}</div> : <div className="catalog-empty">Тема не найдена.</div>}</> : chapters.map(chapter=><section className="chapter-card" key={chapter.id}><button className="chapter-toggle" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span className="chapter-index">{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><small>{chapter.sections.length} тем</small><ArrowRight size={19}/></button>{openId===chapter.id&&<div className="chapter-sections">{chapter.sections.map(section=><a key={section.number} className="section-row" href={`/section/${section.number}`}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>С. {section.page} книги</em></span><ArrowRight size={19}/></a>)}</div>}</section>)}
     </div>
     {normalized&&<TopicMentors chapterIds={[...new Set(matches.map(section=>section.chapterId))]} onNavigate={go}/>}
   </main>;
@@ -372,30 +408,31 @@ function Catalog(){
 function ChapterPage({id}){
   const {getChapter}=useCatalog();
   const chapter=getChapter(id);
-  if(!chapter)return <main className="page"><h1>Глава не найдена</h1><button className="back" onClick={()=>go('/topics')}>К содержанию</button></main>;
-  return <main className="page chapter-page"><button className="back" onClick={()=>go('/topics')}><ArrowLeft size={18}/>Все темы</button><p className="eyebrow">Глава {chapter.id}</p><h1>{chapter.title}</h1><div className="chapter-page-list">{chapter.sections.map(section=><button key={section.number} className="section-row" onClick={()=>go(`/section/${section.number}`)}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>С. {section.page} книги</em></span><ArrowRight size={20}/></button>)}</div></main>;
+  if(!chapter)return <main className="page"><h1>Глава не найдена</h1><a className="back" href={'/topics'}>К содержанию</a></main>;
+  return <main className="page chapter-page"><a className="back" href={'/topics'}><ArrowLeft size={18}/>Все темы</a><p className="eyebrow">Глава {chapter.id}</p><h1>{chapter.title}</h1><div className="chapter-page-list">{chapter.sections.map(section=><a key={section.number} className="section-row" href={`/section/${section.number}`}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>С. {section.page} книги</em></span><ArrowRight size={20}/></a>)}</div></main>;
 }
 
 function SectionPage({number,onAsk}){
   const {getChapter,getSection}=useCatalog();
   const section=getSection(number);
-  if(!section)return <main className="page"><h1>Тема не найдена</h1><button className="back" onClick={()=>go('/topics')}>К содержанию</button></main>;
+  if(!section)return <main className="page"><h1>Тема не найдена</h1><a className="back" href={'/topics'}>К содержанию</a></main>;
   const chapter=getChapter(section.chapterId);
   const index=chapter.sections.findIndex(item=>item.number===number);
   const next=chapter.sections[index+1];
   return <main className="lesson-page section-page">
-    <div className="crumb"><button onClick={()=>go('/subjects/statistics')}>Статистика</button><span>/</span><button onClick={()=>go('/subjects/statistics/books')}>Книги</button><span>/</span><button onClick={()=>go('/topics')}>Содержание</button><span>/</span><button onClick={()=>go(`/chapter/${chapter.id}`)}>Глава {chapter.id}</button><span>/</span>§ {number}</div>
+    <div className="crumb"><a href={'/subjects/statistics'}>Статистика</a><span>/</span><a href={'/subjects/statistics/books'}>Книги</a><span>/</span><a href={'/topics'}>Содержание</a><span>/</span><a href={`/chapter/${chapter.id}`}>Глава {chapter.id}</a><span>/</span>§ {number}</div>
     <div className="section-layout">
-      <aside className="section-nav"><p className="eyebrow">Глава {chapter.id}</p><h2>{chapter.title}</h2>{chapter.sections.map(item=><button key={item.number} className={number===item.number?'selected':''} onClick={()=>go(`/section/${item.number}`)}><span>{item.number}</span>{item.title}</button>)}</aside>
+      <aside className="section-nav"><p className="eyebrow">Глава {chapter.id}</p><h2>{chapter.title}</h2>{chapter.sections.map(item=><a key={item.number} className={number===item.number?'selected':''} href={`/section/${item.number}`}><span>{item.number}</span>{item.title}</a>)}</aside>
       <article className="section-content">
         <p className="eyebrow">Глава {chapter.id} · § {number}</p>
         <h1>{section.title}</h1>
-        <a className="section-book-link" href={`#/book/statistics/read/${number}`}>
+        {topicNotes[number]?.map(line=><p key={line}>{t(line)}</p>)}
+        <a className="section-book-link" href={`/book/statistics/read/${number}`}>
           <span className="section-book-icon"><BookOpen size={30} weight="regular" aria-hidden="true"/></span>
           <span className="section-book-copy"><small>STATISTICS · 12-Е ИЗДАНИЕ</small><strong>Открыть страницу темы в книге</strong><span>McClave & Sincich · § {number} · с. {section.page}</span></span>
           <ArrowRight size={24} aria-hidden="true"/>
         </a>
-        <div className="section-footer"><CTA onClick={()=>onAsk(number)}>Задать вопрос</CTA>{next&&<button className="outline-button" onClick={()=>go(`/section/${next.number}`)}>Следующая тема: {next.number} <ArrowRight size={17}/></button>}</div>
+        <div className="section-footer"><CTA onClick={()=>onAsk(number)}>Задать вопрос</CTA>{next&&<a className="outline-button" href={`/section/${next.number}`}>Следующая тема: {next.number} <ArrowRight size={17}/></a>}</div>
         <TopicMentors chapterIds={[chapter.id]} onNavigate={go}/>
       </article>
     </div>
@@ -408,7 +445,7 @@ function Lesson({id,onAsk}){
   const [checked,setChecked]=useState(false);
   useEffect(()=>{setChoice(-1);setChecked(false)},[id]);
   const sectionNumber=Object.entries(relatedLessons).find(([,lessonId])=>lessonId===id)?.[0];
-  return <main className="page quiz-page"><button className="back" onClick={()=>go(sectionNumber?`/section/${sectionNumber}`:'/topics')}><ArrowLeft size={18}/>К теме</button><p className="eyebrow">{lesson.title}</p><h1>Проверь себя</h1><div className="quiz"><p>{lesson.quiz}</p>{lesson.choices.map((answer,index)=><label key={answer} className={choice===index?'picked':''}><input type="radio" checked={choice===index} onChange={()=>{setChoice(index);setChecked(false)}}/>{answer}</label>)}<button disabled={choice<0} onClick={()=>setChecked(true)}>Проверить ответ</button>{checked&&<p className={choice===lesson.right?'correct':'incorrect'}>{choice===lesson.right?'Верно.':'Попробуй ещё раз.'}</p>}</div><button className="link" onClick={()=>onAsk(sectionNumber)}>Задать вопрос <ArrowRight size={18}/></button></main>;
+  return <main className="page quiz-page"><a className="back" href={sectionNumber?`/section/${sectionNumber}`:'/topics'}><ArrowLeft size={18}/>К теме</a><p className="eyebrow">{lesson.title}</p><h1>Проверь себя</h1><div className="quiz"><p>{lesson.quiz}</p>{lesson.choices.map((answer,index)=><label key={answer} className={choice===index?'picked':''}><input type="radio" checked={choice===index} onChange={()=>{setChoice(index);setChecked(false)}}/>{answer}</label>)}<button disabled={choice<0} onClick={()=>setChecked(true)}>Проверить ответ</button>{checked&&<p className={choice===lesson.right?'correct':'incorrect'}>{choice===lesson.right?'Верно.':'Попробуй ещё раз.'}</p>}</div><button className="link" onClick={()=>onAsk(sectionNumber)}>Задать вопрос <ArrowRight size={18}/></button></main>;
 }
 
 function AskQuestion({number,onSend}){
@@ -432,7 +469,7 @@ function AskQuestion({number,onSend}){
     catch(problem){setError(problem.message);setBusy(false)}
   }
   return <main className="page ask-page">
-    {number&&initialSection&&<button className="back" onClick={()=>go(`/section/${number}`)}><ArrowLeft size={18}/>К теме</button>}
+    {number&&initialSection&&<a className="back" href={`/section/${number}`}><ArrowLeft size={18}/>К теме</a>}
     <p className="eyebrow">ПОМОЩЬ ПО ТЕМЕ</p>
     <h1>Задать вопрос</h1>
     <form className="form ask-form" onSubmit={submit}>
@@ -446,36 +483,36 @@ function AskQuestion({number,onSend}){
         <option value="">Выбери тему</option>
         {selectedChapter?.sections.map(section=><option key={section.number} value={section.number}>{section.number} · {section.title}</option>)}
       </select>
-      {selectedSection&&<button type="button" className="link ask-read-link" onClick={()=>go(`/section/${sectionNumber}`)}>Открыть тему <ArrowRight size={17}/></button>}
+      {selectedSection&&<a className="link ask-read-link" href={`/section/${sectionNumber}`}>Открыть тему <ArrowRight size={17}/></a>}
       <label htmlFor="ask-text">Что непонятно?</label>
       <textarea id="ask-text" rows="7" value={message} onChange={event=>{setMessage(event.target.value);setError('')}} placeholder="Укажи формулу, задачу или шаг решения" minLength="12" maxLength="4000" required/>
       {error&&<p className="error" role="alert">{error}</p>}
       <CTA type="submit" disabled={busy}>{busy?'Отправляем…':'Отправить вопрос'}</CTA>
-      <p className="ask-lesson-option">Нужен индивидуальный разбор? <button type="button" className="link" onClick={()=>go('/book-lesson')}>Выбрать время Zoom-урока <ArrowRight size={16}/></button></p>
+      <p className="ask-lesson-option">Нужен индивидуальный разбор? <a className="link" href={'/book-lesson'}>Выбрать время Zoom-урока <ArrowRight size={16}/></a></p>
     </form>
   </main>;
 }
 
-function MyQuestions({questions}){const {getSection}=useCatalog();return <main className="page"><h1>Мои вопросы</h1><div className="rows question-rows">{questions.length?questions.map(question=><button className="question-row" key={question.id} onClick={()=>go('/question/'+question.id)}><div><small>{questionContext(question,getSection).title}</small><h2>{short(question.text)}</h2></div><span className={'status '+(question.answer?'done':'')}>{question.answer?'Есть ответ':'Ожидает ответа'}</span><ArrowRight size={22}/></button>):<div className="empty"><ChatCircleText size={35}/><h2>Вопросов пока нет</h2><CTA onClick={()=>go('/topics')}>Открыть темы</CTA></div>}</div></main>}
-function StudentQuestion({question}){const {getSection}=useCatalog();if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;return <main className="page"><button className="back" onClick={()=>go('/my-questions')}><ArrowLeft size={18}/>Мои вопросы</button><div className="detail-layout single"><article><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Вопрос</h1><p className="detail-text">{question.text}</p><div className="answer"><span className={'status '+(question.answer?'done':'')}>{question.answer?'Ответ наставника':'Ожидает ответа'}</span>{question.answer&&<p>{question.answer}</p>}</div><div className="question-next-actions"><button className="link" onClick={()=>go(questionContext(question,getSection).route)}>К теме <ArrowRight size={18}/></button><button className="outline-button" onClick={()=>go(`/book-lesson/${question.answeredByUserId||'select'}/${question.section||''}`)}>Выбрать время Zoom-урока <ArrowRight size={16}/></button></div></article></div></main>}
+function MyQuestions({questions}){const {getSection}=useCatalog();return <main className="page"><h1>Мои вопросы</h1><div className="rows question-rows">{questions.length?questions.map(question=><a className="question-row" key={question.id} href={'/question/'+question.id}><div><small>{questionContext(question,getSection).title}</small><h2>{short(question.text)}</h2></div><span className={'status '+(question.answer?'done':'')}>{question.answer?'Есть ответ':'Ожидает ответа'}</span><ArrowRight size={22}/></a>):<div className="empty"><ChatCircleText size={35}/><h2>Вопросов пока нет</h2><a className="cta" href={'/topics'}>Открыть темы<ArrowRight size={20}/></a></div>}</div></main>}
+function StudentQuestion({question}){const {getSection}=useCatalog();if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;return <main className="page"><a className="back" href={'/my-questions'}><ArrowLeft size={18}/>Мои вопросы</a><div className="detail-layout single"><article><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Вопрос</h1><p className="detail-text">{question.text}</p><div className="answer"><span className={'status '+(question.answer?'done':'')}>{question.answer?'Ответ наставника':'Ожидает ответа'}</span>{question.answer&&<p>{question.answer}</p>}</div><div className="question-next-actions"><a className="link" href={questionContext(question,getSection).route}>К теме <ArrowRight size={18}/></a><a className="outline-button" href={`/book-lesson/${question.answeredByUserId||'select'}/${question.section||''}`}>Выбрать время Zoom-урока <ArrowRight size={16}/></a></div></article></div></main>}
 
-function MentorQueue({questions,showScore}){const {getSection}=useCatalog();const open=questions.filter(question=>!question.answer);const [id,setId]=useState(open[0]?.id);const selected=open.find(question=>question.id===id)||open[0];return <main className="page"><h1>Вопросы студентов</h1>{showScore&&<MentorScoreCard onNavigate={go}/>}<div className="mentor-layout"><div className="rows">{open.length?open.map(question=><button key={question.id} className={'mentor-row '+(selected?.id===question.id?'selected':'')} onClick={()=>setId(question.id)}><small>{questionContext(question,getSection).title}</small><h2>{short(question.text)}</h2><ArrowRight size={22}/></button>):<div className="empty"><CheckCircle size={35}/><h2>Новых вопросов нет</h2></div>}</div>{selected&&<aside className="blue-panel mentor-preview"><span className="pill">{questionContext(selected,getSection).title}</span><p>{selected.text}</p><button className="link" onClick={()=>go(questionContext(selected,getSection).route)}>Открыть тему <ArrowRight size={18}/></button><CTA onClick={()=>go('/mentor/question/'+selected.id)}>Ответить</CTA></aside>}</div></main>}
-function MentorAnswer({question,onAnswer,showScore}){const {getSection}=useCatalog();const [answer,setAnswer]=useState('');const [error,setError]=useState('');if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;async function submit(event){event.preventDefault();if(answer.trim().length<25){setError('Напиши ответ подробнее.');return}try{await onAnswer(question.id,answer.trim())}catch(problem){setError(problem.message)}}return <main className="page"><button className="back" onClick={()=>go('/mentor')}><ArrowLeft size={18}/>Все вопросы</button><div className="form-layout single"><div><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Ответ студенту</h1><div className="student-message">{question.text}</div><button className="link" onClick={()=>go(questionContext(question,getSection).route)}>Открыть тему <ArrowRight size={18}/></button><form className="form" onSubmit={submit}><label htmlFor="answer-text">Ответ</label><textarea id="answer-text" rows="8" value={answer} onChange={event=>setAnswer(event.target.value)} placeholder="Объясни решение и следующий шаг"/>{error&&<p role="alert" className="error">{error}</p>}<CTA type="submit">Отправить ответ</CTA>{showScore&&<p className="answer-points-note">За первый ответ вы получите 10 баллов.</p>}</form></div></div></main>}
+function MentorQueue({questions,showScore}){const {getSection}=useCatalog();const open=questions.filter(question=>!question.answer);const [id,setId]=useState(open[0]?.id);const selected=open.find(question=>question.id===id)||open[0];return <main className="page"><h1>Вопросы студентов</h1>{showScore&&<MentorScoreCard onNavigate={go}/>}<div className="mentor-layout"><div className="rows">{open.length?open.map(question=><button key={question.id} className={'mentor-row '+(selected?.id===question.id?'selected':'')} onClick={()=>setId(question.id)}><small>{questionContext(question,getSection).title}</small><h2>{short(question.text)}</h2><ArrowRight size={22}/></button>):<div className="empty"><CheckCircle size={35}/><h2>Новых вопросов нет</h2></div>}</div>{selected&&<aside className="blue-panel mentor-preview"><span className="pill">{questionContext(selected,getSection).title}</span><p>{selected.text}</p><a className="link" href={questionContext(selected,getSection).route}>Открыть тему <ArrowRight size={18}/></a><a className="cta" href={'/mentor/question/'+selected.id}>Ответить<ArrowRight size={20}/></a></aside>}</div></main>}
+function MentorAnswer({question,onAnswer,showScore}){const {getSection}=useCatalog();const [answer,setAnswer]=useState('');const [error,setError]=useState('');if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;async function submit(event){event.preventDefault();if(answer.trim().length<25){setError('Напиши ответ подробнее.');return}try{await onAnswer(question.id,answer.trim())}catch(problem){setError(problem.message)}}return <main className="page"><a className="back" href={'/mentor'}><ArrowLeft size={18}/>Все вопросы</a><div className="form-layout single"><div><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Ответ студенту</h1><div className="student-message">{question.text}</div><a className="link" href={questionContext(question,getSection).route}>Открыть тему <ArrowRight size={18}/></a><form className="form" onSubmit={submit}><label htmlFor="answer-text">Ответ</label><textarea id="answer-text" rows="8" value={answer} onChange={event=>setAnswer(event.target.value)} placeholder="Объясни решение и следующий шаг"/>{error&&<p role="alert" className="error">{error}</p>}<CTA type="submit">Отправить ответ</CTA>{showScore&&<p className="answer-points-note">За первый ответ вы получите 10 баллов.</p>}</form></div></div></main>}
 
-export function App(){
+export function App({initialRoute, publicBooks=[]}={}){
   const [catalog,setCatalog]=useState(()=>makeCatalog(initialChapters));
-  const [route,setRoute]=useState(routeNow);
+  const [route,setRoute]=useState(()=>initialRoute ?? routeNow());
   const [navOpen,setNavOpen]=useState(false);
   const [questions,setQuestions]=useState([]);
   const [mentorQuestions,setMentorQuestions]=useState([]);
   const [users,setUsers]=useState([]);
-  const [uploadedBooks,setUploadedBooks]=useState([]);
+  const [uploadedBooks,setUploadedBooks]=useState(publicBooks);
   const [adminBooks,setAdminBooks]=useState([]);
   const [booksReady,setBooksReady]=useState(false);
   const [bookError,setBookError]=useState('');
   const [user,setUser]=useState(storedUser);
   const [authReady,setAuthReady]=useState(()=>!savedToken()||Boolean(storedUser()));
-  const [returnTo,setReturnTo]=useState('');
+  const [returnTo,setReturnTo]=useState(()=>globalThis.sessionStorage?.getItem('peerup:return') || '');
   const [apiError,setApiError]=useState('');
   const [catalogError,setCatalogError]=useState('');
   const [notificationFeed,setNotificationFeed]=useState({items:[],unreadCount:0});
@@ -555,8 +592,12 @@ export function App(){
     addEventListener('peerup:auth-expired',expired);
     return ()=>removeEventListener('peerup:auth-expired',expired);
   },[]);
-  useEffect(()=>{const fn=()=>setRoute(routeNow());addEventListener('hashchange',fn);return()=>removeEventListener('hashchange',fn)},[]);
-  useEffect(()=>{if(!navOpen)return;const close=event=>{if(event.key==='Escape')setNavOpen(false)};addEventListener('keydown',close);return()=>removeEventListener('keydown',close)},[navOpen]);
+  useEffect(()=>{
+    const changed=()=>{migrateLegacyRoute(); setRoute(routeNow()); setNavOpen(false)};
+    addEventListener('popstate',changed);
+    addEventListener('hashchange',changed);
+    return ()=>{removeEventListener('popstate',changed);removeEventListener('hashchange',changed)};
+  },[]);
   useEffect(()=>{
     if(user?.role!=='STUDENT'||!(route==='/my-questions'||route.startsWith('/question/')))return;
     let active=true;
@@ -581,6 +622,7 @@ export function App(){
   const question=(route.startsWith('/mentor/question/')?mentorQuestions:questions).find(q=>q.id===id);
   async function send(text,lesson,section){
     const item=await createQuestion({text,lesson,section});
+    track('question_submitted');
     setQuestions(q=>[item,...q]);
     showToast('Вопрос отправлен. Менторы получили уведомление.');
     go('/question/'+item.id);
@@ -594,11 +636,12 @@ export function App(){
   }
   async function signIn(fields){
     const account=route==='/register'?await register(fields):await login(fields);
+    if(route==='/register')track('signup_success');
     setUser(account);
     setAuthReady(true);
     setApiError('');
-    const destination=returnTo||(canManageUsers(account.role)?'/admin':canAnswer(account.role)?'/mentor':'/knowledge');
-    setReturnTo('');
+    const destination=(/^\/(?![\/\\])/.test(returnTo) ? returnTo : '')||(canManageUsers(account.role)?'/admin':canAnswer(account.role)?'/mentor':'/knowledge');
+    sessionStorage.removeItem('peerup:return');setReturnTo('');
     go(destination);
   }
   async function signOut(){
@@ -664,17 +707,42 @@ export function App(){
       setNotificationError('');
     }catch(problem){setNotificationError(problem.message)}
   }
+  const gatedGuest=authReady && !user && /^\/(ask(?:-topic)?|book-lesson|profile|notifications|goals|question|my-questions|mentor|admin)(?:\/|$)/.test(route);
+  const lastVisit=useRef('');
+  useEffect(()=>{
+    if(gatedGuest || !/^\/(?:$|help$|topics$|knowledge$|subjects\/|books$|book\/|mentors(?:\/|$)|section\/|chapter\/)/.test(route)){
+      document.title=(document.querySelector('main h1')?.textContent || 'PeerUp')+' — PeerUp';
+      document.head.querySelectorAll('link[rel=canonical], meta[property^="og:"], meta[name=description]').forEach(node=>node.remove());
+      const robots=document.querySelector('meta[name=robots]') || document.createElement('meta');
+      robots.name='robots';robots.content='noindex,follow';document.head.append(robots);
+    }
+    const visit=route+'|'+gatedGuest;
+    if(lastVisit.current===visit)return;
+    const newPath=lastVisit.current.split('|')[0]!==route;
+    lastVisit.current=visit;
+    if(newPath && route.startsWith('/section/') && catalog.getSection(id))track('topic_view');
+    if(newPath && route==='/register')track('signup_start');
+    if(newPath && /^\/book-lesson(?:\/|$)/.test(route))track('booking_start');
+    if(gatedGuest)track('auth_gate_view');
+  },[route,gatedGuest,catalog,id]);
   function gated(view,allowed,title){
     if(!authReady)return <main className="auth-page">Проверяем вход…</main>;
-    if(!user)return <AccessGate title={title} onLogin={()=>{setReturnTo(route);go('/login')}} onKnowledge={()=>go('/knowledge')}/>;
+    if(!user)return <AccessGate route={route} title={title} onLogin={()=>{sessionStorage.setItem('peerup:return',route);setReturnTo(route);go('/login')}} onKnowledge={()=>go('/knowledge')}/>;
     if(!allowed)return <AccessGate denied onKnowledge={()=>go('/knowledge')}/>;
     return view;
   }
   const statisticsBook=uploadedBooks.find(book=>book.id===statisticsBookId);
-  const missingStatisticsBook=<main className="page"><h1>{bookError?'Книги временно недоступны':booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><button className="link" onClick={()=>go('/knowledge')}>База знаний <ArrowRight size={18}/></button></main>;
+  const missingStatisticsBook=<main className="page"><h1>{bookError?'Книги временно недоступны':booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><a className="link" href={'/knowledge'}>База знаний <ArrowRight size={18}/></a></main>;
   let page;
   if(route==='/'||route==='/#how')page=<Home user={user}/>;
+  else if(route==='/help')page=<main className="page service-help"><h1>Помощь и данные аккаунта</h1>
+    <h2>Вопросы и уроки</h2><p>Вопрос по теме бесплатный. Наставник отвечает письменно в личном кабинете. Фиксированного срока ответа нет.</p>
+    <p>Индивидуальный платный урок в Zoom. Цена в PeerUp пока не указана. Оплата на сайте недоступна.</p>
+    <p>Ментор публикует время на 30, 45 или 60 минут. Запись на свободное время подтверждается сразу. До начала можно отменить запись и выбрать другое свободное время.</p>
+    <h2>Данные аккаунта</h2><p>Для регистрации нужны имя, email и пароль. Учебную анкету можно заполнить позже. Вопросы видят их автор и наставники, которые отвечают на вопросы.</p>
+    <p><a href="https://t.me/OrgeIra">Поддержка в Telegram · @OrgeIra</a></p></main>;
   else if(route==='/login'||route==='/register')page=<AuthPage key={route} mode={route==='/register'?'register':'login'} onSubmit={signIn} onSwitch={()=>go(route==='/register'?'/login':'/register')}/>;
+  else if(route==='/forgot-password'||route==='/reset-password')page=<RecoveryPage key={route} reset={route==='/reset-password'}/>;
   else if(route==='/profile')page=gated(<ProfilePage user={user} onSave={saveProfile} onApplyMentor={applyAsMentor} onNavigate={go} onToast={showToast}/>,Boolean(user),'Войди, чтобы открыть профиль');
   else if(route==='/notifications')page=gated(<NotificationsPage feed={notificationFeed} loading={notificationsLoading} error={notificationError} onOpen={openNotification} onReadAll={markAllNotificationsRead}/>,Boolean(user),'Войди, чтобы увидеть уведомления');
   else if(route==='/settings')page=<SettingsPage user={user}/>;
@@ -685,11 +753,11 @@ export function App(){
   else if(route.startsWith('/subjects/')){
     const [, , subjectId, category]=route.split('/');
     const subject=subjectById(subjectId);
-    page=!subject?<main className="page"><h1>Предмет не найден</h1><button className="link" onClick={()=>go('/knowledge')}>Все предметы <ArrowRight size={18}/></button></main>
+    page=!subject?<main className="page"><h1>Предмет не найден</h1><a className="link" href={'/knowledge'}>Все предметы <ArrowRight size={18}/></a></main>
       :!category?<SubjectPage subject={subject} onNavigate={go} uploadedBooks={uploadedBooks}/>
       :category==='books'?<Books subject={subject} uploadedBooks={uploadedBooks} bookError={bookError}/>
       :isMaterialCategory(category)?<EmptyMaterialsPage subject={subject} category={category} onNavigate={go}/>
-      :<main className="page"><h1>Раздел не найден</h1><button className="link" onClick={()=>go(`/subjects/${subject.id}`)}>К предмету <ArrowRight size={18}/></button></main>;
+      :<main className="page"><h1>Раздел не найден</h1><a className="link" href={`/subjects/${subject.id}`}>К предмету <ArrowRight size={18}/></a></main>;
   }
   else if(route==='/books')page=<Books uploadedBooks={uploadedBooks} bookError={bookError}/>;
   else if(route==='/book/statistics')page=statisticsBook?<BookDetail book={statisticsBook}/>:missingStatisticsBook;
@@ -698,7 +766,7 @@ export function App(){
     const parts=route.split('/');
     const book=uploadedBooks.find(item=>item.id===parts[2]);
     page=book?(parts[3]==='read'?<BookReader key={route} book={book}/>:<BookDetail book={book}/>)
-      :<main className="page"><h1>{booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><button className="link" onClick={()=>go('/knowledge')}>База знаний <ArrowRight size={18}/></button></main>;
+      :<main className="page"><h1>{booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><a className="link" href={'/knowledge'}>База знаний <ArrowRight size={18}/></a></main>;
   }
   else if(route==='/topics')page=<Catalog/>;
   else if(route.startsWith('/chapter/'))page=<ChapterPage id={id}/>;
@@ -721,11 +789,11 @@ export function App(){
       :<AdminDashboard users={users} books={adminBooks} onNavigate={go}/>;
     page=gated(<AdminShell route={route} user={user} onNavigate={go}>{section}</AdminShell>,canManageUsers(user?.role),'Войди, чтобы открыть админку');
   }
-  else page=<Catalog/>;
+  else page=<main className="page"><h1>Страница не найдена</h1><a href="/topics">Все темы</a></main>;
   const pdfRoute=route.startsWith('/book/statistics/')||/^\/book\/[^/]+\/read$/.test(route);
   const adminRoute=route.startsWith('/admin');
   return <CatalogContext.Provider value={catalog}><div className={'app-shell'+(pdfRoute?' pdf-mode':'')+(adminRoute?' admin-mode':'')}>
-    <div className="app-main">{!pdfRoute&&<Header route={route} menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount} showMenu={!adminRoute}/>}{(apiError||(catalogError&&(route==='/topics'||route.startsWith('/chapter/')||route.startsWith('/section/'))))&&<p className="api-error" role="alert">{apiError||catalogError}</p>}{page}</div>
+    <div className="app-main">{!pdfRoute&&<Header route={route} menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount} showMenu={!adminRoute}/>}{(apiError||(catalogError&&(route==='/topics'||route.startsWith('/chapter/')||route.startsWith('/section/'))))&&<p className="api-error" role="alert">{apiError||catalogError}</p>}<Suspense fallback={<p role="status">Загружаем…</p>}>{page}</Suspense>{!pdfRoute && <footer className="support-footer"><a href="/help">Помощь и данные аккаунта</a><a href="https://t.me/OrgeIra">Поддержка в Telegram · @OrgeIra</a></footer>}</div>
     {!pdfRoute&&!adminRoute&&route!=='/login'&&route!=='/register'&&<MobileBottomNav route={route} user={user}/>}
     <NotificationToast message={toast} onClose={()=>setToast(null)}/>
   </div></CatalogContext.Provider>;

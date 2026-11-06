@@ -1,3 +1,4 @@
+import { track } from './analytics.js';
 import { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle, Clock, LinkSimple, UsersThree } from '@phosphor-icons/react';
 import {
@@ -20,11 +21,11 @@ const waitStatus = entry => entry.status === 'WAITING' && new Date(entry.startsA
 function TopicFields({ catalog, chapterId, setChapterId, sectionNumber, setSectionNumber, note, setNote }) {
   const chapter = catalog.chapters.find(item => String(item.id) === chapterId);
   return <div className="schedule-topic-fields">
-    <label>Глава<select value={chapterId} onChange={event => { setChapterId(event.target.value); setSectionNumber(''); }} required>
+    <label>Глава<select aria-label="Глава" value={chapterId} onChange={event => { setChapterId(event.target.value); setSectionNumber(''); }} required>
       <option value="">Выберите главу</option>
       {catalog.chapters.map(item => <option key={item.id} value={item.id}>{item.id}. {item.title}</option>)}
     </select></label>
-    <label>Тема<select value={sectionNumber} onChange={event => setSectionNumber(event.target.value)} disabled={!chapter} required>
+    <label>Тема<select aria-label="Тема" value={sectionNumber} onChange={event => setSectionNumber(event.target.value)} disabled={!chapter} required>
       <option value="">Выберите тему</option>
       {chapter?.sections.map(item => <option key={item.number} value={item.number}>{item.number} · {item.title}</option>)}
     </select></label>
@@ -86,7 +87,8 @@ export function StudentSchedulePage({ catalog, mentorId, initialSection, onNavig
     if (!requireTopic()) return;
     setBusyId(slot.id); setError('');
     try {
-      await bookMentorSlot({ slotId: slot.id, sectionNumber, note: note.trim() });
+      const result = await bookMentorSlot({ slotId: slot.id, sectionNumber, note: note.trim() });
+      if (result?.status === 'CONFIRMED') track('booking_confirmed');
       await reload(); onToast('Вы записаны на урок. Ментор получил уведомление.');
     } catch (problem) { setError(problem.message); }
     finally { setBusyId(''); }
@@ -127,7 +129,7 @@ export function StudentSchedulePage({ catalog, mentorId, initialSection, onNavig
       <div className="schedule-main">
         <section className="schedule-panel"><h2>Выбери ментора и тему</h2>
           {mentors.length === 0 ? <p>Одобренных менторов пока нет. <button type="button" className="link" onClick={() => onNavigate('/mentors')}>Посмотреть рейтинг</button></p> : <>
-            <label className="schedule-field">Ментор<select value={selectedMentor} onChange={event => setSelectedMentor(event.target.value)}>
+            <label className="schedule-field">Ментор<select aria-label="Ментор" value={selectedMentor} onChange={event => setSelectedMentor(event.target.value)}>
               <option value="">Выберите ментора</option>
               {mentors.map(mentor => <option key={mentor.id} value={mentor.id}>{mentor.displayName}</option>)}
             </select></label>

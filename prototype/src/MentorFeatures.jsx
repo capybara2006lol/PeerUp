@@ -31,8 +31,8 @@ export function MentorLeaderboard({ onNavigate, showBooking = true }) {
         <span className="leaderboard-rank">{index + 1}</span>
         <div className="leaderboard-person"><strong>{mentor.displayName}</strong><span>{roleName(mentor.role)} · {counted(mentor.answersCount, 'ответ', 'ответа', 'ответов')}{mentor.reviewCount > 0 ? ` · ★ ${mentor.averageRating} (${mentor.reviewCount})` : ''}</span></div>
         <strong className="leaderboard-points"><Medal size={20}/> {mentor.points} баллов</strong>
-        <button type="button" className="outline-button" onClick={() => onNavigate(`/mentors/${mentor.id}`)}>Профиль <ArrowRight size={16}/></button>
-        {showBooking && mentor.role === 'MENTOR' && <button type="button" className="outline-button" onClick={() => onNavigate(`/book-lesson/${mentor.id}`)}>Zoom-урок <ArrowRight size={16}/></button>}
+        <a className="outline-button" href={`/mentors/${mentor.id}`}>Профиль <ArrowRight size={16}/></a>
+        {showBooking && mentor.role === 'MENTOR' && <a className="outline-button" href={`/book-lesson/${mentor.id}`}>Zoom-урок <ArrowRight size={16}/></a>}
       </article>)}</div>}
   </main>;
 }
@@ -46,7 +46,7 @@ export function MentorScoreCard({ onNavigate }) {
   }, []);
   return <div className="mentor-score-card">
     <div><span className="eyebrow">ВАШ РЕЙТИНГ</span><strong>{score ? score.points : '—'} <small>баллов</small></strong><span>{score ? counted(score.answersCount, 'ответ', 'ответа', 'ответов') : 'Загружаем…'}</span></div>
-    <button className="link" type="button" onClick={() => onNavigate('/mentors')}>Весь рейтинг <ArrowRight size={17}/></button>
+    <a className="link" href={'/mentors'}>Весь рейтинг <ArrowRight size={17}/></a>
   </div>;
 }
 
@@ -89,7 +89,7 @@ export function StudentLessonRequests({ catalog, mentorId, initialSection, onNav
     <p className="feature-intro">Ответ на вопрос бесплатный. Индивидуальный Zoom-урок — платная услуга. Сейчас можно оставить заявку; оплата пока не подключена.</p>
     <div className="lesson-request-layout">
       <section className="feature-card"><h2>Записаться</h2>
-        {mentors.length === 0 ? <p>Одобренных менторов пока нет. <button type="button" className="link" onClick={() => onNavigate('/mentors')}>Рейтинг менторов <ArrowRight size={16}/></button></p> :
+        {mentors.length === 0 ? <p>Одобренных менторов пока нет. <a className="link" href={'/mentors'}>Рейтинг менторов <ArrowRight size={16}/></a></p> :
         <form className="form lesson-request-form" onSubmit={submit}>
           <label htmlFor="lesson-mentor">Ментор</label>
           <select id="lesson-mentor" value={selectedMentor} onChange={event => setSelectedMentor(event.target.value)} required><option value="">Выберите ментора</option>{mentors.map(mentor => <option key={mentor.id} value={mentor.id}>{mentor.displayName} · {roleName(mentor.role)}</option>)}</select>

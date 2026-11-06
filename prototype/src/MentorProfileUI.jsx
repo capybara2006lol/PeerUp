@@ -31,6 +31,7 @@ function ProfileItemsEditor({ title, itemLabel, values, onChange }) {
 
 export function MentorProfileEditor({ user, onNavigate, onToast }) {
   const [profile, setProfile] = useState(null);
+  const [languages, setLanguages] = useState('');
   const [bio, setBio] = useState('');
   const [achievements, setAchievements] = useState([]);
   const [certificates, setCertificates] = useState([]);
@@ -41,7 +42,7 @@ export function MentorProfileEditor({ user, onNavigate, onToast }) {
     let active = true;
     loadMentorProfile(user.id).then(data => {
       if (!active) return;
-      setProfile(data); setBio(data.bio); setAchievements(editableItems(data.achievements));
+      setProfile(data); setBio(data.bio); setLanguages(data.languages || ''); setAchievements(editableItems(data.achievements));
       setCertificates(editableItems(data.certificates));
       setExpertiseChapters(data.expertiseChapters || []);
     }).catch(problem => { if (active) setError(problem.message); });
@@ -51,8 +52,8 @@ export function MentorProfileEditor({ user, onNavigate, onToast }) {
   async function submit(event) {
     event.preventDefault(); setError(''); setBusy(true);
     try {
-      const data = await saveMentorProfile({ bio: bio.trim(), achievements: itemPayload(achievements), certificates: itemPayload(certificates), expertiseChapters });
-      setProfile(data); setBio(data.bio); setAchievements(editableItems(data.achievements));
+      const data = await saveMentorProfile({ bio: bio.trim(), languages: languages.trim(), achievements: itemPayload(achievements), certificates: itemPayload(certificates), expertiseChapters });
+      setProfile(data); setBio(data.bio); setLanguages(data.languages || ''); setAchievements(editableItems(data.achievements));
       setCertificates(editableItems(data.certificates));
       setExpertiseChapters(data.expertiseChapters || []);
       onToast('Профиль ментора сохранён.');
@@ -61,12 +62,13 @@ export function MentorProfileEditor({ user, onNavigate, onToast }) {
   }
 
   return <section className="mentor-editor" aria-label="Публичный профиль ментора">
-    <div className="mentor-editor-heading"><div><p className="eyebrow">ДЛЯ СТУДЕНТОВ</p><h2>Профиль ментора</h2></div><button type="button" className="link" onClick={() => onNavigate(`/mentors/${user.id}`)}>Посмотреть профиль <ArrowRight size={17}/></button></div>
+    <div className="mentor-editor-heading"><div><p className="eyebrow">ДЛЯ СТУДЕНТОВ</p><h2>Профиль ментора</h2></div><a className="link" href={`/mentors/${user.id}`}>Посмотреть профиль <ArrowRight size={17}/></a></div>
     {error && <p className="auth-error" role="alert">{error}</p>}
     {!profile && !error && <p>Загружаем профиль…</p>}
     {profile && <>
       <div className="mentor-editor-rating"><span><Medal size={20}/>{profile.points} баллов · {counted(profile.answersCount, 'ответ', 'ответа', 'ответов')}</span><span><Star size={20}/>{profile.averageRating == null ? 'Нет оценок' : `${profile.averageRating} / 5 · ${counted(profile.reviewCount, 'отзыв', 'отзыва', 'отзывов')}`}</span></div>
       <form onSubmit={submit} className="mentor-edit-form">
+        <label>Языки занятий<input value={languages} onChange={event=>setLanguages(event.target.value)} maxLength={160}/></label>
         <label>О себе<textarea value={bio} onChange={event => setBio(event.target.value)} maxLength={2000} rows={5} placeholder="Расскажите, какие темы объясняете и как помогаете студентам"/></label>
         <fieldset className="expertise-choice"><legend>Мои темы статистики</legend><div>{chapters.map(chapter=><label key={chapter.id}><input type="checkbox" checked={expertiseChapters.includes(chapter.id)} onChange={event=>setExpertiseChapters(items=>event.target.checked?[...items,chapter.id]:items.filter(id=>id!==chapter.id))}/><span>{chapter.id}. {chapter.title}</span></label>)}</div></fieldset>
         <ProfileItemsEditor title="Достижения" itemLabel="Достижение" values={achievements} onChange={setAchievements}/>
@@ -111,7 +113,7 @@ export function MentorDetailPage({ mentorId, user, onNavigate, onToast }) {
   }
 
   return <main className="page mentor-public-page">
-    <button className="back" type="button" onClick={() => onNavigate('/mentors')}><ArrowLeft size={18}/>Все менторы</button>
+    <a className="back" href={'/mentors'}><ArrowLeft size={18}/>Все менторы</a>
     {error && <p className="auth-error" role="alert">{error}</p>}
     {!profile && !error && <p>Загружаем профиль…</p>}
     {profile && <>
@@ -119,9 +121,10 @@ export function MentorDetailPage({ mentorId, user, onNavigate, onToast }) {
       <div className="mentor-public-metrics"><div><Medal size={24}/><strong>{profile.points}</strong><span>баллов · {counted(profile.answersCount, 'ответ', 'ответа', 'ответов')}</span></div><div><Star size={24}/><strong>{profile.averageRating == null ? '—' : `${profile.averageRating} / 5`}</strong><span>{counted(profile.reviewCount, 'отзыв', 'отзыва', 'отзывов')}</span></div></div>
       <section className="mentor-public-section"><h2>О себе</h2><p>{profile.bio || 'Ментор пока не добавил описание.'}</p></section>
       {!!profile.expertiseChapters?.length && <section className="mentor-public-section"><h2>Темы, с которыми помогает</h2><p>{profile.expertiseChapters.map(id=>chapters.find(chapter=>chapter.id===id)?.title).filter(Boolean).join(' · ')}</p></section>}
+      <p>{profile.languages || 'Язык занятия пока не указан.'}</p>
       <PublicItems title="Достижения" values={profile.achievements} icon={Trophy}/>
       <PublicItems title="Сертификаты" values={profile.certificates} icon={Certificate}/>
-      {user?.role === 'STUDENT' && <button type="button" className="cta mentor-book-action" onClick={() => onNavigate(`/book-lesson/${mentorId}`)}>Выбрать время Zoom-урока <ArrowRight size={18}/></button>}
+      {profile.role === 'MENTOR' && (!user || user.role === 'STUDENT') && <a className="cta mentor-book-action" href={`/book-lesson/${mentorId}`}>Выбрать время Zoom-урока <ArrowRight size={18}/></a>}
       <section className="mentor-public-section mentor-review-section"><h2>Отзывы</h2>
         {profile.canReview ? <form className="mentor-review-form" onSubmit={submit}>
           <h3>{profile.myReview ? 'Изменить свой отзыв' : 'Оставить отзыв'}</h3>

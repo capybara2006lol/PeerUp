@@ -1,9 +1,10 @@
+import { track } from './analytics.js';
 import { clearToken, rememberToken, rememberUser, savedToken } from './authStorage.js';
 
 export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 const statisticsPdfUrl = (typeof window !== 'undefined' ? window.PEERUP_CONFIG?.statisticsPdfUrl : null)
   || import.meta.env.VITE_STATISTICS_PDF_URL;
-const statisticsBook = {
+export const statisticsBook = {
   id: 'statistics', title: 'Statistics', authors: 'James T. McClave · Terry Sincich',
   description: 'Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.',
   subject: 'Статистика', pdfSize: 27338805, hasCover: false, published: true,
@@ -28,8 +29,10 @@ async function request(path, options = {}) {
     }
     if (response.status === 401) throw new Error('Неверный email или пароль либо срок входа истёк.');
     if (response.status === 403) throw new Error('Для этой страницы нет доступа.');
+    if (response.status === 400 && path === '/auth/reset-password') throw new Error('Ссылка недействительна или устарела.');
+    if (response.status === 503 && path === '/auth/forgot-password') throw new Error('Восстановление временно недоступно.');
     if (response.status === 413) throw new Error('Файл слишком большой: PDF до 50 МБ.');
-    if (response.status === 400 && path === '/auth/register') throw new Error('Проверьте факультет, направление, курс и выбранные темы.');
+    if (response.status === 400 && path === '/auth/register') throw new Error('Проверьте имя, email, пароль и поля выбранной роли.');
     if (response.status === 400 && path === '/admin/books') throw new Error('Проверь поля и файл: нужен PDF до 50 МБ, обложка PNG или JPEG.');
     if (response.status === 400 && path === '/mentor/profile') throw new Error('Проверь описание, названия, год и ссылки. Для ссылок нужен адрес https://.');
     if (response.status === 400 && path.endsWith('/review')) throw new Error('Выбери оценку от 1 до 5 и напиши отзыв от 10 символов.');
@@ -42,10 +45,10 @@ async function request(path, options = {}) {
     if (response.status === 409) throw new Error('Этот адрес уже зарегистрирован или действие недоступно.');
     throw new Error(`Сервер не смог выполнить запрос (${response.status}).`);
   }
-  if (response.status !== 204 && !response.headers.get('content-type')?.includes('application/json')) {
+  if (![202, 204].includes(response.status) && !response.headers.get('content-type')?.includes('application/json')) {
     throw new Error('Сервер PeerUp временно недоступен. Вход сохранён; попробуй ещё раз позже.');
   }
-  return response.status === 204 ? null : response.json();
+  return [202, 204].includes(response.status) ? null : response.json();
 }
 
 function rememberAuth(response) {
@@ -58,7 +61,7 @@ export const login = fields => request('/auth/login', { method: 'POST', body: JS
 export const loadMe = () => savedToken()
   ? request('/auth/me', { signal: AbortSignal.timeout(10000) }).then(user => { rememberUser(user); return user; })
   : Promise.resolve(null);
-export const updateProfile = displayName => request('/auth/me', { method: 'PATCH', body: JSON.stringify({ displayName }) });
+export const updateProfile = fields => request('/auth/me', { method: 'PATCH', body: JSON.stringify(fields) });
 export const requestMentorRole = () => request('/auth/mentor-request', { method: 'POST' });
 export async function logout() {
   try { if (savedToken()) await request('/auth/logout', { method: 'POST' }); }
@@ -110,7 +113,7 @@ export const createLessonRequest = fields => request('/lesson-requests', {
 });
 export const loadMentorLessonRequests = () => request('/mentor/lesson-requests');
 export const decideLessonRequest = (id, decision) => request(`/mentor/lesson-requests/${id}/${decision}`, { method: 'POST' });
-export const completeLessonRequest = id => request(`/mentor/lesson-requests/${id}/complete`, { method: 'POST' });
+export const completeLessonRequest = id => request(`/mentor/lesson-requests/${id}/complete`, { method: 'POST' }).then(recordLesson);
 export const loadMentorSlots = id => request(`/mentors/${encodeURIComponent(id)}/slots`);
 export const loadOwnSlots = () => request('/mentor/slots');
 export const openMentorSlot = fields => request('/mentor/slots', { method: 'POST', body: JSON.stringify(fields) });
@@ -125,7 +128,7 @@ export const loadMentorSlotBookings = () => request('/mentor/slot-bookings');
 export const setBookingZoomLink = (id, url) => request(`/mentor/slot-bookings/${id}/zoom-link`, {
   method: 'PATCH', body: JSON.stringify({ url }),
 });
-export const completeSlotBooking = id => request(`/mentor/slot-bookings/${id}/complete`, { method: 'POST' });
+export const completeSlotBooking = id => request(`/mentor/slot-bookings/${id}/complete`, { method: 'POST' }).then(recordLesson);
 export const loadStudentWaitlist = () => request('/slot-waitlist');
 export const joinSlotWaitlist = fields => request('/slot-waitlist', { method: 'POST', body: JSON.stringify(fields) });
 export const leaveSlotWaitlist = id => request(`/slot-waitlist/${id}/cancel`, { method: 'POST' });
@@ -138,3 +141,11 @@ export const changeUserRole = (id, role) => request(`/admin/users/${id}/role`, {
   method: 'PATCH', body: JSON.stringify({ role }),
 });
 export const rejectMentorRequest = id => request(`/admin/users/${id}/mentor-request/reject`, { method: 'POST' });
+
+export const requestRecovery = email => request('/auth/forgot-password', {method:'POST',body:JSON.stringify({email})});
+export const resetPassword = (token,password) => request('/auth/reset-password', {method:'POST',body:JSON.stringify({token,password})});
+
+function recordLesson(result) {
+  if (result?.completedAt || result?.status === 'COMPLETED') track('lesson_completed');
+  return result;
+}

@@ -1,5 +1,9 @@
 # Prototype Instructions
 
+## Решения по аудиту от 6 ноября 2026
+
+Актуальное наполнение главной — статистика для студентов 1–2 курсов и самостоятельных учащихся. Основное действие ведёт к поиску тем. Другие предметы и форматы сохраняют маршруты. Пустые форматы скрыты с витрины. В темах 1.1 и 2.4 допустимы самостоятельные примеры PeerUp. При регистрации студента обязательны имя, email и пароль. Учебная анкета заполняется позже. Подтверждённый контакт поддержки — https://t.me/OrgeIra. Эти решения обновляют ранние указания ниже.
+
 ## Product decisions from the user
 
 - Use the first selected PeerUp concept as the visual source: warm off-white academic editorial style, navy serif display type, royal-blue primary actions, and notebook photography.

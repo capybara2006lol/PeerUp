@@ -15,7 +15,7 @@
 .mentor-edit-hint { margin: 0; color: var(--muted); font-size: 13px; }
 .mentor-edit-item { display: flex; flex-direction: column; gap: 13px; padding: 18px; margin-bottom: 12px; border: 1px solid #e2e8f1; border-radius: 10px; background: #f9fbfe; }
 .mentor-edit-item-head { display: flex; align-items: center; justify-content: space-between; }
-.mentor-edit-item-head button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: transparent; color: #657391; }
+.mentor-edit-item-head button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: transparent; color: #52617a; }
 .mentor-edit-pair { display: grid; grid-template-columns: 1fr 130px; gap: 13px; }
 .mentor-edit-form > .cta { align-self: flex-start; }
 .mentor-public-page { max-width: 1150px; }
@@ -42,6 +42,6 @@
 .mentor-review-note { margin: 0 0 16px!important; color: var(--muted); font-size: 14px; }
 .mentor-review { padding: 18px 0; border-top: 1px solid #e5eaf2; }
 .mentor-review > div { display: flex; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
-.mentor-review span { color: #62718e; font-size: 13px; }
+.mentor-review span { color: #52617a; font-size: 13px; }
 .mentor-review p { margin: 8px 0 0; color: #465470; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 650px) { .mentor-editor { padding: 20px; } .mentor-editor-heading { align-items: flex-start; flex-direction: column; } .mentor-edit-pair, .mentor-public-metrics { grid-template-columns: 1fr; } .mentor-public-metrics { max-width: 250px; } }
