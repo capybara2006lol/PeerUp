@@ -28,6 +28,8 @@
 .auth-switch { margin-top: 22px; padding: 0; border: 0; background: transparent; color: var(--blue); font-size: 13px; font-weight: 700; }
 .access-card>svg { margin-bottom: 17px; color: var(--blue); }
 .access-card .cta { margin-top: 2px; }
+.access-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.access-actions .auth-switch { min-height: 40px; margin: 0; cursor: pointer; }
 .admin-lead { margin: 0 0 24px; color: var(--muted); }
 .admin-user-list { max-width: 920px; border-top: 1px solid #e1e7f0; }
 .admin-user-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; padding: 14px 0; border-bottom: 1px solid #e1e7f0; }

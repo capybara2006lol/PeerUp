@@ -142,3 +142,12 @@ a { color: inherit; }
 .service-help p { line-height: 1.65; }
 .welcome-search input::placeholder { color: #52617a; opacity: 1; }
 .welcome-search:focus-within { outline-color: #1248ad; }
+@media (max-width: 800px) {
+  .site-header .top-menu .drawer-group a[href="/ask"] { display: none; }
+  .site-header .top-menu .drawer-group:has(> a[href="/ask"]:only-of-type) { display: none; }
+  .site-header:has(dialog.top-menu[open]) .top-menu-toggle { opacity: 0; pointer-events: none; }
+}
+@media (max-width: 540px) {
+  .site-header .header-search { flex: 0 1 auto; max-width: none; min-height: 38px; padding: 8px 10px; }
+  .site-header .header-search span { display: inline; font-size: 12px; font-weight: 600; }
+}

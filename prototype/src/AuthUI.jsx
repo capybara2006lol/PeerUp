@@ -150,14 +150,15 @@ export function ProfilePage({ user, onSave, onApplyMentor, onNavigate, onToast }
   </main>;
 }
 
-export function AccessGate({ route, title, denied, onLogin, onKnowledge }) {
+export function AccessGate({ route, title, denied, onLogin, onRegister, onKnowledge }) {
   return <main className="auth-page"><div className="auth-card access-card">
     {denied ? <UsersThree size={30}/> : <BookOpen size={30}/>}
     <h1>{denied ? 'Нет доступа' : title}</h1>
     <p className="auth-intro">{denied ? 'Эта страница предназначена для другой роли.' : 'Войди в аккаунт, чтобы продолжить.'}</p>
     {!denied && route?.startsWith('/ask') && <p>Вопрос по теме бесплатный. Наставник отвечает письменно в личном кабинете. Фиксированного срока ответа нет.</p>}
     {!denied && route?.startsWith('/book-lesson') && <GuestLesson mentorId={route.split('/')[2]}/>}
-    <button className="cta" type="button" onClick={denied ? onKnowledge : onLogin}>{denied ? 'База знаний' : 'Войти'}<ArrowRight size={18}/></button>
+    <div className="access-actions"><button className="cta" type="button" onClick={denied ? onKnowledge : onLogin}>{denied ? 'База знаний' : 'Войти'}<ArrowRight size={18}/></button>
+    {!denied && route?.startsWith('/ask') && <button className="auth-switch" type="button" onClick={onRegister}>Создать аккаунт</button>}</div>
   </div></main>;
 }
 

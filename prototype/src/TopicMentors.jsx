@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Medal } from '@phosphor-icons/react';
 import { loadMentorLeaderboard } from './api';
 
-export function TopicMentors({ chapterIds, onNavigate }) {
+export function TopicMentors({ chapterIds, sectionNumber, showEmptyAction = true }) {
   const [mentors, setMentors] = useState([]);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -20,6 +20,6 @@ export function TopicMentors({ chapterIds, onNavigate }) {
       <span className="topic-mentor-avatar"><Medal size={20}/></span>
       <span><strong>{mentor.displayName}</strong><small>{mentor.role === 'TEACHER' ? 'Преподаватель' : 'Ментор'} · {mentor.points} баллов</small></span>
       <ArrowRight size={18}/>
-    </a>)}</div> : <p>Пока никто не указал эту главу в профиле. Можно задать вопрос в общей очереди по теме.</p>}
+    </a>)}</div> : <div className="topic-mentors-empty"><p>Пока никто не указал эту главу в профиле. Вопрос по теме попадёт в общую очередь.</p>{showEmptyAction&&<a href={sectionNumber ? `/ask-topic/${sectionNumber}` : '/ask'}>Задать вопрос по теме <ArrowRight size={18}/></a>}</div>}
   </section>;
 }

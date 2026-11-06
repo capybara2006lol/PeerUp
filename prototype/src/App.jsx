@@ -2,9 +2,9 @@ import { MenuDialog } from './MenuDialog';
 import { go, routeNow, migrateLegacyRoute } from './router.js';
 import { track } from './analytics.js';
 import { RecoveryPage } from './RecoveryPage';
-import { topicNotes } from './topicNotes.js';
+import { topicNotes, topicExercises } from './topicNotes.js';
 import { lazy, Suspense, createContext, useContext, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowLeft, Bell, BookOpen, BookBookmark, CalendarDots, ChatCircleDots, ChatCircleText, CheckCircle, GearSix, House, List, MagnifyingGlass, Medal, SignOut, Star, Target, UserCircle, UsersThree, X } from '@phosphor-icons/react';
+import { ArrowRight, ArrowLeft, Bell, BookOpen, BookBookmark, CalendarDots, CaretDown, ChatCircleDots, ChatCircleText, CheckCircle, GearSix, House, List, MagnifyingGlass, Medal, SignOut, Star, Target, UserCircle, UsersThree, X } from '@phosphor-icons/react';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
 import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookPdfUrl, uploadedBookCoverUrl, loadNotifications, readNotification, readAllNotifications, loadBookmarks, addBookmark, removeBookmark } from './api';
@@ -116,7 +116,7 @@ function Header({route,menuOpen,onMenuToggle,user,onLogout,unreadCount=0,showMen
   ];
   return <header className="header site-header"><div className="site-header-main"><Logo/>
     {showMenu&&<nav className="top-primary" aria-label="Основная навигация">{items.filter(item=>primaryIds.includes(item.id)).map(item=><a key={item.id} className={selected===item.id?'active':''} aria-current={selected===item.id?'page':undefined} href={item.path}>{item.label}</a>)}</nav>}
-    <div className="header-actions">{showMenu&&<a className="header-search" href={'/topics'} aria-label="Поиск материалов"><MagnifyingGlass size={20}/><span>Поиск материалов...</span></a>}<span className="header-language"><LanguageSwitcher/></span>{user?<><a className="notification-bell" href={'/notifications'} aria-label={`Уведомления: ${unreadCount} непрочитанных`}><Bell size={23}/>{unreadCount>0&&<span className="notification-badge">{unreadCount>99?'99+':unreadCount}</span>}</a><a className="header-user profile-shortcut" href={'/profile'} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></a><a className="mobile-avatar" href={'/profile'} aria-label="Открыть профиль"><UserCircle size={28} weight="duotone"/></a></>:<a className="header-login" href={'/login'}>Войти</a>}{showMenu&&<button type="button" className="top-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-top-menu" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={22}/>:<List size={22}/>}<span>Меню</span></button>}</div>
+    <div className="header-actions">{showMenu&&<a className="header-search" href={'/topics'} aria-label="Поиск материалов"><MagnifyingGlass size={20}/><span>Поиск</span></a>}<span className="header-language"><LanguageSwitcher/></span>{user?<><a className="notification-bell" href={'/notifications'} aria-label={`Уведомления: ${unreadCount} непрочитанных`}><Bell size={23}/>{unreadCount>0&&<span className="notification-badge">{unreadCount>99?'99+':unreadCount}</span>}</a><a className="header-user profile-shortcut" href={'/profile'} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></a><a className="mobile-avatar" href={'/profile'} aria-label="Открыть профиль"><UserCircle size={28} weight="duotone"/></a></>:<a className="header-login" href={'/login'}>Войти</a>}{showMenu&&<button type="button" className="top-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-top-menu" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={22}/>:<List size={22}/>}<span>Меню</span></button>}</div>
   </div>{showMenu&&menuOpen&&<MenuDialog onClose={onMenuToggle}><div className="drawer-heading"><Logo/><button type="button" aria-label="Закрыть меню" onClick={onMenuToggle}><X size={22}/></button></div><a className="drawer-primary" href={'/ask'}><ChatCircleText size={24}/>Задать вопрос<ArrowRight size={20}/></a>{drawerGroups.map(group=><div className="drawer-group" key={group.label}><p>{group.label}</p>{group.ids.map(id=>items.find(item=>item.id===id)).filter(Boolean).map(item=>{const Icon=item.icon;return <a key={item.id} className={selected===item.id?'active':''} aria-current={selected===item.id?'page':undefined} href={item.path}><Icon size={23}/>{item.label}{item.id==='notifications'&&unreadCount>0&&<span className="top-unread">{unreadCount}</span>}</a>})}</div>)}<div className="drawer-footer"><LanguageSwitcher/>{user&&<button type="button" onClick={()=>{onLogout();onMenuToggle()}}><SignOut size={23}/>Выйти</button>}{!user&&<a href={'/login'}><UserCircle size={23}/>Войти</a>}</div></MenuDialog>}</header>;
 }
 function MobileBottomNav({route,user}){
@@ -144,15 +144,15 @@ function Home({user}){
 
         <h1>Разберись в статистике.</h1>
         <p className="welcome-lead">Для студентов 1–2 курсов и тех, кто учится самостоятельно. Найди тему, открой нужную страницу учебника Statistics на английском или задай вопрос наставнику.</p>
-        <a className="cta" href="/topics">Найти тему <ArrowRight size={20}/></a>
+        <a className="cta" href="#topic-search">Найти тему <ArrowRight size={20}/></a>
       </div>
       <picture className="welcome-art"><source media="(max-width: 800px)" srcSet="/assets/hero-graduation.webp"/><img className="welcome-photo" src="/assets/hero-study.webp" alt="" fetchPriority="high"/></picture>
     </section>
-    <section className="welcome-find" aria-label="Поиск темы">
+    <section id="topic-search" className="welcome-find" aria-label="Поиск темы">
       <div className="welcome-find-heading"><h2>Найти тему</h2><p>Поиск по темам статистики</p></div>
       <label className="welcome-search" htmlFor="welcome-topic-search"><MagnifyingGlass size={22}/><input id="welcome-topic-search" aria-label="Поиск темы" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Название или номер темы"/></label>
       {normalized&&<div className="welcome-results" aria-live="polite">{matches.length?matches.map(section=><a key={section.number} href={`/section/${section.number}`}><span>{section.number}</span><strong>{section.title}</strong><small>Книга, с. {section.page}</small><ArrowRight size={17}/></a>):<p>Тема не найдена.</p>}</div>}
-      {normalized&&<TopicMentors chapterIds={[...new Set(matches.map(section=>section.chapterId))]} onNavigate={go}/>}
+      {normalized&&<TopicMentors chapterIds={[...new Set(matches.map(section=>section.chapterId))]} sectionNumber={matches.length===1?matches[0].number:null}/>}
     </section>
     <section className="home-quick" aria-label="Популярные функции"><h2>Популярные функции</h2><div className="home-quick-grid">
       {[{label:'Рейтинг менторов',path:'/mentors',icon:Star},{label:user?.role==='STUDENT'?'Мои цели':'Темы',path:user?.role==='STUDENT'?'/goals':'/topics',icon:Target},{label:'Задать вопрос',path:'/ask',icon:ChatCircleDots},{label:'База знаний',path:'/knowledge',icon:BookBookmark}].map(item=>{const Icon=item.icon;return <a key={item.path} href={item.path}><Icon size={32} weight="regular"/><span>{item.label}</span></a>})}
@@ -185,10 +185,10 @@ function Books({subject=subjectById('statistics'),uploadedBooks=[],bookError=''}
         {count===0&&<p className="books-empty">Книг пока нет.</p>}
         <div className="books-grid">{statisticsBook&&<article className="book-card">
           <a className="book-cover-button" href={'/book/statistics'} aria-label="Открыть книгу Statistics"><img src="/assets/statistics-cover.webp" alt="Обложка книги Statistics, 12-е издание"/></a>
-          <div className="book-card-body"><h3>{statisticsBook.title}</h3><p>{statisticsBook.authors}</p><span>{t('12-е издание')} · {formatCount(chapters.length, 'chapter')} · {formatCount(sections.length, 'topic')}</span><a href={'/book/statistics'}><BookOpen size={18}/>Открыть книгу</a></div>
+          <div className="book-card-body"><h3>{statisticsBook.title}</h3><p>{statisticsBook.authors}</p><span>{t('12-е издание')} · {formatCount(chapters.length, 'chapter')} · {formatCount(sections.length, 'topic')}</span><a className="book-card-read" href={'/book/statistics/read'}><BookOpen size={18}/>Читать книгу</a><a className="book-card-about" href={'/book/statistics'}>О книге <ArrowRight size={16}/></a></div>
         </article>}{otherBooks.map(book => <article className="book-card" key={book.id}>
           <a className="book-cover-button" href={`/book/${book.id}`} aria-label={`Открыть книгу ${book.title}`}><UploadedCover book={book}/></a>
-          <div className="book-card-body"><h3>{book.title}</h3><p>{book.authors}</p><span>{book.subject} · PDF</span><a href={`/book/${book.id}`}><BookOpen size={18}/>Открыть книгу</a></div>
+          <div className="book-card-body"><h3>{book.title}</h3><p>{book.authors}</p><span>{book.subject} · PDF</span><a className="book-card-read" href={`/book/${book.id}/read`}><BookOpen size={18}/>Читать книгу</a><a className="book-card-about" href={`/book/${book.id}`}>О книге <ArrowRight size={16}/></a></div>
         </article>)}</div>
       </section>
     </div>
@@ -197,25 +197,23 @@ function Books({subject=subjectById('statistics'),uploadedBooks=[],bookError=''}
 
 function BookDetail({book=null}){
   const {chapters}=useCatalog();
-  if(book&&book.id!==statisticsBookId)return <main className="book-detail-page">
-    <a className="back" href={`/subjects/${subjectForBook(book).id}/books`}><ArrowLeft size={18}/>К книгам</a>
-    <section className="book-detail-layout" aria-label={`О книге ${book.title}`}>
-      <UploadedCover book={book} className="book-detail-cover"/>
-      <div className="book-detail-copy"><p className="eyebrow">{book.subject}</p><h1>{book.title}</h1><p className="book-detail-authors">{book.authors}</p><p className="book-detail-meta">PDF · {Math.max(1,Math.round(book.pdfSize/1024/1024))} МБ</p><h2>О книге</h2><p className="book-detail-description">{book.description}</p><a className="cta" href={`/book/${book.id}/read`}>Читать книгу<ArrowRight size={20}/></a></div>
-    </section>
-  </main>;
+  const isStatistics=!book||book.id===statisticsBookId;
+  const title=book?.title||'Statistics';
+  const readerPath=isStatistics?'/book/statistics/read':`/book/${book.id}/read`;
   return <main className="book-detail-page">
-    <a className="back" href={'/subjects/statistics/books'}><ArrowLeft size={18}/>К книгам</a>
-    <section className="book-detail-layout" aria-label="О книге Statistics">
-      <img className="book-detail-cover" src="/assets/statistics-cover.webp" alt="Обложка книги Statistics, 12-е издание"/>
+    <a className="back" href={isStatistics?'/subjects/statistics/books':`/subjects/${subjectForBook(book).id}/books`}><ArrowLeft size={18}/>К книгам</a>
+    <section className="book-detail-layout" aria-label={`О книге ${title}`}>
+      {isStatistics?<img className="book-detail-cover" src="/assets/statistics-cover.webp" alt="Обложка книги Statistics, 12-е издание"/>:<UploadedCover book={book} className="book-detail-cover"/>}
       <div className="book-detail-copy">
-        <p className="eyebrow">FUNDAMENTAL OF STATISTICS</p>
-        <h1>{book?.title||'Statistics'}</h1>
+        <p className="eyebrow">{isStatistics?'FUNDAMENTAL OF STATISTICS':book.subject}</p>
+        <h1>{title}</h1>
         <p className="book-detail-authors">{book?.authors||'James T. McClave · Terry Sincich'}</p>
-        <p className="book-detail-meta">12-е издание · 904 страницы · {((book?.pdfSize || 27338805)/1048576).toFixed(1)} MiB · {formatCount(chapters.length, 'chapter')}</p>
+        <p className="book-detail-meta">{isStatistics?<>12-е издание · 904 страницы · {((book?.pdfSize || 27338805)/1048576).toFixed(1)} MiB · {formatCount(chapters.length, 'chapter')}</>:<>PDF · {Math.max(1,Math.round(book.pdfSize/1024/1024))} МБ</>}</p>
+      </div>
+      <div className="book-detail-more">
         <h2>О книге</h2>
         <p className="book-detail-description">{book?.description||'Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.'}</p>
-        <a className="cta" href={'/book/statistics/read'}>Читать книгу<ArrowRight size={20}/></a>
+        <a className="cta" href={readerPath}>Читать книгу<ArrowRight size={20}/></a>
       </div>
     </section>
   </main>;
@@ -346,6 +344,20 @@ function BookReader({initialNumber=null,book=null}){
     const section=getSection(number);
     if(section)turnPage(pdfPageFor(section));
   }
+  const topicSelectors=()=><>
+    <label>Глава
+      <select aria-label="Глава книги" value={currentChapter?.id||''} onChange={event=>jumpToChapter(event.target.value)}>
+        <option value="" disabled>Выберите главу</option>
+        {chapters.map(chapter=><option key={chapter.id} value={chapter.id}>{chapter.id}. {chapter.title}</option>)}
+      </select>
+    </label>
+    <label>Тема
+      <select aria-label="Тема книги" value={currentSection?.number||''} onChange={event=>jumpToTopic(event.target.value)} disabled={!currentChapter}>
+        <option value="" disabled>Выберите тему</option>
+        {currentChapter?.sections.map(section=><option key={section.number} value={section.number}>{section.number} · {section.title}</option>)}
+      </select>
+    </label>
+  </>;
   return <main className="pdf-viewer-page" aria-label={`PDF книги ${book?.title||'Statistics'}`}>
     <div className="pdf-viewer-bar">
       <a className="pdf-viewer-back" href={book?`/book/${book.id}`:'/book/statistics'}><ArrowLeft size={18}/>О книге</a>
@@ -360,21 +372,10 @@ function BookReader({initialNumber=null,book=null}){
     </div>
     {bookmarkError&&<p className="pdf-bookmark-error" role="alert">{bookmarkError}</p>}
     {showBookmarks&&<div className="pdf-bookmarks-panel"><strong>Сохранённые страницы</strong>{bookmarks.length?bookmarks.slice().sort((a,b)=>a.pageNumber-b.pageNumber).map(item=><button key={item.id} type="button" onClick={()=>{turnPage(item.pageNumber);setShowBookmarks(false)}}>Страница {item.pageNumber} <ArrowRight size={16}/></button>):<p>Пока нет закладок. Откройте страницу и нажмите «Закладка».</p>}</div>}
-    {!book&&!pdfError&&<nav className="pdf-topic-nav" aria-label="Навигация по темам книги">
-      <strong>Перейти к теме</strong>
-      <label>Глава
-        <select aria-label="Глава книги" value={currentChapter?.id||''} onChange={event=>jumpToChapter(event.target.value)}>
-          <option value="" disabled>Выберите главу</option>
-          {chapters.map(chapter=><option key={chapter.id} value={chapter.id}>{chapter.id}. {chapter.title}</option>)}
-        </select>
-      </label>
-      <label>Тема
-        <select aria-label="Тема книги" value={currentSection?.number||''} onChange={event=>jumpToTopic(event.target.value)} disabled={!currentChapter}>
-          <option value="" disabled>Выберите тему</option>
-          {currentChapter?.sections.map(section=><option key={section.number} value={section.number}>{section.number} · {section.title}</option>)}
-        </select>
-      </label>
-    </nav>}
+    {!book&&!pdfError&&<>
+      <nav className="pdf-topic-nav" aria-label="Навигация по темам книги"><strong>Перейти к теме</strong>{topicSelectors()}</nav>
+      <details className="pdf-topic-nav-mobile"><summary><span>Перейти к теме{currentSection&&<small> · § {currentSection.number}</small>}</span><CaretDown size={18}/></summary><div>{topicSelectors()}</div></details>
+    </>}
     {pdfError
       ? <ReaderError message="Не удалось открыть книгу." onRetry={retry} pdfUrl={pdfUrl} page={page}/>
       : pdfDoc
@@ -401,7 +402,7 @@ function Catalog(){
     <label className="catalog-search"><MagnifyingGlass size={23}/><span className="sr-only">Поиск темы</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти тему: медиана, вероятность, p-value…"/></label>
     <div className="catalog-main compact-catalog">{normalized ? <>{matches.length ? <div className="search-results">{matches.map(section=><a key={section.number} className="section-row" href={`/section/${section.number}`}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>{getChapter(section.chapterId).title}</em></span><ArrowRight size={20}/></a>)}</div> : <div className="catalog-empty">Тема не найдена.</div>}</> : chapters.map(chapter=><section className="chapter-card" key={chapter.id}><button className="chapter-toggle" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span className="chapter-index">{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><small>{chapter.sections.length} тем</small><ArrowRight size={19}/></button>{openId===chapter.id&&<div className="chapter-sections">{chapter.sections.map(section=><a key={section.number} className="section-row" href={`/section/${section.number}`}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>С. {section.page} книги</em></span><ArrowRight size={19}/></a>)}</div>}</section>)}
     </div>
-    {normalized&&<TopicMentors chapterIds={[...new Set(matches.map(section=>section.chapterId))]} onNavigate={go}/>}
+    {normalized&&<TopicMentors chapterIds={[...new Set(matches.map(section=>section.chapterId))]} sectionNumber={matches.length===1?matches[0].number:null}/>}
   </main>;
 }
 
@@ -426,14 +427,15 @@ function SectionPage({number,onAsk}){
       <article className="section-content">
         <p className="eyebrow">Глава {chapter.id} · § {number}</p>
         <h1>{section.title}</h1>
-        {topicNotes[number]?.map(line=><p key={line}>{t(line)}</p>)}
-        <a className="section-book-link" href={`/book/statistics/read/${number}`}>
+        <div className="section-primary-actions"><a className="section-book-link" href={`/book/statistics/read/${number}`}>
           <span className="section-book-icon"><BookOpen size={30} weight="regular" aria-hidden="true"/></span>
           <span className="section-book-copy"><small>STATISTICS · 12-Е ИЗДАНИЕ</small><strong>Открыть страницу темы в книге</strong><span>McClave & Sincich · § {number} · с. {section.page}</span></span>
           <ArrowRight size={24} aria-hidden="true"/>
-        </a>
-        <div className="section-footer"><CTA onClick={()=>onAsk(number)}>Задать вопрос</CTA>{next&&<a className="outline-button" href={`/section/${next.number}`}>Следующая тема: {next.number} <ArrowRight size={17}/></a>}</div>
-        <TopicMentors chapterIds={[chapter.id]} onNavigate={go}/>
+        </a><CTA onClick={()=>onAsk(number)}>Задать вопрос</CTA></div>
+        {topicNotes[number]?.map(line=><p key={line}>{t(line)}</p>)}
+        {topicExercises[number]&&<div className="topic-exercise"><strong>Попробуй сам</strong><p>{t(topicExercises[number].prompt)}</p><details><summary>Показать решение</summary><p>{t(topicExercises[number].answer)}</p></details></div>}
+        <div className="section-footer">{next&&<a className="outline-button" href={`/section/${next.number}`}>Следующая тема: {next.number} <ArrowRight size={17}/></a>}</div>
+        <TopicMentors chapterIds={[chapter.id]} sectionNumber={number} showEmptyAction={false}/>
       </article>
     </div>
   </main>;
@@ -727,7 +729,7 @@ export function App({initialRoute, publicBooks=[]}={}){
   },[route,gatedGuest,catalog,id]);
   function gated(view,allowed,title){
     if(!authReady)return <main className="auth-page">Проверяем вход…</main>;
-    if(!user)return <AccessGate route={route} title={title} onLogin={()=>{sessionStorage.setItem('peerup:return',route);setReturnTo(route);go('/login')}} onKnowledge={()=>go('/knowledge')}/>;
+    if(!user)return <AccessGate route={route} title={title} onLogin={()=>{sessionStorage.setItem('peerup:return',route);setReturnTo(route);go('/login')}} onRegister={()=>{sessionStorage.setItem('peerup:return',route);setReturnTo(route);go('/register')}} onKnowledge={()=>go('/knowledge')}/>;
     if(!allowed)return <AccessGate denied onKnowledge={()=>go('/knowledge')}/>;
     return view;
   }

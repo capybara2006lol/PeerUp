@@ -23,6 +23,8 @@
 .topic-mentors a>span:nth-child(2) { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .topic-mentors a strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topic-mentors a small { margin-top: 4px; font-size: 11px; letter-spacing: 0; text-transform: none; }
+.topic-mentors-empty p { margin: 0 0 12px; color: #465575; font-size: 14px; line-height: 1.5; }
+.topic-mentors .topic-mentors-empty a { display: inline-flex; width: auto; min-height: 42px; padding: 9px 13px; border-color: #b9cef0; color: var(--blue); font-size: 13px; font-weight: 700; }
 .topic-mentor-avatar { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #e7f0ff; color: var(--blue); }
 .registration-details { display: flex; flex-direction: column; }
 .auth-card:has(.registration-details) { width: min(100%, 640px); }

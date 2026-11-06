@@ -1,5 +1,14 @@
 // Reviewed product and statistics terms; the remaining source phrases live in translations.json.
 export const translationOverrides = {
+  'Поиск': { en: 'Search', uz: 'Qidiruv' },
+  'Попробуй сам': { en: 'Try it yourself', uz: 'O‘zingiz sinab ko‘ring' },
+  'Показать решение': { en: 'Show solution', uz: 'Yechimni ko‘rsatish' },
+  'Задать вопрос по теме': { en: 'Ask about this topic', uz: 'Shu mavzu bo‘yicha savol berish' },
+  'Пока никто не указал эту главу в профиле. Вопрос по теме попадёт в общую очередь.': { en: 'No mentor has listed this chapter yet. Your question will go to the shared topic queue.', uz: 'Hozircha hech bir mentor bu bobni profilida ko‘rsatmagan. Savolingiz mavzu bo‘yicha umumiy navbatga tushadi.' },
+  'Как улучшить опрос студентов, чтобы вывод был ближе ко всему вузу?': { en: 'How could you survey students so the result better represents the whole university?', uz: 'Natija butun universitetga yaqinroq bo‘lishi uchun talabalarni qanday so‘rash mumkin?' },
+  'Возьми случайную выборку из списков утренних и вечерних групп, а затем учти размер каждой группы.': { en: 'Randomly sample students from both morning and evening groups, then account for each group’s size.', uz: 'Ertalabki va kechki guruhlardan tasodifiy tanlang, so‘ng har bir guruh hajmini hisobga oling.' },
+  'Убери 18 из ряда 2, 3, 3, 4, 18. Чему равна медиана оставшихся четырёх значений?': { en: 'Remove 18 from 2, 3, 3, 4, 18. What is the median of the four remaining values?', uz: '2, 3, 3, 4, 18 qatoridan 18 ni olib tashlang. Qolgan to‘rtta qiymatning medianasi nechaga teng?' },
+  'Медиана — среднее двух центральных значений: (3 + 3) / 2 = 3.': { en: 'The median is the average of the two middle values: (3 + 3) / 2 = 3.', uz: 'Mediana o‘rtadagi ikki qiymatning o‘rtachasi: (3 + 3) / 2 = 3.' },
   'Помощь и данные аккаунта': { en: 'Help and account data', uz: 'Yordam va hisob ma’lumotlari' },
   'Вопросы и уроки': { en: 'Questions and lessons', uz: 'Savollar va darslar' },
   'Данные аккаунта': { en: 'Account data', uz: 'Hisob ma’lumotlari' },
