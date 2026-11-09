@@ -61,7 +61,7 @@ const sessionRetryMessage = 'Нет связи с сервером. Вход с�
 // The PDF includes 27 front-matter pages before the book's printed page 1.
 const pdfPageFor = section => section?.page ? Number(section.page) + 27 : 1;
 
-function Logo(){ return <a className="logo" href={'/'} aria-label="PeerUp — главная"><img src="/assets/peerup-logo.png" width="547" height="170" alt="" aria-hidden="true"/></a> }
+function Logo(){ return <a className="logo" href={'/'} aria-label="PeerUp — главная">Peer <span>Up</span></a> }
 const sidebarGroups = user => [
   { label: 'ОСНОВНОЕ', items: [
     { id: 'home', label: 'Главная', path: '/', icon: House },
@@ -128,6 +128,19 @@ function MobileBottomNav({route,user}){
     {id:'profile',label:'Профиль',path:user?'/profile':'/login',icon:UserCircle},
   ];
   return <nav className="mobile-bottom-nav" aria-label="Быстрая навигация">{entries.map(entry=>{const Icon=entry.icon;return <a key={entry.id} className={selected===entry.id?'active':''} aria-current={selected===entry.id?'page':undefined} href={entry.path}><Icon size={24} weight={selected===entry.id?'fill':'regular'}/><span>{entry.label}</span></a>})}</nav>;
+}
+function SiteFooter({withMobileNav}){
+  return <footer className={'site-footer'+(withMobileNav?' has-mobile-nav':'')} aria-label="Информация о PeerUp">
+    <div className="site-footer-inner">
+      <div className="site-footer-brand"><Logo/><p>Изучай материалы, находи нужные темы и задавай вопросы наставникам.</p></div>
+      <nav className="site-footer-links" aria-label="Разделы сайта"><h2>Разделы</h2>
+        <a href="/knowledge">База знаний</a><a href="/topics">Темы</a><a href="/ask">Задать вопрос</a><a href="/mentors">Рейтинг менторов</a>
+      </nav>
+      <div className="site-footer-support"><h2>Поддержка</h2><a href="/help">Помощь</a>
+        <a className="site-footer-contact" href="https://t.me/OrgeIra">Telegram @OrgeIra <ArrowRight size={18} aria-hidden="true"/></a>
+      </div>
+    </div>
+  </footer>;
 }
 function SettingsPage({user}){return <main className="page settings-page"><h1>Настройки</h1><section><h2>Язык сайта</h2><LanguageSwitcher/></section><section><h2>Быстрый доступ</h2><a className="outline-button" href={'/topics'}>Темы</a>{user&&<><a className="outline-button" href={'/notifications'}>Уведомления</a><a className="outline-button" href={'/profile'}>Профиль</a></>}</section></main>}
 function CTA({children,onClick,type='button',light=false,disabled=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick} disabled={disabled}>{children}<ArrowRight size={20}/></button>}
@@ -794,9 +807,10 @@ export function App({initialRoute, publicBooks=[]}={}){
   else page=<main className="page"><h1>Страница не найдена</h1><a href="/topics">Все темы</a></main>;
   const pdfRoute=route.startsWith('/book/statistics/')||/^\/book\/[^/]+\/read$/.test(route);
   const adminRoute=route.startsWith('/admin');
+  const showMobileNav=!pdfRoute&&!adminRoute&&route!=='/login'&&route!=='/register';
   return <CatalogContext.Provider value={catalog}><div className={'app-shell'+(pdfRoute?' pdf-mode':'')+(adminRoute?' admin-mode':'')}>
-    <div className="app-main">{!pdfRoute&&<Header route={route} menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount} showMenu={!adminRoute}/>}{(apiError||(catalogError&&(route==='/topics'||route.startsWith('/chapter/')||route.startsWith('/section/'))))&&<p className="api-error" role="alert">{apiError||catalogError}</p>}<Suspense fallback={<p role="status">Загружаем…</p>}>{page}</Suspense>{!pdfRoute && <footer className="support-footer"><a href="/help">Помощь и данные аккаунта</a><a href="https://t.me/OrgeIra">Поддержка в Telegram · @OrgeIra</a></footer>}</div>
-    {!pdfRoute&&!adminRoute&&route!=='/login'&&route!=='/register'&&<MobileBottomNav route={route} user={user}/>}
+    <div className="app-main">{!pdfRoute&&<Header route={route} menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount} showMenu={!adminRoute}/>}{(apiError||(catalogError&&(route==='/topics'||route.startsWith('/chapter/')||route.startsWith('/section/'))))&&<p className="api-error" role="alert">{apiError||catalogError}</p>}<Suspense fallback={<p role="status">Загружаем…</p>}>{page}</Suspense>{!pdfRoute&&!adminRoute&&<SiteFooter withMobileNav={showMobileNav}/>}</div>
+    {showMobileNav&&<MobileBottomNav route={route} user={user}/>}
     <NotificationToast message={toast} onClose={()=>setToast(null)}/>
   </div></CatalogContext.Provider>;
 }

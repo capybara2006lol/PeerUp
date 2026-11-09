@@ -11,6 +11,7 @@ import "./auth.css";
 import "./admin.css";
 import "./topnav.css";
 import "./mobile-redesign.css";
+import "./site-footer.css";
 
 migrateLegacyRoute();
 createRoot(document.getElementById("root")).render(

@@ -199,4 +199,11 @@ export const translationOverrides = {
   'Таблица сопряжённости': { en: 'Contingency table', uz: 'Kontingensiya jadvali' },
   'Книга, с.': { en: 'Book, p.', uz: 'Kitob, b.' },
   'Язык интерфейса': { en: 'Interface language', uz: 'Interfeys tili' },
+  'Информация о PeerUp': { en: 'About PeerUp', uz: 'PeerUp haqida' },
+  'Изучай материалы, находи нужные темы и задавай вопросы наставникам.': { en: 'Study materials, find the topics you need, and ask mentors questions.', uz: 'Materiallarni o‘rganing, kerakli mavzularni toping va mentorlarga savol bering.' },
+  'Разделы сайта': { en: 'Site sections', uz: 'Sayt bo‘limlari' },
+  'Разделы': { en: 'Explore', uz: 'Bo‘limlar' },
+  'Темы': { en: 'Topics', uz: 'Mavzular' },
+  'Поддержка': { en: 'Support', uz: 'Yordam' },
+  'Помощь': { en: 'Help', uz: 'Yordam sahifasi' },
 };

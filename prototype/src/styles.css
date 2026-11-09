@@ -141,3 +141,4 @@
 .topic-exercise details p{padding-top:7px;border-top:1px solid #d8e4f4}
 .section-primary-actions{display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin:22px 0 28px}
 .section-primary-actions .cta{min-height:48px}
+@media(max-width:520px){body{min-width:0}}
