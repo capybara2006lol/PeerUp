@@ -1,4 +1,5 @@
-.site-header .logo { display: inline-flex; align-items: baseline; flex: none; gap: .14em; white-space: nowrap; }
+.site-header .logo { display: inline-flex; align-items: center; flex: none; white-space: nowrap; }
+.site-header .logo .logo-graphic { width: 137px; }
 .site-header .header-actions { display: flex; align-items: center; margin-left: auto; }
 .site-header .header-search { display: none; align-items: center; gap: 9px; min-width: 0; padding: 11px 15px; border: 0; border-radius: 999px; background: #f0f3fc; color: #455575; font-size: 13px; white-space: nowrap; }
 .site-header .header-search:hover { background: #e6ecfa; }
@@ -37,7 +38,7 @@
 @media (max-width: 800px) {
   .site-header { position: sticky; top: 0; z-index: 80; min-height: 74px; padding: 0 18px; background: #fff; }
   .site-header-main { min-height: 74px; gap: 9px; }
-  .site-header .logo { font-size: 30px; }
+  .site-header .logo .logo-graphic { width: 120px; }
   .site-header .header-actions { flex: 1; gap: 5px; min-width: 0; }
   .site-header .header-search { display: inline-flex; flex: 1; max-width: 230px; margin-right: auto; }
   .site-header .header-language,.site-header .header-user { display: none; }
@@ -90,7 +91,7 @@
 }
 @media (max-width: 540px) {
   .site-header { padding: 0 12px; }
-  .site-header .logo { font-size: 26px; }
+  .site-header .logo .logo-graphic { width: 110px; }
   .site-header .header-search { min-width: 38px; padding: 10px; }
   .site-header .header-search span { display: none; }
   .welcome-hero,.welcome-copy { min-height: 442px; }

@@ -40,7 +40,7 @@ try {
       <meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}">
       <meta property="og:image" content="${origin}/assets/hero-statistics.webp">`;
     const app = renderToString(createElement(App,{initialRoute:route,publicBooks:[statisticsBook]}));
-    const html = shell.replace(/<title>.*?<\/title>/,()=>meta).replace('<div id="root"></div>',()=>`<div id="root">${app}</div>`);
+    const html = shell.replace(/<title>.*?<\/title>/,()=>meta).replace('<div id="root"></div>',()=>`<div id="root" data-prerender-route="${escape(route)}">${app}</div>`);
     const dest = path.join(root, route==='/' ? 'index.html' : route+'.html');
     await mkdir(path.dirname(dest), {recursive:true});
     await writeFile(dest, html);

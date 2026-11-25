@@ -1,0 +1,207 @@
+.site-header .theme-toggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid #dbe3f1;
+  border-radius: 50%;
+  background: #f0f3fc;
+  color: #07153f;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.site-header .theme-toggle:hover { background: #e4ebfa; border-color: #a7bfe9; transform: translateY(-1px); }
+.site-header .theme-toggle:focus-visible { outline: 3px solid #1958d5; outline-offset: 3px; }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --navy: #f2f5ff;
+  --blue: #9abaff;
+  --muted: #b4c1d7;
+  --line: #354562;
+  --soft: #1c2e4b;
+  color: #e9effc;
+  background: #101929;
+}
+
+html[data-theme="dark"] :is(body, .app-shell, .app-main, .page, .welcome-page, .welcome-find, .home-recommended, .home-library, .home-quick) {
+  background-color: #101929;
+  color: #e9effc;
+}
+html[data-theme="dark"] :is(.knowledge-page, .books-page, .book-detail-page, .auth-page, .admin-workspace) { background-color: #121e31; }
+html[data-theme="dark"] :is(.header, .site-header, .app-sidebar, .knowledge-heading, .books-heading, .admin-navigation) {
+  background-color: #17243a;
+  color: #eef3ff;
+  border-color: #354562;
+}
+html[data-theme="dark"] .site-header .theme-toggle { border-color: #405374; background: #263755; color: #ffcd77; }
+html[data-theme="dark"] .site-header .theme-toggle:hover { background: #34486a; border-color: #6b87b5; }
+html[data-theme="dark"] .site-header .header-search,
+html[data-theme="dark"] .site-header .header-search:hover { background: #253650; color: #d9e5ff; }
+html[data-theme="dark"] .site-header :is(.sidebar-open, .header-login) { color: #e9effc; }
+html[data-theme="dark"] .site-header .mobile-avatar { background: #263755; color: #e9effc; }
+html[data-theme="dark"] .language-switcher { background: #22334f; border-color: #425676; color: #e9effc; }
+
+html[data-theme="dark"] .sidebar-link { color: #e9effc; }
+html[data-theme="dark"] .sidebar-link:hover,
+html[data-theme="dark"] .sidebar-mobile-close:hover,
+html[data-theme="dark"] .sidebar-open:hover { background: #253650; }
+html[data-theme="dark"] .sidebar-link.is-active { background: #275bcc; border-color: #567fe2; color: #fff; }
+html[data-theme="dark"] .sidebar-extra { border-color: #405170; }
+html[data-theme="dark"] .sidebar-language { color: #b4c1d7; }
+html[data-theme="dark"] :is(.sidebar-mobile-close, .sidebar-open, .sidebar-signout) { color: #e9effc; }
+html[data-theme="dark"] .sidebar-more-caret { color: #b4c1d7; }
+html[data-theme="dark"] .home-section-title :is(button,a),
+html[data-theme="dark"] .home-material span { color: #a9c6ff; }
+html[data-theme="dark"] .home-material small { color: #b4c1d7; }
+
+html[data-theme="dark"] :is(
+  .auth-card, .profile-card, .mentor-editor, .mentor-public-item, .mentor-review-form,
+  .knowledge-subject-card, .knowledge-material-card, .knowledge-empty,
+  .book-card, .book-detail-layout, .ask-form, .chapter-card, .catalog-intro,
+  .catalog-empty, .catalog-extra, .section-source, .section-lesson,
+  .settings-page section, .topic-mentors, .topic-mentors a,
+  .goal-card, .goal-form-section, .goal-empty, .goal-plan,
+  .feature-card, .schedule-panel, .admin-stats button, .admin-panel,
+  .home-material, .home-chapters button, .home-topic-results, .welcome-results
+) {
+  background-color: #1b2a42;
+  border-color: #3a4c69;
+  color: #e9effc;
+}
+html[data-theme="dark"] :is(
+  .home-quick-grid :is(button,a), .mentor-score-card, .mentor-editor-rating,
+  .mentor-public-metrics > div, .mentor-edit-item, .goal-choice.selected,
+  .goal-next, .schedule-slot, .schedule-mentor-slot, .topic-exercise,
+  .section-book-link, .catalog-book, .reading-example, .blue-panel,
+  .home-topic-search, .welcome-search, .catalog-search, .section-lesson.pending,
+  .home-quick, .knowledge-subject-icon, .knowledge-material-icon,
+  .topic-mentor-avatar, .profile-avatar, .admin-initials,
+  .admin-count, .round, .welcome-kicker
+) {
+  background-color: #243653;
+  border-color: #435777;
+  color: #e9effc;
+}
+html[data-theme="dark"] :is(.home-quick, .home-recommended) { background-color: #101929; }
+html[data-theme="dark"] .home-quick { background-color: #1b2a42; }
+html[data-theme="dark"] :is(.chapter-toggle, .home-topic-results button, .welcome-results :is(button,a), .admin-compact-list button, .admin-application-actions button, .admin-book-actions button, .admin-book-row>button, .schedule-extend button, .mentor-review-actions button, .pdf-bookmarks-panel button) {
+  background-color: #1b2a42;
+  border-color: #405270;
+  color: #e9effc;
+}
+html[data-theme="dark"] :is(.chapter-toggle:hover, .home-topic-results button:hover, .welcome-results :is(button,a):hover, .outline-button:hover, .subtle-button:hover, .mentor-row.selected, .lesson-nav button:hover, .lesson-nav button.selected, .notification-row:hover, .notification-row.is-unread) {
+  background-color: #263a5b;
+}
+
+html[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select) {
+  background-color: #152238;
+  border-color: #465a7b;
+  color: #eef3ff;
+}
+html[data-theme="dark"] :is(.welcome-search, .catalog-search, .home-topic-search) input { background-color: transparent; }
+html[data-theme="dark"] :is(input, textarea)::placeholder { color: #a8b8d1; opacity: 1; }
+html[data-theme="dark"] :is(input, select, textarea):disabled { background-color: #202d42; color: #a8b8d1; }
+html[data-theme="dark"] .outline-button,
+html[data-theme="dark"] .subtle-button { background-color: #1b2a42; border-color: #5475ac; color: #d4e3ff; }
+html[data-theme="dark"] .cta,
+html[data-theme="dark"] .admin-application-actions button.approve,
+html[data-theme="dark"] .book-card-body :is(button,a):not(.book-card-about) {
+  background: #285fd5;
+  border-color: #285fd5;
+  color: #fff;
+}
+html[data-theme="dark"] .cta:hover:not(:disabled) { background: #3671ee; }
+html[data-theme="dark"] .cta.light { background: transparent; color: #a9c6ff; border-color: #718fc6; }
+
+html[data-theme="dark"] :is(
+  .eyebrow, .back, .crumb, .crumb :is(button,a), .welcome-lead,
+  .welcome-find-heading p, .welcome-results :is(button,a) small,
+  .header-user span, .auth-intro, .auth-card form small, .role-options span,
+  .profile-heading span, .profile-role, .mentor-application p,
+  .book-card-body span, .book-detail-authors, .book-detail-meta,
+  .book-detail-description, .knowledge-subject-copy em,
+  .feature-intro, .leaderboard-person span, .feature-muted,
+  .lesson-request-item p, .mentor-lesson-item p, .schedule-intro,
+  .schedule-panel>p, .schedule-panel-head span, .schedule-slot span,
+  .schedule-my-item span, .schedule-my-item small, .schedule-mentor-slot-head span,
+  .schedule-booking-detail p, .mentor-public-section>p, .mentor-review span,
+  .mentor-review p, .notification-row-copy>span, .notification-row time,
+  .admin-screen-heading p:not(.eyebrow), .admin-stats button>span,
+  .admin-empty, .admin-application-info span, .admin-book-row span:not(.admin-state),
+  .detail-text, .answer p, .lesson-content>p:not(.lead):not(.eyebrow),
+  .topic-exercise>p, .topic-exercise details p,
+  .catalog-book-title, .chapter-toggle small, .chapter-toggle svg,
+  .section-row em, .section-row>svg, .section-book-copy>span,
+  .section-source span, .section-lesson span
+) { color: #b4c1d7; }
+html[data-theme="dark"] .chapter-index,
+html[data-theme="dark"] .section-number { background: #344c73; color: #dce9ff; }
+html[data-theme="dark"] .section-nav :is(button,a) { color: #bbc9de; }
+html[data-theme="dark"] .section-nav :is(button,a):hover,
+html[data-theme="dark"] .section-nav :is(button,a).selected { background: #29456f; color: #f2f6ff; }
+html[data-theme="dark"] .section-book-icon { background: #35547f; color: #d0e1ff; }
+html[data-theme="dark"] .section-book-copy small { color: #a9c6ff; }
+html[data-theme="dark"] :is(
+  .leaderboard-person strong, .mentor-score-card strong, .feature-card h2,
+  .lesson-request-item strong, .mentor-lesson-head strong,
+  .schedule-panel h2, .schedule-field, .schedule-topic-fields label,
+  .schedule-custom-time label, .schedule-open-form label, .schedule-zoom-form label,
+  .schedule-slot strong, .schedule-mentor-slot strong, .schedule-my-item strong,
+  .schedule-legacy summary, .notification-row, .notifications-empty strong,
+  .home-quick-grid :is(button,a)
+) { color: #eef3ff; }
+
+html[data-theme="dark"] .site-footer { background: #142137; border-color: #3f4e67; color: #e9effc; }
+html[data-theme="dark"] .site-footer h2 { color: #f2f5ff; }
+html[data-theme="dark"] .site-footer-brand p,
+html[data-theme="dark"] .site-footer :is(.site-footer-links, .site-footer-support)>a { color: #b9c7dc; }
+html[data-theme="dark"] .site-footer .site-footer-contact { background: #223551; border-color: #645944; color: #f2f5ff; }
+html[data-theme="dark"] .site-footer .site-footer-contact:hover { background: #30445f; color: #fff; }
+
+html[data-theme="dark"] .pdf-viewer-page,
+html[data-theme="dark"] .book-pdf-scroll { background: #0c1422; }
+html[data-theme="dark"] :is(.pdf-viewer-bar, .pdf-topic-nav, .pdf-topic-nav-mobile, .pdf-bookmarks-panel) {
+  background: #17243a;
+  border-color: #3a4b67;
+  color: #e9effc;
+}
+html[data-theme="dark"] :is(.book-page-controls button, .pdf-bookmark-toggle, .pdf-bookmark-list-toggle) {
+  background: #233550;
+  border-color: #4a5e7e;
+  color: #c6d9ff;
+}
+html[data-theme="dark"] :is(.pdf-viewer-back, .book-page-controls span, .pdf-topic-nav label, .pdf-topic-nav-mobile label, .pdf-bookmarks-panel p, .book-pdf-scroll p) { color: #b4c1d7; }
+html[data-theme="dark"] .book-pdf-scroll canvas { background: #fff; }
+html[data-theme="dark"] .book-pdf-loading { background: #243653; color: #e9effc; }
+
+html[data-theme="dark"] .admin-navigation nav button,
+html[data-theme="dark"] .admin-site-link { color: #d2def3; }
+html[data-theme="dark"] .admin-navigation nav button.active,
+html[data-theme="dark"] .admin-navigation nav button:hover { background: #263a5b; color: #c1d5ff; }
+html[data-theme="dark"] .notification-bell { background: #253650; border-color: #465a7b; color: #e9effc; }
+html[data-theme="dark"] .notification-row { color: #e9effc; border-color: #354562; }
+html[data-theme="dark"] .notification-toast { background: #183b31; border-color: #3c755c; color: #d6f5e2; }
+html[data-theme="dark"] .api-error,
+html[data-theme="dark"] .pdf-bookmark-error { background: #41272b; border-color: #754148; color: #ffd0cb; }
+html[data-theme="dark"] :is(.error, .auth-error, .books-error) { color: #ffaba4; }
+
+@media (max-width: 390px) {
+  .site-header .theme-toggle { width: 34px; height: 34px; }
+  .site-header .theme-toggle svg { width: 18px; height: 18px; }
+  .site-header .header-actions { gap: 4px; }
+  .site-header .logo .logo-graphic { width: 94px; }
+  .site-header .header-search { min-width: 34px; min-height: 34px; padding: 7px; }
+  .site-header .language-switcher { max-width: 49px; padding: 6px 3px; }
+}
+@media (max-width: 350px) {
+  .site-header-main { gap: 5px; }
+  .site-header .logo .logo-graphic { width: 84px; }
+  .site-header .sidebar-open { width: 32px; height: 32px; }
+  .site-header .header-search { min-width: 30px; min-height: 32px; padding: 5px; }
+  .site-header .theme-toggle { width: 32px; height: 32px; }
+  .site-header .language-switcher { max-width: 44px; }
+  .site-header .header-actions { gap: 3px; }
+  .site-header .header-login { font-size: 12px; }
+}

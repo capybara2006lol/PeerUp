@@ -1,0 +1,186 @@
+.mobile-bottom-nav, .mobile-nav-overlay, .mobile-menu-open, .mobile-guest-bell { display: none; }
+.welcome-copy .cta { border-color: #142b5f; background: #142b5f; color: #fff; }
+.welcome-copy .cta:hover { background: #0e2250; }
+
+@media (max-width: 800px) {
+  .app-sidebar, .sidebar-backdrop, .site-header .sidebar-open { display: none !important; }
+  .site-header { min-height: 96px; padding: 0 16px; }
+  .site-header-main { min-height: 96px; gap: 10px; }
+  .site-header .logo .logo-graphic { width: 160px; }
+  .site-header .header-actions { flex: 1; gap: 7px; min-width: 0; }
+  .app-shell:not(.admin-mode) .site-header .header-search {
+    display: inline-flex;
+    flex: 1 1 150px;
+    justify-content: flex-start;
+    min-width: 40px;
+    max-width: none;
+    min-height: 46px;
+    margin: 0;
+    padding: 10px 13px;
+    background: #f0f3fc;
+  }
+  .site-header .header-search span, .site-header > .theme-toggle, .site-header .header-actions > .theme-toggle, .site-header .header-language, .site-header .header-login { display: none !important; }
+  .site-header .mobile-guest-bell { display: inline-flex; }
+  .site-header .notification-bell { flex: none; width: 36px; height: 40px; padding: 5px; color: #1958d5; }
+  .site-header .mobile-avatar { flex: none; display: grid; width: 38px; height: 38px; }
+  .site-header .mobile-menu-open {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #142b5f;
+    cursor: pointer;
+  }
+  .site-header .mobile-menu-open:hover { background: #edf2fc; }
+  .site-header .mobile-menu-open:focus-visible { outline: 3px solid #1958d5; outline-offset: 2px; }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    right: 16px;
+    bottom: max(34px, env(safe-area-inset-bottom));
+    left: 16px;
+    z-index: 130;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    min-height: 86px;
+    padding: 6px 8px;
+    border: 1px solid #e5e9f2;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 7px 22px rgba(12, 29, 65, .15);
+  }
+  .mobile-bottom-nav :is(a, button) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 62px;
+    padding: 5px 2px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: #53627e;
+    text-align: center;
+    font: 500 12px/1.15 'DM Sans', Arial, sans-serif;
+    cursor: pointer;
+  }
+  .mobile-bottom-nav :is(a, button):hover { background: #f0f3fc; color: #142b5f; }
+  .mobile-bottom-nav :is(a, button).is-active { background: transparent; color: #142b5f; font-weight: 800; }
+  .mobile-bottom-nav svg { flex: none; width: 26px; height: 26px; }
+  .mobile-bottom-nav :is(a, button) span { display: block; max-width: 100%; font-size: clamp(10px, 2.8vw, 13px); line-height: 1.15; white-space: normal; }
+  .mobile-nav-indicator { position: absolute; top: 3px; right: 18%; width: 6px; height: 6px; border-radius: 50%; background: #f9bd51; }
+
+  .mobile-nav-overlay { position: fixed; inset: 0; z-index: 140; display: block; }
+  .mobile-nav-scrim { position: absolute; inset: 0; width: 100%; border: 0; background: rgba(7, 21, 63, .48); cursor: default; }
+  .mobile-nav-sheet {
+    position: absolute;
+    right: 12px;
+    bottom: calc(100px + env(safe-area-inset-bottom));
+    left: 12px;
+    max-height: min(68vh, 560px);
+    overflow-y: auto;
+    padding: 16px;
+    border: 1px solid #dce5f2;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 18px 48px rgba(7, 21, 63, .24);
+  }
+  .mobile-nav-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: #07153f; font-size: 18px; }
+  .mobile-nav-sheet-head button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 9px; background: #edf3ff; color: #07153f; }
+  .mobile-nav-sheet nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .mobile-sheet-link {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #07153f;
+    text-align: left;
+    font: 700 12px/1.25 'DM Sans', Arial, sans-serif;
+    cursor: pointer;
+  }
+  .mobile-sheet-link:hover, .mobile-sheet-link.is-active { background: #eaf1ff; color: #1958d5; }
+  .mobile-sheet-link svg { flex: none; color: var(--nav-icon, #1958d5); }
+  .mobile-sheet-link span { min-width: 0; overflow-wrap: anywhere; }
+  .mobile-sheet-count { margin-left: auto; padding: 2px 5px; border-radius: 8px; background: #dbe8ff; color: #07153f; font-size: 10px; }
+  .mobile-sheet-signout { width: 100%; margin-top: 8px; border-top: 1px solid #e1e7f2; border-radius: 0; }
+  .mobile-sheet-preferences { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px 8px 4px; border-top: 1px solid #e1e7f2; }
+  .mobile-sheet-preferences .theme-toggle { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #dbe3f1; border-radius: 50%; background: #f0f3fc; color: #07153f; }
+
+  .welcome-hero { position: relative; display: block; min-height: clamp(470px, 97vw, 543px); overflow: hidden; }
+  .welcome-copy { position: relative; z-index: 2; min-height: clamp(470px, 97vw, 543px); justify-content: flex-start; padding: 51px 28px 24px; pointer-events: none; }
+  .welcome-copy > * { pointer-events: auto; }
+  .welcome-kicker { margin: 0 0 27px; padding: 12px 13px; border-radius: 9px; background: #e8edfb; color: #263e70; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+  .welcome-copy h1 { max-width: 75%; margin-bottom: 18px; font-size: clamp(43px, 9.6vw, 61px); line-height: 1.08; }
+  .welcome-lead { max-width: 69%; margin-bottom: 24px; color: #586783; font-size: 18px; line-height: 1.45; }
+  .welcome-copy .cta { justify-content: space-between; width: min(233px, calc(100vw - 40px)); margin-top: auto; min-height: 69px; padding: 15px 29px; border-color: #142b5f; border-radius: 18px; background: #142b5f; color: #fff; font-size: 18px; white-space: nowrap; box-shadow: 0 8px 16px rgba(14, 34, 81, .14); }
+  .welcome-copy .cta:hover { background: #0e2250; }
+  .welcome-art { position: absolute; z-index: 1; top: 130px; right: calc(-8vw - 35px); display: block; width: min(58vw, 330px); height: auto; margin: 0; background: transparent; }
+  .welcome-art .welcome-photo { position: static; display: block; width: 100%; height: auto; max-height: none; min-height: 0; object-fit: contain; mix-blend-mode: multiply; }
+  .home-quick { margin: 13px 20px 18px; padding: 24px 16px 16px; border: 0; border-radius: 22px; background: #f0f3fc; }
+  .home-quick h2 { margin-bottom: 18px; font-size: 22px; }
+  .home-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .home-quick-grid :is(button, a) { border: 0; background: #e8edfb; color: #14284e; }
+}
+
+@media (max-width: 540px) {
+  .site-header { padding: 0 10px; }
+  .site-header .logo .logo-graphic { width: 105px; }
+  .site-header-main { gap: 6px; }
+  .site-header .header-actions { gap: 4px; }
+  .site-header .mobile-avatar { width: 34px; height: 34px; }
+  .site-header .notification-bell { width: 32px; }
+  .site-header .mobile-menu-open { width: 30px; }
+  .welcome-hero, .welcome-copy { min-height: 480px; }
+  .welcome-copy { padding: 28px 20px 24px; }
+  .welcome-kicker { margin-bottom: 20px; }
+  .welcome-copy h1 { max-width: 90%; font-size: clamp(42px, 11vw, 50px); }
+  .welcome-lead { max-width: 65%; font-size: 14px; }
+  .welcome-art { top: 156px; right: -8vw; width: 58vw; }
+  .home-quick { margin: 8px 13px 18px; padding: 17px 12px 12px; }
+  .home-quick-grid { gap: 7px; }
+}
+
+@media (max-width: 350px) {
+  .mobile-bottom-nav { right: 8px; left: 8px; padding-right: 5px; padding-left: 5px; }
+  .mobile-bottom-nav :is(a, button) span { font-size: 10px; }
+  .mobile-nav-sheet { right: 8px; left: 8px; padding: 12px; }
+  .mobile-sheet-link { font-size: 11px; padding: 7px; }
+  .welcome-copy h1 { font-size: 41px; }
+  .welcome-lead { max-width: 65%; font-size: 13px; }
+}
+
+@media (max-width: 800px) {
+  html[data-theme="dark"] .mobile-bottom-nav, html[data-theme="dark"] .mobile-nav-sheet { border-color: #354562; background: #17243a; }
+  html[data-theme="dark"] .mobile-bottom-nav :is(a, button) { color: #c7d3e9; }
+  html[data-theme="dark"] .mobile-bottom-nav :is(a, button):hover { background: #263b60; color: #a9c6ff; }
+  html[data-theme="dark"] .mobile-bottom-nav :is(a, button).is-active { background: transparent; color: #a9c6ff; }
+  html[data-theme="dark"] .mobile-nav-sheet-head, html[data-theme="dark"] .mobile-sheet-link { color: #e9effc; }
+  html[data-theme="dark"] .mobile-nav-sheet-head button, html[data-theme="dark"] .mobile-sheet-link:hover, html[data-theme="dark"] .mobile-sheet-link.is-active { background: #263b60; color: #a9c6ff; }
+  html[data-theme="dark"] .mobile-sheet-signout { border-color: #354562; }
+  html[data-theme="dark"] .welcome-hero { background: #fff; }
+  html[data-theme="dark"] .welcome-copy h1 { color: #07153f; }
+  html[data-theme="dark"] .welcome-lead { color: #586783 !important; }
+  html[data-theme="dark"] .welcome-kicker { background: #e8edfb !important; color: #263e70 !important; }
+  html[data-theme="dark"] .welcome-copy .cta { border-color: #142b5f; background: #142b5f; color: #fff; }
+  html[data-theme="dark"] .welcome-art { background: transparent; }
+  html[data-theme="dark"] .site-header .header-search { background: #253650 !important; color: #d9e5ff !important; }
+  html[data-theme="dark"] .site-header .mobile-menu-open { background: transparent; color: #e9effc; }
+  html[data-theme="dark"] .mobile-sheet-preferences { border-color: #354562; }
+  html[data-theme="dark"] .mobile-sheet-preferences .theme-toggle { border-color: #405374; background: #263755; color: #ffcd77; }
+  html[data-theme="dark"] .home-quick { border-color: #354562; background: #1b2a42; }
+  html[data-theme="dark"] .home-quick-grid :is(button, a) { border-color: #3a4c69; background: #1b2a42; color: #e9effc; }
+}

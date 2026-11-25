@@ -271,13 +271,9 @@
     "en": "All topics",
     "uz": "Barcha mavzular"
   },
-  "Все темы в плане изучены.": {
-    "en": "All topics in the plan have been studied.",
-    "uz": "Rejadagi barcha mavzular o‘rganildi."
-  },
-  "Все темы изучены": {
-    "en": "All topics studied",
-    "uz": "Barcha mavzular o'rganilgan"
+  "Все темы отмечены как изученные": {
+    "en": "All topics marked as studied",
+    "uz": "Barcha mavzular o‘rganilgan deb belgilangan"
   },
   "Все темы отмечены как изученные.": {
     "en": "All topics are marked as studied.",
@@ -304,12 +300,12 @@
     "uz": "Siz darsni muhokama qilishga rozi bo'ldingiz. Talaba xabarnoma oldi."
   },
   "Выбери будущее время для очереди.": {
-    "en": "Choose a future tense for the queue.",
-    "uz": "Navbat uchun kelasi zamonni tanlang."
+    "en": "Choose a future date and time for the waitlist.",
+    "uz": "Navbat uchun kelgusi sana va vaqtni tanlang."
   },
   "Выбери будущее время.": {
-    "en": "Choose the future tense.",
-    "uz": "Kelgusi zamonni tanlang."
+    "en": "Choose a future date and time.",
+    "uz": "Kelgusi sana va vaqtni tanlang."
   },
   "Выбери главу": {
     "en": "Choose a chapter",
@@ -323,9 +319,9 @@
     "en": "Select a rating from 1 to 5 and write a review of 10 characters.",
     "uz": "1 dan 5 gacha reytingni tanlang va 10 ta belgidan iborat sharh yozing."
   },
-  "Выбери свободное время ментора или встань в очередь. Ссылку Zoom добавит ментор.": {
-    "en": "Choose your mentor's free time or join the queue. The Zoom link will be added by the mentor.",
-    "uz": "Ustozingizning bo'sh vaqtini tanlang yoki navbatga qo'shiling. Kattalashtirish havolasi murabbiy tomonidan qo'shiladi."
+  "Выбери свободное время ментора или встань в очередь. Если ментор добавит ссылку Zoom, она появится в записи.": {
+    "en": "Choose an open time with a mentor or join the waitlist. If the mentor adds a Zoom link, it will appear in your booking.",
+    "uz": "Mentorning bo‘sh vaqtini tanlang yoki navbatga qo‘shiling. Mentor Zoom havolasini qo‘shsa, u yozuvingizda paydo bo‘ladi."
   },
   "Выбери тему": {
     "en": "Choose a topic",
@@ -368,8 +364,8 @@
     "uz": "Murabbiyni tanlang"
   },
   "Выберите ментора, тему и будущее время.": {
-    "en": "Select a mentor, topic and future tense.",
-    "uz": "Mentor, mavzu va kelasi zamonni tanlang."
+    "en": "Select a mentor, topic, and future lesson time.",
+    "uz": "Mentor, mavzu va kelgusi dars vaqtini tanlang."
   },
   "Выберите тему": {
     "en": "Select a topic",
@@ -389,7 +385,7 @@
   },
   "Выбрать время Zoom-урока": {
     "en": "Select a Zoom lesson time",
-    "uz": "Kattalashtirish dars vaqtini tanlang"
+    "uz": "Zoom darsi vaqtini tanlang"
   },
   "Выбрать всю главу": {
     "en": "Select entire chapter",
@@ -1019,9 +1015,9 @@
     "en": "Mentor",
     "uz": "Mentor"
   },
-  "Ментор добавит ссылку Zoom.": {
-    "en": "The mentor will add a Zoom link.",
-    "uz": "Murabbiy Zoom havolasini qo'shadi."
+  "Ссылка Zoom пока не добавлена.": {
+    "en": "No Zoom link has been added yet.",
+    "uz": "Zoom havolasi hali qo‘shilmagan."
   },
   "Ментор пока не добавил описание.": {
     "en": "Mentor has not added a description yet.",
@@ -2457,7 +2453,7 @@
   },
   "Ссылка на Zoom": {
     "en": "Zoom link",
-    "uz": "Kattalashtirish havolasi"
+    "uz": "Zoom havolasi"
   },
   "Ссылка Zoom отправлена студенту.": {
     "en": "The Zoom link has been sent to the student.",
@@ -2809,10 +2805,10 @@
   },
   "Zoom-урок": {
     "en": "Zoom lesson",
-    "uz": "Kattalashtirish darsi"
+    "uz": "Zoom darsi"
   },
   "Zoom-уроки": {
     "en": "Zoom lessons",
-    "uz": "Kattalashtirish darslari"
+    "uz": "Zoom darslari"
   }
 }

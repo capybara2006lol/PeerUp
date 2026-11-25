@@ -123,7 +123,7 @@ export function StudentSchedulePage({ catalog, mentorId, initialSection, onNavig
   const activeWaitlist = waitlist.filter(item => item.status === 'WAITING' && new Date(item.startsAt) > new Date());
   return <main className="page schedule-page">
     <p className="eyebrow">ИНДИВИДУАЛЬНОЕ ЗАНЯТИЕ</p><h1>Zoom-уроки</h1>
-    <p className="schedule-intro">Выбери свободное время ментора или встань в очередь. Ссылку Zoom добавит ментор.</p>
+    <p className="schedule-intro">Выбери свободное время ментора или встань в очередь. Если ментор добавит ссылку Zoom, она появится в записи.</p>
     {error && <p className="error" role="alert">{error}</p>}
     <div className="schedule-layout">
       <div className="schedule-main">
@@ -161,7 +161,7 @@ export function StudentSchedulePage({ catalog, mentorId, initialSection, onNavig
             <strong>{item.mentorName}</strong><span>{localTime(item.startsAt)} · {item.durationMinutes} минут</span>
             <span>Тема {item.sectionNumber} · {bookingStatus(item.status)}</span>
             {item.zoomUrl && <a href={item.zoomUrl} target="_blank" rel="noopener noreferrer"><LinkSimple size={16}/>Открыть Zoom</a>}
-            {item.status === 'CONFIRMED' && !item.zoomUrl && <small>Ментор добавит ссылку Zoom.</small>}
+            {item.status === 'CONFIRMED' && !item.zoomUrl && <small>Ссылка Zoom пока не добавлена.</small>}
             {item.status === 'CONFIRMED' && new Date(item.startsAt) > new Date() &&
               <button type="button" className="schedule-text-action" disabled={Boolean(busyId)} onClick={() => cancelBooking(item.id)}>Отменить запись</button>}
             {item.status === 'COMPLETED' && <button type="button" className="schedule-text-action" onClick={() => onNavigate(`/mentors/${item.mentorId}`)}>Оставить отзыв</button>}

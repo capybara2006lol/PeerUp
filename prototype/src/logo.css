@@ -1,0 +1,16 @@
+.logo .logo-graphic { display: block; width: 160px; height: auto; overflow: visible; }
+
+.logo-tail {
+  transform-box: view-box;
+  transform-origin: 350px 280px;
+  animation: peerup-tail-sway 6.4s ease-in-out infinite;
+}
+
+@keyframes peerup-tail-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-tail { animation: none; }
+}

@@ -55,7 +55,7 @@ export function GoalsPage({ onNavigate }) {
         <p>{subjectById(goal.subjectId)?.title || goal.subjectId}{goal.targetDate ? ` · до ${displayDate(goal.targetDate)}` : ''}</p>
         <Progress goal={goal}/>
         {next && <small>Следующая тема: {next.sectionNumber} · {next.title}</small>}
-        {!next && <small>Все темы изучены</small>}
+        {!next && <small>Все темы отмечены как изученные</small>}
         <button type="button" className="outline-button" onClick={() => onNavigate(`/goals/${goal.id}`)}>Открыть план <ArrowRight size={17}/></button>
       </article>;
     })}</div>
@@ -158,7 +158,7 @@ export function GoalDetailPage({ id, onNavigate, onToast }) {
     try {
       const updated = await setGoalTopic(id, topic.sectionNumber, !topic.completedAt);
       setGoal(updated);
-      if (!topic.completedAt && updated.completedCount === updated.totalCount) onToast('Все темы в плане изучены.');
+      if (!topic.completedAt && updated.completedCount === updated.totalCount) onToast('Все темы отмечены как изученные.');
     } catch (problem) { setError(problem.message); }
     finally { setBusy(''); }
   }

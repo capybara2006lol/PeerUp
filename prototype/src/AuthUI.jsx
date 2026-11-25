@@ -4,16 +4,8 @@ import { MentorProfileEditor } from './MentorProfileUI';
 import { chapters } from './bookCatalog';
 import { ArrowRight, BookOpen, UserCircle, UsersThree } from '@phosphor-icons/react';
 
-export const roleLabels = {
-  STUDENT: 'Студент',
-  MENTOR: 'Ментор',
-  TEACHER: 'Преподаватель',
-  ADMIN: 'Администратор',
-  SUPERADMIN: 'Суперадмин',
-};
-
-export const canAnswer = role => ['MENTOR', 'TEACHER', 'SUPERADMIN'].includes(role);
-export const canManageUsers = role => ['ADMIN', 'SUPERADMIN'].includes(role);
+import { roleLabels } from './roles';
+import './auth.css';
 
 export function AuthPage({ mode, onSubmit, onSwitch }) {
   const registering = mode === 'register';

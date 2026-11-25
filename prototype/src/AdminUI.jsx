@@ -1,8 +1,10 @@
+import './admin.css';
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle, House, UploadSimple, UsersThree, XCircle } from '@phosphor-icons/react';
-import { roleLabels } from './AuthUI';
+import { roleLabels } from './roles';
 import { subjects } from './knowledgeCatalog';
 import { chapters } from './bookCatalog';
+import { Logo } from './Logo';
 
 const adminSections = [
   { path: '/admin', label: 'Обзор', icon: House },
@@ -14,7 +16,7 @@ const adminSections = [
 export function AdminShell({ route, user, onNavigate, children }) {
   return <main className="admin-workspace">
     <aside className="admin-navigation" aria-label="Навигация админки">
-      <div className="admin-navigation-brand"><small>PEERUP</small><strong>Админка</strong><span>{roleLabels[user.role]}</span></div>
+      <div className="admin-navigation-brand"><Logo/><strong>Админка</strong><span>{roleLabels[user.role]}</span></div>
       <nav>{adminSections.map(section => { const Icon = section.icon; return <button key={section.path} type="button" className={route === section.path ? 'active' : ''} aria-current={route === section.path ? 'page' : undefined} onClick={() => onNavigate(section.path)}><Icon size={20}/>{section.label}</button>; })}</nav>
       <button className="admin-site-link" type="button" onClick={() => onNavigate('/knowledge')}><ArrowLeft size={18}/>К сайту</button>
     </aside>

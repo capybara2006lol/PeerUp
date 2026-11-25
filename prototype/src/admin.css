@@ -2,6 +2,8 @@
 .app-shell.admin-mode { display: block; }
 .admin-navigation { display: flex; flex-direction: column; gap: 24px; padding: 27px 14px; border-right: 1px solid #e5eaf1; background: #fff; }
 .admin-navigation-brand { display: flex; flex-direction: column; gap: 5px; padding: 0 14px 6px; }
+.admin-navigation-brand .logo { align-self: flex-start; }
+.admin-navigation-brand .logo .logo-graphic { width: 112px; }
 .admin-navigation-brand small { color: var(--blue); font-size: 11px; }
 .admin-navigation-brand strong { color: var(--navy); font-family: 'Playfair Display', Georgia, serif; font-size: 28px; line-height: 1.1; }
 .admin-navigation-brand span { color: #52617a; font-size: 12px; }

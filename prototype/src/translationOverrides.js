@@ -1,5 +1,16 @@
 // Reviewed product and statistics terms; the remaining source phrases live in translations.json.
 export const translationOverrides = {
+  'Меню': { en: 'Menu', uz: 'Menyu' },
+  'Войти для просмотра уведомлений': { en: 'Sign in to view notifications', uz: 'Bildirishnomalarni ko‘rish uchun kiring' },
+  'Войти в профиль': { en: 'Sign in to your profile', uz: 'Profilga kirish' },
+  'Добро пожаловать в PeerUp': { en: 'Welcome to PeerUp', uz: 'PeerUp’ga xush kelibsiz' },
+  'Знания': { en: 'Knowledge', uz: 'Bilimlar' },
+  'Включить тёмную тему': { en: 'Turn on dark theme', uz: 'Qorong‘i mavzuni yoqish' },
+  'Включить светлую тему': { en: 'Turn on light theme', uz: 'Yorug‘ mavzuni yoqish' },
+  'Ещё': { en: 'More', uz: 'Yana' },
+  'Язык': { en: 'Language', uz: 'Til' },
+  'Поиск тем': { en: 'Search topics', uz: 'Mavzularni qidirish' },
+  'Разделы PeerUp': { en: 'PeerUp sections', uz: 'PeerUp bo‘limlari' },
   'Поиск': { en: 'Search', uz: 'Qidiruv' },
   'Попробуй сам': { en: 'Try it yourself', uz: 'O‘zingiz sinab ko‘ring' },
   'Показать решение': { en: 'Show solution', uz: 'Yechimni ko‘rsatish' },

@@ -1,6 +1,3 @@
-import translations from './translations.json';
-import { translationOverrides } from './translationOverrides.js';
-
 const languageKey = 'peerup.language';
 const available = new Set(['ru', 'uz', 'en']);
 
@@ -24,17 +21,24 @@ export function setLanguage(next) {
 
 const normalize = text => text.replace(/\s+/g, ' ').trim();
 const escapeRegex = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const patterns = Object.entries(translations)
-  .filter(([key]) => /\{\d+\}/.test(key))
-  .map(([key, values]) => ({
-    regex: new RegExp('^' + key.split(/\{\d+\}/).map(escapeRegex).join('(.+?)') + '$'),
-    target: values[language],
-  }));
+let translations = {};
+let patterns = [];
+
+export async function loadTranslations() {
+  const { dictionary } = await import('./dictionary.js');
+  translations = dictionary;
+  patterns = Object.entries(dictionary)
+    .filter(([key]) => /\{\d+\}/.test(key))
+    .map(([key, values]) => ({
+      regex: new RegExp('^' + key.split(/\{\d+\}/).map(escapeRegex).join('(.+?)') + '$'),
+      target: values[language],
+    }));
+}
 
 export function t(value) {
   if (language === 'ru' || typeof value !== 'string' || !/[А-Яа-яЁё]/.test(value)) return value;
   const key = normalize(value);
-  let translated = translationOverrides[key]?.[language] || translations[key]?.[language];
+  let translated = translations[key]?.[language];
   if (!translated) {
     for (const pattern of patterns) {
       if (!pattern.target) continue;

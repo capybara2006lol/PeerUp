@@ -1,29 +1,36 @@
-import { MenuDialog } from './MenuDialog';
+import { Logo } from './Logo';
 import { go, routeNow, migrateLegacyRoute } from './router.js';
 import { track } from './analytics.js';
-import { RecoveryPage } from './RecoveryPage';
+const RecoveryPage = lazy(() => import('./RecoveryPage').then(module => ({ default: module.RecoveryPage })));
 import { topicNotes, topicExercises } from './topicNotes.js';
 import { lazy, Suspense, createContext, useContext, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowLeft, Bell, BookOpen, BookBookmark, CalendarDots, CaretDown, ChatCircleDots, ChatCircleText, CheckCircle, GearSix, House, List, MagnifyingGlass, Medal, SignOut, Star, Target, UserCircle, UsersThree, X } from '@phosphor-icons/react';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { ArrowRight, ArrowLeft, Bell, BookOpen, BookBookmark, CalendarDots, CaretDown, ChatCircleDots, ChatCircleText, CheckCircle, DotsThreeCircle, GearSix, House, List, MagnifyingGlass, Medal, Question, SignOut, Star, Target, UserCircle, UsersThree, X } from '@phosphor-icons/react';
+const BookReader = lazy(() => import('./BookReader'));
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
-import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookPdfUrl, uploadedBookCoverUrl, loadNotifications, readNotification, readAllNotifications, loadBookmarks, addBookmark, removeBookmark } from './api';
-import { AccessGate, AdminUsers, AuthPage, ProfilePage, canAnswer, canManageUsers, roleLabels } from './AuthUI';
+import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookCoverUrl, loadNotifications, readNotification, readAllNotifications } from './api';
+import { canAnswer, canManageUsers, roleLabels } from './roles';
+const AccessGate = lazy(() => import('./AuthUI').then(module => ({ default: module.AccessGate })));
+const AdminUsers = lazy(() => import('./AuthUI').then(module => ({ default: module.AdminUsers })));
+const AuthPage = lazy(() => import('./AuthUI').then(module => ({ default: module.AuthPage })));
+const ProfilePage = lazy(() => import('./AuthUI').then(module => ({ default: module.ProfilePage })));
 const AdminBooks = lazy(() => import('./AdminUI').then(module => ({default: module.AdminBooks})));
 const AdminDashboard = lazy(() => import('./AdminUI').then(module => ({default: module.AdminDashboard})));
 const AdminShell = lazy(() => import('./AdminUI').then(module => ({default: module.AdminShell})));
 const MentorApplications = lazy(() => import('./AdminUI').then(module => ({default: module.MentorApplications})));
-import { MentorLeaderboard, MentorScoreCard, MentorLessonRequests } from './MentorFeatures';
+const MentorLeaderboard = lazy(() => import('./MentorFeatures').then(module => ({ default: module.MentorLeaderboard })));
+const MentorScoreCard = lazy(() => import('./MentorFeatures').then(module => ({ default: module.MentorScoreCard })));
+const MentorLessonRequests = lazy(() => import('./MentorFeatures').then(module => ({ default: module.MentorLessonRequests })));
 const StudentSchedulePage = lazy(() => import('./ScheduleUI').then(module => ({default: module.StudentSchedulePage})));
 const MentorSchedulePage = lazy(() => import('./ScheduleUI').then(module => ({default: module.MentorSchedulePage})));
 const GoalCreatePage = lazy(() => import('./GoalUI').then(module => ({default: module.GoalCreatePage})));
 const GoalDetailPage = lazy(() => import('./GoalUI').then(module => ({default: module.GoalDetailPage})));
 const GoalsPage = lazy(() => import('./GoalUI').then(module => ({default: module.GoalsPage})));
-import { MentorDetailPage } from './MentorProfileUI';
+const MentorDetailPage = lazy(() => import('./MentorProfileUI').then(module => ({ default: module.MentorDetailPage })));
 import { NotificationsPage, NotificationToast } from './NotificationUI';
 import { KnowledgePage, SubjectPage, EmptyMaterialsPage, isMaterialCategory } from './KnowledgeUI';
 import { booksForSubject, subjectById, subjectForBook } from './knowledgeCatalog';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { ThemeToggle } from './ThemeToggle';
 import { getLanguage, t } from './i18n.js';
 import { localizedNotification } from './notificationText.js';
 import { formatCount } from './formatCount.js';
@@ -51,86 +58,118 @@ const makeCatalog = source => {
     getChapter: id => chapters.find(chapter => chapter.id === Number(id)),
     getSection: number => sections.find(section => section.number === number) };
 };
-const CatalogContext = createContext(makeCatalog(initialChapters));
+const initialCatalog = makeCatalog(initialChapters);
+const CatalogContext = createContext(initialCatalog);
 const useCatalog = () => useContext(CatalogContext);
 const questionContext = (q, getSection) => q?.section && getSection(q.section)
   ? { title: `${q.section} · ${getSection(q.section).title}`, lead: getSection(q.section).summary, route: `/section/${q.section}` }
   : { title: getLesson(q?.lesson).title, lead: getLesson(q?.lesson).lead, route: `/lesson/${q?.lesson || 'mean'}` };
 const statisticsBookId = 'statistics';
 const sessionRetryMessage = 'Нет связи с сервером. Вход сохранён; проверка повторится автоматически.';
-// The PDF includes 27 front-matter pages before the book's printed page 1.
-const pdfPageFor = section => section?.page ? Number(section.page) + 27 : 1;
 
-function Logo(){ return <a className="logo" href={'/'} aria-label="PeerUp — главная">Peer <span>Up</span></a> }
-const sidebarGroups = user => [
-  { label: 'ОСНОВНОЕ', items: [
-    { id: 'home', label: 'Главная', path: '/', icon: House },
-    { id: 'knowledge', label: 'База знаний', path: '/knowledge', icon: BookBookmark },
-    { id: 'topics', label: 'Темы', path: '/topics', icon: BookOpen },
-    ...(user ? [{ id: 'notifications', label: 'Уведомления', path: '/notifications', icon: Bell }, { id: 'profile', label: 'Профиль', path: '/profile', icon: UserCircle }] : []),
-    { id: 'settings', label: 'Настройки', path: '/settings', icon: GearSix },
-  ] },
-  ...(!user || user.role === 'STUDENT' ? [{ label: 'ОБУЧЕНИЕ', items: [
-    ...(user?.role === 'STUDENT' ? [{ id: 'goals', label: 'Мои цели', path: '/goals', icon: Target }] : []),
-    { id: 'ask', label: 'Задать вопрос', path: '/ask', icon: ChatCircleText },
-    ...(user?.role === 'STUDENT' ? [{ id: 'questions', label: 'Мои вопросы', path: '/my-questions', icon: ChatCircleDots }] : []),
-    ...(user?.role === 'STUDENT' ? [{ id: 'lessons', label: 'Zoom-уроки', path: '/book-lesson', icon: CalendarDots }] : []),
-  ] }] : []),
-  { label: 'МЕНТОРЫ', items: [{ id: 'leaderboard', label: 'Рейтинг менторов', path: '/mentors', icon: Medal }] },
-  ...(canAnswer(user?.role) || canManageUsers(user?.role) ? [{ label: 'РАБОТА', items: [
-    ...(canAnswer(user?.role) ? [{ id: 'mentor', label: 'Вопросы студентов', path: '/mentor', icon: UsersThree }] : []),
-    ...(user?.role === 'MENTOR' || user?.role === 'TEACHER' ? [{ id: 'mentorLessons', label: user.role === 'MENTOR' ? 'Мои слоты' : 'Заявки на уроки', path: '/mentor/lessons', icon: CalendarDots }] : []),
-    ...(canManageUsers(user?.role) ? [{ id: 'admin', label: 'Админка', path: '/admin', icon: UsersThree }] : []),
-  ] }] : []),
+
+const sidebarPrimary = user => [
+  { id: 'home', label: 'Главная', path: '/', icon: House },
+  { id: 'knowledge', label: 'База знаний', path: '/knowledge', icon: BookBookmark },
+  { id: 'topics', label: 'Темы', path: '/topics', icon: BookOpen },
+  { id: 'ask', label: 'Задать вопрос', path: '/ask', icon: ChatCircleText },
+  { id: 'leaderboard', label: 'Менторы', path: '/mentors', icon: Medal },
+  { id: 'profile', label: user ? 'Профиль' : 'Войти', path: user ? '/profile' : '/login', icon: UserCircle },
+];
+const sidebarExtra = user => [
+  ...(user?.role === 'STUDENT' ? [
+    { id: 'goals', label: 'Мои цели', path: '/goals', icon: Target },
+    { id: 'questions', label: 'Мои вопросы', path: '/my-questions', icon: ChatCircleDots },
+    { id: 'lessons', label: 'Zoom-уроки', path: '/book-lesson', icon: CalendarDots },
+  ] : []),
+  ...(canAnswer(user?.role) ? [{ id: 'mentor', label: 'Вопросы студентов', path: '/mentor', icon: UsersThree }] : []),
+  ...(user?.role === 'MENTOR' || user?.role === 'TEACHER' ? [{ id: 'mentorLessons', label: user.role === 'MENTOR' ? 'Мои слоты' : 'Заявки на уроки', path: '/mentor/lessons', icon: CalendarDots }] : []),
+  ...(canManageUsers(user?.role) ? [{ id: 'admin', label: 'Админка', path: '/admin', icon: UsersThree }] : []),
+  ...(user ? [{ id: 'notifications', label: 'Уведомления', path: '/notifications', icon: Bell }] : []),
+  { id: 'settings', label: 'Настройки', path: '/settings', icon: GearSix },
+  { id: 'help', label: 'Помощь', path: '/help', icon: Question },
 ];
 const activeNav = route => route === '/' ? 'home' : route === '/mentors' || route.startsWith('/mentors/') ? 'leaderboard'
   : route.startsWith('/goals') ? 'goals' : route.startsWith('/book-lesson') ? 'lessons' : route.startsWith('/mentor/lessons') ? 'mentorLessons'
   : route.startsWith('/mentor') ? 'mentor'
   : route.startsWith('/admin') ? 'admin' : route === '/notifications' ? 'notifications' : route === '/ask' || route.startsWith('/ask-topic/') ? 'ask'
-  : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : route === '/profile' ? 'profile' : route === '/settings' ? 'settings' : route === '/topics' || route.startsWith('/chapter/') || route.startsWith('/section/') ? 'topics' : 'knowledge';
-function Sidebar({route,open,onClose,user}) {
+  : route === '/my-questions' || route.startsWith('/question/') ? 'questions' : route === '/profile' || route === '/login' || route === '/register' ? 'profile' : route === '/settings' ? 'settings' : route === '/help' ? 'help' : route === '/topics' || route.startsWith('/chapter/') || route.startsWith('/section/') ? 'topics' : 'knowledge';
+function Sidebar({route,open,onClose,user,onLogout,unreadCount=0}) {
   const selected=activeNav(route);
-  return <aside id="peerup-sidebar" className={'app-sidebar'+(open?' is-open':'')} aria-label="Основная навигация">
-    <div className="sidebar-mobile-head"><span>Навигация</span><button type="button" onClick={onClose} aria-label="Закрыть меню"><X size={23}/></button></div>
-    <nav>{sidebarGroups(user).map(group=><div className="sidebar-group" key={group.label}>
-      <p className="sidebar-group-label">{group.label}</p>
-      {group.items.map(item=>{
-        const Icon=item.icon;
-        return <button key={item.id} type="button" className={'sidebar-link'+(selected===item.id?' is-active':'')} aria-current={selected===item.id?'page':undefined} onClick={()=>{go(item.path);onClose()}}>
-          <Icon size={26} weight="regular" aria-hidden="true"/><span>{item.label}</span>
-        </button>;
-      })}
-    </div>)}</nav>
+  const extra=sidebarExtra(user);
+  const [moreOpen,setMoreOpen]=useState(false);
+  const sidebarRef=useRef(null);
+  useEffect(()=>{if(extra.some(item=>item.id===selected))setMoreOpen(true)},[selected]);
+  useEffect(()=>{
+    if(!open||!matchMedia('(min-width: 801px) and (max-width: 1100px)').matches)return;
+    sidebarRef.current?.querySelector('.sidebar-mobile-close')?.focus();
+    const handleKey=event=>{
+      if(event.key==='Escape'){onClose();return}
+      if(event.key!=='Tab')return;
+      const focusable=[...sidebarRef.current.querySelectorAll('a[href], button, select')].filter(item=>item.getClientRects().length>0);
+      if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable.at(-1)?.focus()}
+      else if(!event.shiftKey&&document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0]?.focus()}
+    };
+    document.addEventListener('keydown',handleKey);
+    return()=>{document.removeEventListener('keydown',handleKey);document.querySelector('.sidebar-open')?.focus()};
+  },[open]);
+  const link=item=>{const Icon=item.icon;return <a key={item.id} className={'sidebar-link sidebar-link-'+item.id+(selected===item.id?' is-active':'')} aria-current={selected===item.id?'page':undefined} href={item.path} onClick={onClose}>
+    <Icon size={30} weight="fill" aria-hidden="true"/><span>{t(item.label)}</span>{item.id==='notifications'&&unreadCount>0&&<small className="sidebar-unread">{unreadCount>99?'99+':unreadCount}</small>}
+  </a>};
+  return <aside ref={sidebarRef} id="peerup-sidebar" className={'app-sidebar'+(open?' is-open':'')} aria-label={t('Основная навигация')}>
+    <div className="sidebar-brand"><Logo/><button type="button" className="sidebar-mobile-close" onClick={onClose} aria-label="Закрыть меню"><X size={24}/></button></div>
+    <nav className="sidebar-nav" aria-label={t('Разделы PeerUp')}>
+      {sidebarPrimary(user).map(link)}
+      <button type="button" className={'sidebar-link sidebar-link-more'+(extra.some(item=>item.id===selected)?' is-active':'')} aria-expanded={moreOpen} aria-controls="peerup-sidebar-more" onClick={()=>setMoreOpen(value=>!value)}>
+        <DotsThreeCircle size={30} weight="fill" aria-hidden="true"/><span>{t('Ещё')}</span><CaretDown className={'sidebar-more-caret'+(moreOpen?' is-open':'')} size={18} aria-hidden="true"/>
+      </button>
+      <div id="peerup-sidebar-more" className="sidebar-extra" hidden={!moreOpen}>{extra.map(link)}<div className="sidebar-language"><span>{t('Язык')}</span><LanguageSwitcher/></div>{user&&<button type="button" className="sidebar-link sidebar-signout" onClick={()=>{onLogout();onClose()}}><SignOut size={27} aria-hidden="true"/><span>{t('Выйти')}</span></button>}</div>
+    </nav>
   </aside>;
 }
-function Header({route,menuOpen,onMenuToggle,user,onLogout,unreadCount=0,showMenu=true}){
-  const items=sidebarGroups(user).flatMap(group=>group.items);
-  const primaryIds=['home','knowledge','topics','ask','leaderboard'];
+function MobileNavigation({route,user,onLogout,unreadCount=0,open,onClose}) {
   const selected=activeNav(route);
-
-  const drawerGroups=[
-    {label:'ОСНОВНОЕ',ids:['home','knowledge','topics']},
-    {label:'ОБУЧЕНИЕ',ids:['ask','goals','questions','lessons']},
-    {label:'МЕНТОРЫ',ids:['leaderboard','mentor','mentorLessons']},
-    {label:'ПРОФИЛЬ',ids:['profile','notifications','settings','admin']},
-  ];
-  return <header className="header site-header"><div className="site-header-main"><Logo/>
-    {showMenu&&<nav className="top-primary" aria-label="Основная навигация">{items.filter(item=>primaryIds.includes(item.id)).map(item=><a key={item.id} className={selected===item.id?'active':''} aria-current={selected===item.id?'page':undefined} href={item.path}>{item.label}</a>)}</nav>}
-    <div className="header-actions">{showMenu&&<a className="header-search" href={'/topics'} aria-label="Поиск материалов"><MagnifyingGlass size={20}/><span>Поиск</span></a>}<span className="header-language"><LanguageSwitcher/></span>{user?<><a className="notification-bell" href={'/notifications'} aria-label={`Уведомления: ${unreadCount} непрочитанных`}><Bell size={23}/>{unreadCount>0&&<span className="notification-badge">{unreadCount>99?'99+':unreadCount}</span>}</a><a className="header-user profile-shortcut" href={'/profile'} aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></a><a className="mobile-avatar" href={'/profile'} aria-label="Открыть профиль"><UserCircle size={28} weight="duotone"/></a></>:<a className="header-login" href={'/login'}>Войти</a>}{showMenu&&<button type="button" className="top-menu-toggle" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-top-menu" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={22}/>:<List size={22}/>}<span>Меню</span></button>}</div>
-  </div>{showMenu&&menuOpen&&<MenuDialog onClose={onMenuToggle}><div className="drawer-heading"><Logo/><button type="button" aria-label="Закрыть меню" onClick={onMenuToggle}><X size={22}/></button></div><a className="drawer-primary" href={'/ask'}><ChatCircleText size={24}/>Задать вопрос<ArrowRight size={20}/></a>{drawerGroups.map(group=><div className="drawer-group" key={group.label}><p>{group.label}</p>{group.ids.map(id=>items.find(item=>item.id===id)).filter(Boolean).map(item=>{const Icon=item.icon;return <a key={item.id} className={selected===item.id?'active':''} aria-current={selected===item.id?'page':undefined} href={item.path}><Icon size={23}/>{item.label}{item.id==='notifications'&&unreadCount>0&&<span className="top-unread">{unreadCount}</span>}</a>})}</div>)}<div className="drawer-footer"><LanguageSwitcher/>{user&&<button type="button" onClick={()=>{onLogout();onMenuToggle()}}><SignOut size={23}/>Выйти</button>}{!user&&<a href={'/login'}><UserCircle size={23}/>Войти</a>}</div></MenuDialog>}</header>;
+  const primary=sidebarPrimary(user).filter(item=>['home','knowledge','ask','profile'].includes(item.id));
+  const additional=[...sidebarPrimary(user).filter(item=>!primary.some(main=>main.id===item.id)),...sidebarExtra(user)];
+  const closeRef=useRef(null);
+  useEffect(()=>{if(open)onClose()},[route]);
+  useEffect(()=>{
+    if(!open||!matchMedia('(max-width: 800px)').matches)return;
+    closeRef.current?.focus();
+    const handleKey=event=>{
+      if(event.key==='Escape'){onClose();return}
+      if(event.key!=='Tab')return;
+      const focusable=[...document.querySelectorAll('.mobile-nav-sheet a[href], .mobile-nav-sheet button')];
+      if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable.at(-1)?.focus()}
+      else if(!event.shiftKey&&document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0]?.focus()}
+    };
+    document.addEventListener('keydown',handleKey);
+    return()=>{document.removeEventListener('keydown',handleKey);document.querySelector('.mobile-menu-open')?.focus()};
+  },[open]);
+  return <>
+    {open&&<div className="mobile-nav-overlay">
+      <button className="mobile-nav-scrim" type="button" aria-label={t('Закрыть меню')} onClick={onClose}/>
+      <section id="peerup-mobile-menu" className="mobile-nav-sheet" role="dialog" aria-modal="true" aria-label={t('Меню')}>
+        <div className="mobile-nav-sheet-head"><strong>{t('Меню')}</strong><button ref={closeRef} type="button" aria-label={t('Закрыть меню')} onClick={onClose}><X size={22}/></button></div>
+        <nav aria-label={t('Разделы PeerUp')}>{additional.map(item=>{const Icon=item.icon;return <a key={item.id} className={'mobile-sheet-link sidebar-link-'+item.id+(selected===item.id?' is-active':'')} href={item.path} aria-current={selected===item.id?'page':undefined} onClick={onClose}><Icon size={23} weight="fill" aria-hidden="true"/><span>{t(item.label)}</span>{item.id==='notifications'&&unreadCount>0&&<small className="mobile-sheet-count">{unreadCount>99?'99+':unreadCount}</small>}</a>})}</nav>
+        <div className="mobile-sheet-preferences"><ThemeToggle/><LanguageSwitcher/></div>
+        {user&&<button className="mobile-sheet-link mobile-sheet-signout" type="button" onClick={()=>{onLogout();onClose()}}><SignOut size={23} aria-hidden="true"/><span>{t('Выйти')}</span></button>}
+      </section>
+    </div>}
+    <nav className="mobile-bottom-nav" aria-label={t('Основная навигация')}>
+      {primary.map(item=>{const Icon=item.icon;return <a key={item.id} className={selected===item.id?'is-active':''} href={item.path} aria-label={item.id==='profile'&&!user?t('Войти в профиль'):t(item.label)} aria-current={selected===item.id?'page':undefined}><Icon size={26} weight={selected===item.id?'fill':'regular'} aria-hidden="true"/><span>{t(item.id==='profile'?'Профиль':item.label)}</span></a>})}
+    </nav>
+  </>;
 }
-function MobileBottomNav({route,user}){
-  const selected=activeNav(route);
-  const entries=[
-    {id:'home',label:'Главная',path:'/',icon:House},
-    {id:'knowledge',label:'База знаний',path:'/knowledge',icon:BookBookmark},
-    {id:'ask',label:'Задать вопрос',path:'/ask',icon:ChatCircleText},
-    {id:'profile',label:'Профиль',path:user?'/profile':'/login',icon:UserCircle},
-  ];
-  return <nav className="mobile-bottom-nav" aria-label="Быстрая навигация">{entries.map(entry=>{const Icon=entry.icon;return <a key={entry.id} className={selected===entry.id?'active':''} aria-current={selected===entry.id?'page':undefined} href={entry.path}><Icon size={24} weight={selected===entry.id?'fill':'regular'}/><span>{entry.label}</span></a>})}</nav>;
+function Header({menuOpen,onMenuToggle,user,unreadCount=0,showMenu=true}){
+  return <header className="header site-header"><div className="site-header-main">
+    {showMenu&&<button type="button" className="sidebar-open" aria-label={menuOpen?'Закрыть меню':'Открыть меню'} aria-controls="peerup-sidebar" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={23}/>:<List size={23}/>}</button>}
+    <Logo/>
+    <div className="header-actions">{showMenu&&<a className="header-search" href="/topics" aria-label={t('Поиск тем')}><MagnifyingGlass size={22}/><span>{t('Поиск тем')}</span></a>}<ThemeToggle/><span className="header-language"><LanguageSwitcher/></span>{user?<><a className="notification-bell" href="/notifications" aria-label={`Уведомления: ${unreadCount} непрочитанных`}><Bell size={23}/>{unreadCount>0&&<span className="notification-badge">{unreadCount>99?'99+':unreadCount}</span>}</a><a className="header-user profile-shortcut" href="/profile" aria-label="Открыть профиль"><strong>{user.displayName}</strong><span>{roleLabels[user.role]}</span></a><a className="mobile-avatar" href="/profile" aria-label="Открыть профиль"><UserCircle size={28} weight="duotone"/></a></>:<><a className="notification-bell mobile-guest-bell" href="/login" aria-label={t('Войти для просмотра уведомлений')}><Bell size={23}/></a><a className="mobile-avatar" href="/login" aria-label={t('Войти в профиль')}><UserCircle size={28} weight="duotone"/></a><a className="header-login" href="/login">Войти</a></>}{showMenu&&<button type="button" className="mobile-menu-open" aria-label={menuOpen?t('Закрыть меню'):t('Открыть меню')} aria-controls="peerup-mobile-menu" aria-expanded={menuOpen} onClick={onMenuToggle}>{menuOpen?<X size={24}/>:<List size={24}/>}</button>}</div>
+  </div></header>;
 }
-function SiteFooter({withMobileNav}){
-  return <footer className={'site-footer'+(withMobileNav?' has-mobile-nav':'')} aria-label="Информация о PeerUp">
+function SiteFooter(){
+  return <footer className="site-footer has-mobile-nav" aria-label="Информация о PeerUp">
     <div className="site-footer-inner">
       <div className="site-footer-brand"><Logo/><p>Изучай материалы, находи нужные темы и задавай вопросы наставникам.</p></div>
       <nav className="site-footer-links" aria-label="Разделы сайта"><h2>Разделы</h2>
@@ -145,7 +184,7 @@ function SiteFooter({withMobileNav}){
 function SettingsPage({user}){return <main className="page settings-page"><h1>Настройки</h1><section><h2>Язык сайта</h2><LanguageSwitcher/></section><section><h2>Быстрый доступ</h2><a className="outline-button" href={'/topics'}>Темы</a>{user&&<><a className="outline-button" href={'/notifications'}>Уведомления</a><a className="outline-button" href={'/profile'}>Профиль</a></>}</section></main>}
 function CTA({children,onClick,type='button',light=false,disabled=false}){return <button type={type} className={'cta'+(light?' light':'')} onClick={onClick} disabled={disabled}>{children}<ArrowRight size={20}/></button>}
 
-function Home({user}){
+function Home({user,onSearchIntent}){
   const {sections, getChapter}=useCatalog();
   const [query,setQuery]=useState('');
   useEffect(()=>{if(!query.trim())return;const timer=setTimeout(()=>track('topic_search'),400);return()=>clearTimeout(timer)},[query]);
@@ -154,25 +193,25 @@ function Home({user}){
   return <main className="welcome-page">
     <section className="welcome-hero">
       <div className="welcome-copy">
-
-        <h1>Разберись в статистике.</h1>
-        <p className="welcome-lead">Для студентов 1–2 курсов и тех, кто учится самостоятельно. Найди тему, открой нужную страницу учебника Statistics на английском или задай вопрос наставнику.</p>
-        <a className="cta" href="#topic-search">Найти тему <ArrowRight size={20}/></a>
+        <p className="welcome-kicker">Добро пожаловать в PeerUp</p>
+        <h1>Учись в своём темпе.</h1>
+        <p className="welcome-lead">Выбирай предмет, изучай материалы и спрашивай наставника, когда нужна помощь.</p>
+        <a className="cta" href="/knowledge">База знаний <ArrowRight size={20}/></a>
       </div>
-      <picture className="welcome-art"><source media="(max-width: 800px)" srcSet="/assets/hero-graduation.webp"/><img className="welcome-photo" src="/assets/hero-study.webp" alt="" fetchPriority="high"/></picture>
-    </section>
-    <section id="topic-search" className="welcome-find" aria-label="Поиск темы">
-      <div className="welcome-find-heading"><h2>Найти тему</h2><p>Поиск по темам статистики</p></div>
-      <label className="welcome-search" htmlFor="welcome-topic-search"><MagnifyingGlass size={22}/><input id="welcome-topic-search" aria-label="Поиск темы" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Название или номер темы"/></label>
-      {normalized&&<div className="welcome-results" aria-live="polite">{matches.length?matches.map(section=><a key={section.number} href={`/section/${section.number}`}><span>{section.number}</span><strong>{section.title}</strong><small>Книга, с. {section.page}</small><ArrowRight size={17}/></a>):<p>Тема не найдена.</p>}</div>}
-      {normalized&&<TopicMentors chapterIds={[...new Set(matches.map(section=>section.chapterId))]} sectionNumber={matches.length===1?matches[0].number:null}/>}
+      <picture className="welcome-art"><source media="(max-width: 800px)" srcSet="/assets/hero-graduation-640.webp 640w, /assets/hero-graduation.webp 1199w" sizes="(max-width: 540px) 58vw, 330px"/><source media="(min-width: 801px)" srcSet="/assets/hero-study-720.webp 720w, /assets/hero-study.webp 1024w" sizes="(min-width: 1101px) calc(43vw - 110px), 43vw"/><img className="welcome-photo" src="/assets/hero-study.webp" alt="" fetchPriority="high"/></picture>
     </section>
     <section className="home-quick" aria-label="Популярные функции"><h2>Популярные функции</h2><div className="home-quick-grid">
       {[{label:'Рейтинг менторов',path:'/mentors',icon:Star},{label:user?.role==='STUDENT'?'Мои цели':'Темы',path:user?.role==='STUDENT'?'/goals':'/topics',icon:Target},{label:'Задать вопрос',path:'/ask',icon:ChatCircleDots},{label:'База знаний',path:'/knowledge',icon:BookBookmark}].map(item=>{const Icon=item.icon;return <a key={item.path} href={item.path}><Icon size={32} weight="regular"/><span>{item.label}</span></a>})}
     </div></section>
+    <section id="topic-search" className="welcome-find" aria-label="Поиск темы">
+      <div className="welcome-find-heading"><h2>Найти тему</h2><p>Поиск по темам статистики</p></div>
+      <label className="welcome-search" htmlFor="welcome-topic-search"><MagnifyingGlass size={22}/><input id="welcome-topic-search" onFocus={onSearchIntent} aria-label="Поиск темы" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Название или номер темы"/></label>
+      {normalized&&<div className="welcome-results" aria-live="polite">{matches.length?matches.map(section=><a key={section.number} href={`/section/${section.number}`}><span>{section.number}</span><strong>{section.title}</strong><small>Книга, с. {section.page}</small><ArrowRight size={17}/></a>):<p>Тема не найдена.</p>}</div>}
+      {normalized&&<TopicMentors chapterIds={[...new Set(matches.map(section=>section.chapterId))]} sectionNumber={matches.length===1?matches[0].number:null}/>}
+    </section>
     <section className="home-recommended" aria-label="Рекомендуемые материалы"><div className="home-section-title"><h2>Рекомендуемые материалы</h2><a href={'/knowledge'}>Все <ArrowRight size={19}/></a></div><div className="home-materials">
-      <a className="home-material" href={'/book/statistics'}><img src="/assets/statistics-cover.webp" alt="Обложка книги Statistics"/><span>Книга</span><strong>Statistics</strong><small>McClave & Sincich</small></a>
-      <a className="home-material" href={'/topics'}><img src="/assets/hero-statistics.webp" alt="Учебные материалы по статистике"/><span>Темы</span><strong>Основы статистики</strong><small>Содержание курса</small></a>
+      <a className="home-material" href={'/book/statistics'}><img loading="lazy" decoding="async" src="/assets/statistics-cover-360.webp" alt="Обложка книги Statistics"/><span>Книга</span><strong>Statistics</strong><small>McClave & Sincich</small></a>
+      <a className="home-material" href={'/topics'}><img loading="lazy" decoding="async" src="/assets/hero-statistics-460.webp" alt="Учебные материалы по статистике"/><span>Темы</span><strong>Основы статистики</strong><small>Содержание курса</small></a>
     </div></section>
     <section className="home-help-banner"><div><h2>Нужна помощь с темой?</h2><p>Задай вопрос наставнику.</p></div><a href={'/ask'}>Задать вопрос <ArrowRight size={18}/></a></section>
   </main>;
@@ -229,171 +268,6 @@ function BookDetail({book=null}){
         <a className="cta" href={readerPath}>Читать книгу<ArrowRight size={20}/></a>
       </div>
     </section>
-  </main>;
-}
-
-function ReaderError({message,onRetry,pdfUrl,page}){
-  return <div className="book-reader-state">
-    <p role="alert">{message}</p>
-    <button type="button" className="outline-button" onClick={onRetry}>Попробовать снова</button>
-    <a href={pdfUrl.split('#')[0]+'#page='+page} target="_blank" rel="noopener noreferrer">Открыть PDF в новой вкладке</a>
-  </div>;
-}
-
-function PdfPage({document,page,zoom,title='Statistics',pdfUrl,onRetry,report}){
-  const canvasRef=useRef(null);
-  const scrollRef=useRef(null);
-  const [error,setError]=useState('');
-  const [rendering,setRendering]=useState(true);
-  const [containerWidth,setContainerWidth]=useState(0);
-  useEffect(()=>{
-    const observer=new ResizeObserver(entries=>setContainerWidth(Math.round(entries[0].contentRect.width)));
-    observer.observe(scrollRef.current);
-    return ()=>observer.disconnect();
-  },[]);
-  useEffect(()=>{scrollRef.current?.scrollTo(0,0)},[page]);
-  useEffect(()=>{
-    let cancelled=false;
-    let renderTask;
-    setError('');
-    setRendering(true);
-    document.getPage(page).then(pdfPage=>{
-      if(cancelled)return;
-      const canvas=canvasRef.current;
-      const base=pdfPage.getViewport({scale:1});
-      const available=Math.max(200,Math.min(900,containerWidth||canvas.parentElement.clientWidth-36));
-      const viewport=pdfPage.getViewport({scale:Math.min(2.6,available/base.width)*zoom});
-      const pixelRatio=Math.min(window.devicePixelRatio||1,2);
-      canvas.width=Math.floor(viewport.width*pixelRatio);
-      canvas.height=Math.floor(viewport.height*pixelRatio);
-      canvas.style.width=`${viewport.width}px`;
-      canvas.style.height=`${viewport.height}px`;
-      renderTask=pdfPage.render({canvasContext:canvas.getContext('2d'),viewport,transform:pixelRatio===1?undefined:[pixelRatio,0,0,pixelRatio,0,0]});
-      return renderTask.promise;
-    }).then(()=>{if(!cancelled){setRendering(false);report('reader_ready')}}).catch(problem=>{if(!cancelled&&problem.name!=='RenderingCancelledException'){report('reader_error');setError('Не удалось показать страницу.');setRendering(false)}});
-    return ()=>{cancelled=true;renderTask?.cancel()};
-  },[document,page,zoom,containerWidth]);
-  return <div className="book-pdf-scroll" ref={scrollRef}>{error?<ReaderError message={error} onRetry={onRetry} pdfUrl={pdfUrl} page={page}/>:<>{rendering&&<span role="status" className="book-pdf-loading">Загружаем страницу…</span>}<canvas key={`${page}-${zoom}-${containerWidth}`} ref={canvasRef} aria-label={`Страница ${page} книги ${title}`}/></>}</div>;
-}
-
-function BookReader({initialNumber=null,book=null}){
-  const {chapters,sections,getSection}=useCatalog();
-  const pdfUrl=uploadedBookPdfUrl(book?.id||statisticsBookId);
-  const initialSection=initialNumber?getSection(initialNumber):null;
-  const [page,setPage]=useState(pdfPageFor(initialSection));
-  const [zoom,setZoom]=useState(1);
-  const [pdfDoc,setPdfDoc]=useState(null);
-  const [pdfError,setPdfError]=useState(false);
-  const [attempt,setAttempt]=useState(0);
-  const readerEvents=useRef(new Set());
-  function report(name){
-    if(readerEvents.current.has(name))return;
-    readerEvents.current.add(name);
-    track(name);
-  }
-  function retry(){
-    readerEvents.current.clear();
-    setPdfDoc(null);
-    setPdfError(false);
-    setAttempt(previous=>previous+1);
-  }
-  const bookId=book?.id||statisticsBookId;
-  const [bookmarks,setBookmarks]=useState([]);
-  const [showBookmarks,setShowBookmarks]=useState(false);
-  const [bookmarkBusy,setBookmarkBusy]=useState(false);
-  const [bookmarkError,setBookmarkError]=useState('');
-  useEffect(()=>{
-    let active=true;
-    if(savedToken()) loadBookmarks().then(items=>{if(active)setBookmarks(items.filter(item=>item.bookId===bookId))}).catch(()=>{if(active)setBookmarkError('Не удалось загрузить закладки.')});
-    else {try{setBookmarks(JSON.parse(localStorage.getItem(`peerup:bookmarks:${bookId}`)||'[]'))}catch{setBookmarks([])}}
-    return()=>{active=false};
-  },[bookId]);
-  const currentBookmark=bookmarks.find(item=>item.pageNumber===page);
-  async function toggleBookmark(){
-    if(bookmarkBusy)return;
-    setBookmarkBusy(true);
-    setBookmarkError('');
-    try{
-      let next;
-      if(savedToken()){
-        if(currentBookmark){await removeBookmark(currentBookmark.id);next=bookmarks.filter(item=>item.id!==currentBookmark.id)}
-        else next=[await addBookmark({bookId,pageNumber:page}),...bookmarks];
-      }else{
-        next=currentBookmark?bookmarks.filter(item=>item.pageNumber!==page):[{id:`local-${page}`,bookId,pageNumber:page},...bookmarks];
-        localStorage.setItem(`peerup:bookmarks:${bookId}`,JSON.stringify(next));
-      }
-      setBookmarks(next);
-    }catch{setBookmarkError('Не удалось сохранить закладку. Попробуйте ещё раз.')}finally{setBookmarkBusy(false)}
-  }
-  const currentSection=book?null:[...sections].reverse().find(section=>pdfPageFor(section)<=page);
-  const currentChapter=chapters.find(chapter=>chapter.id===currentSection?.chapterId);
-  useEffect(()=>{
-    let cancelled=false;
-    let loadingTask;
-    report('reader_open');
-    import('pdfjs-dist').then(pdfjs=>{
-      if(cancelled)return null;
-      pdfjs.GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
-      loadingTask=pdfjs.getDocument({
-        url:pdfUrl,disableStream:true,
-        disableAutoFetch:true,rangeChunkSize:65536,
-      });
-      return loadingTask.promise;
-    }).then(document=>{if(document&&!cancelled)setPdfDoc(document);else document?.destroy()}).catch(()=>{if(!cancelled){report('reader_error');setPdfError(true)}});
-    return ()=>{cancelled=true;loadingTask?.destroy()};
-  },[pdfUrl,attempt]);
-  function turnPage(next){setPage(Math.max(1,Math.min(pdfDoc?.numPages||904,next)))}
-  function jumpToPage(input){
-    const requested=Number(input.value);
-    const next=Number.isInteger(requested)&&requested>=1?Math.min(pdfDoc?.numPages||904,requested):page;
-    input.value=String(next);
-    turnPage(next);
-  }
-  function jumpToChapter(id){
-    const chapter=chapters.find(item=>String(item.id)===id);
-    if(chapter?.sections[0])turnPage(pdfPageFor(chapter.sections[0]));
-  }
-  function jumpToTopic(number){
-    const section=getSection(number);
-    if(section)turnPage(pdfPageFor(section));
-  }
-  const topicSelectors=()=><>
-    <label>Глава
-      <select aria-label="Глава книги" value={currentChapter?.id||''} onChange={event=>jumpToChapter(event.target.value)}>
-        <option value="" disabled>Выберите главу</option>
-        {chapters.map(chapter=><option key={chapter.id} value={chapter.id}>{chapter.id}. {chapter.title}</option>)}
-      </select>
-    </label>
-    <label>Тема
-      <select aria-label="Тема книги" value={currentSection?.number||''} onChange={event=>jumpToTopic(event.target.value)} disabled={!currentChapter}>
-        <option value="" disabled>Выберите тему</option>
-        {currentChapter?.sections.map(section=><option key={section.number} value={section.number}>{section.number} · {section.title}</option>)}
-      </select>
-    </label>
-  </>;
-  return <main className="pdf-viewer-page" aria-label={`PDF книги ${book?.title||'Statistics'}`}>
-    <div className="pdf-viewer-bar">
-      <a className="pdf-viewer-back" href={book?`/book/${book.id}`:'/book/statistics'}><ArrowLeft size={18}/>О книге</a>
-      <strong>{book?.title||'Statistics'}.pdf</strong>
-      <LanguageSwitcher/>
-      <button className={'pdf-bookmark-toggle'+(currentBookmark?' is-saved':'')} type="button" disabled={bookmarkBusy||!pdfDoc} onClick={toggleBookmark} aria-label={currentBookmark?'Удалить закладку':'Сохранить страницу'}><BookBookmark size={19}/>{currentBookmark?'Сохранено':'Закладка'}</button>
-      <button className="pdf-bookmark-list-toggle" type="button" onClick={()=>setShowBookmarks(value=>!value)} aria-expanded={showBookmarks}>Мои закладки ({bookmarks.length})</button>
-      {pdfDoc&&<div className="book-page-controls">
-        <div className="pdf-page-navigation"><button type="button" aria-label="Предыдущая страница" disabled={page<=1} onClick={()=>turnPage(page-1)}><ArrowLeft size={17}/></button><input key={page} aria-label="Номер страницы" type="number" min="1" max={pdfDoc.numPages} defaultValue={page} onBlur={event=>jumpToPage(event.currentTarget)} onKeyDown={event=>{if(event.key==='Enter')event.currentTarget.blur()}}/><span>из {pdfDoc.numPages}</span><button type="button" aria-label="Следующая страница" disabled={page>=pdfDoc.numPages} onClick={()=>turnPage(page+1)}><ArrowRight size={17}/></button></div>
-        <div className="pdf-zoom-controls"><button type="button" aria-label="Уменьшить масштаб" disabled={zoom<=.75} onClick={()=>setZoom(value=>Math.max(.75,value-.25))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" aria-label="Увеличить масштаб" disabled={zoom>=2.5} onClick={()=>setZoom(value=>Math.min(2.5,value+.25))}>+</button></div>
-      </div>}
-    </div>
-    {bookmarkError&&<p className="pdf-bookmark-error" role="alert">{bookmarkError}</p>}
-    {showBookmarks&&<div className="pdf-bookmarks-panel"><strong>Сохранённые страницы</strong>{bookmarks.length?bookmarks.slice().sort((a,b)=>a.pageNumber-b.pageNumber).map(item=><button key={item.id} type="button" onClick={()=>{turnPage(item.pageNumber);setShowBookmarks(false)}}>Страница {item.pageNumber} <ArrowRight size={16}/></button>):<p>Пока нет закладок. Откройте страницу и нажмите «Закладка».</p>}</div>}
-    {!book&&!pdfError&&<>
-      <nav className="pdf-topic-nav" aria-label="Навигация по темам книги"><strong>Перейти к теме</strong>{topicSelectors()}</nav>
-      <details className="pdf-topic-nav-mobile"><summary><span>Перейти к теме{currentSection&&<small> · § {currentSection.number}</small>}</span><CaretDown size={18}/></summary><div>{topicSelectors()}</div></details>
-    </>}
-    {pdfError
-      ? <ReaderError message="Не удалось открыть книгу." onRetry={retry} pdfUrl={pdfUrl} page={page}/>
-      : pdfDoc
-        ? <PdfPage report={report} document={pdfDoc} page={page} zoom={zoom} pdfUrl={pdfUrl} onRetry={retry} title={book?.title||'Statistics'}/>
-        : <div className="book-reader-state" role="status">Открываем PDF…</div>}
   </main>;
 }
 
@@ -515,7 +389,7 @@ function MentorQueue({questions,showScore}){const {getSection}=useCatalog();cons
 function MentorAnswer({question,onAnswer,showScore}){const {getSection}=useCatalog();const [answer,setAnswer]=useState('');const [error,setError]=useState('');if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;async function submit(event){event.preventDefault();if(answer.trim().length<25){setError('Напиши ответ подробнее.');return}try{await onAnswer(question.id,answer.trim())}catch(problem){setError(problem.message)}}return <main className="page"><a className="back" href={'/mentor'}><ArrowLeft size={18}/>Все вопросы</a><div className="form-layout single"><div><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Ответ студенту</h1><div className="student-message">{question.text}</div><a className="link" href={questionContext(question,getSection).route}>Открыть тему <ArrowRight size={18}/></a><form className="form" onSubmit={submit}><label htmlFor="answer-text">Ответ</label><textarea id="answer-text" rows="8" value={answer} onChange={event=>setAnswer(event.target.value)} placeholder="Объясни решение и следующий шаг"/>{error&&<p role="alert" className="error">{error}</p>}<CTA type="submit">Отправить ответ</CTA>{showScore&&<p className="answer-points-note">За первый ответ вы получите 10 баллов.</p>}</form></div></div></main>}
 
 export function App({initialRoute, publicBooks=[]}={}){
-  const [catalog,setCatalog]=useState(()=>makeCatalog(initialChapters));
+  const [catalog,setCatalog]=useState(initialCatalog);
   const [route,setRoute]=useState(()=>initialRoute ?? routeNow());
   const [navOpen,setNavOpen]=useState(false);
   const [questions,setQuestions]=useState([]);
@@ -538,19 +412,24 @@ export function App({initialRoute, publicBooks=[]}={}){
   useEffect(()=>{if(user)rememberUser(user)},[user]);
   function showToast(text){setToast({id:Date.now(),text});}
   useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(null),5500);return()=>clearTimeout(timer)},[toast]);
+  const [searchStarted, setSearchStarted] = useState(false);
+  const needsCatalog = searchStarted || /^\/(?:topics|chapter|section|book|books|subjects|ask|ask-topic|lesson|question|my-questions|mentor|book-lesson|goals)(?:\/|$)/.test(route);
   useEffect(()=>{
+    if (!needsCatalog) return;
     let active=true;
     loadCatalog().then(chapters=>{if(active){setCatalog(makeCatalog(chapters));setCatalogError('')}})
       .catch(problem=>{if(active)setCatalogError(problem.message)});
     return ()=>{active=false};
-  },[]);
+  },[needsCatalog]);
+  const needsBooks = /^\/(?:knowledge|subjects|books?|admin)(?:\/|$)/.test(route);
   useEffect(()=>{
+    if (!needsBooks) return;
     let active=true;
     loadBooks().then(items=>{if(active){setUploadedBooks(items);setBookError('')}})
       .catch(problem=>{if(active)setBookError(problem.message)})
       .finally(()=>{if(active)setBooksReady(true)});
     return ()=>{active=false};
-  },[]);
+  },[needsBooks]);
   useEffect(()=>{
     let active=true;
     let retry;
@@ -749,7 +628,7 @@ export function App({initialRoute, publicBooks=[]}={}){
   const statisticsBook=uploadedBooks.find(book=>book.id===statisticsBookId);
   const missingStatisticsBook=<main className="page"><h1>{bookError?'Книги временно недоступны':booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><a className="link" href={'/knowledge'}>База знаний <ArrowRight size={18}/></a></main>;
   let page;
-  if(route==='/'||route==='/#how')page=<Home user={user}/>;
+  if(route==='/'||route==='/#how')page=<Home user={user} onSearchIntent={()=>setSearchStarted(true)}/>;
   else if(route==='/help')page=<main className="page service-help"><h1>Помощь и данные аккаунта</h1>
     <h2>Вопросы и уроки</h2><p>Вопрос по теме бесплатный. Наставник отвечает письменно в личном кабинете. Фиксированного срока ответа нет.</p>
     <p>Индивидуальный платный урок в Zoom. Цена в PeerUp пока не указана. Оплата на сайте недоступна.</p>
@@ -776,11 +655,11 @@ export function App({initialRoute, publicBooks=[]}={}){
   }
   else if(route==='/books')page=<Books uploadedBooks={uploadedBooks} bookError={bookError}/>;
   else if(route==='/book/statistics')page=statisticsBook?<BookDetail book={statisticsBook}/>:missingStatisticsBook;
-  else if(route.startsWith('/book/statistics/'))page=statisticsBook?<BookReader key={route} initialNumber={/^\d+\.\d+$/.test(id)?id:null}/>:missingStatisticsBook;
+  else if(route.startsWith('/book/statistics/'))page=statisticsBook?<BookReader catalog={catalog} key={route} initialNumber={/^\d+\.\d+$/.test(id)?id:null}/>:missingStatisticsBook;
   else if(route.startsWith('/book/')){
     const parts=route.split('/');
     const book=uploadedBooks.find(item=>item.id===parts[2]);
-    page=book?(parts[3]==='read'?<BookReader key={route} book={book}/>:<BookDetail book={book}/>)
+    page=book?(parts[3]==='read'?<BookReader catalog={catalog} key={route} book={book}/>:<BookDetail book={book}/>)
       :<main className="page"><h1>{booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><a className="link" href={'/knowledge'}>База знаний <ArrowRight size={18}/></a></main>;
   }
   else if(route==='/topics')page=<Catalog/>;
@@ -807,10 +686,12 @@ export function App({initialRoute, publicBooks=[]}={}){
   else page=<main className="page"><h1>Страница не найдена</h1><a href="/topics">Все темы</a></main>;
   const pdfRoute=route.startsWith('/book/statistics/')||/^\/book\/[^/]+\/read$/.test(route);
   const adminRoute=route.startsWith('/admin');
-  const showMobileNav=!pdfRoute&&!adminRoute&&route!=='/login'&&route!=='/register';
+  const showSidebar=!pdfRoute&&!adminRoute;
   return <CatalogContext.Provider value={catalog}><div className={'app-shell'+(pdfRoute?' pdf-mode':'')+(adminRoute?' admin-mode':'')}>
-    <div className="app-main">{!pdfRoute&&<Header route={route} menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount} showMenu={!adminRoute}/>}{(apiError||(catalogError&&(route==='/topics'||route.startsWith('/chapter/')||route.startsWith('/section/'))))&&<p className="api-error" role="alert">{apiError||catalogError}</p>}<Suspense fallback={<p role="status">Загружаем…</p>}>{page}</Suspense>{!pdfRoute&&!adminRoute&&<SiteFooter withMobileNav={showMobileNav}/>}</div>
-    {showMobileNav&&<MobileBottomNav route={route} user={user}/>}
+    {showSidebar&&<Sidebar route={route} open={navOpen} onClose={()=>setNavOpen(false)} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount}/>}
+    {showSidebar&&navOpen&&<button type="button" className="sidebar-backdrop" aria-label="Закрыть меню" onClick={()=>setNavOpen(false)}/>}
+    {showSidebar&&<MobileNavigation route={route} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount} open={navOpen} onClose={()=>setNavOpen(false)}/>}
+    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} unreadCount={notificationFeed.unreadCount} showMenu={!adminRoute}/>}{(apiError||(catalogError&&(route==='/topics'||route.startsWith('/chapter/')||route.startsWith('/section/'))))&&<p className="api-error" role="alert">{apiError||catalogError}</p>}<Suspense fallback={<p role="status">Загружаем…</p>}>{page}</Suspense>{showSidebar&&<SiteFooter/>}</div>
     <NotificationToast message={toast} onClose={()=>setToast(null)}/>
   </div></CatalogContext.Provider>;
 }
