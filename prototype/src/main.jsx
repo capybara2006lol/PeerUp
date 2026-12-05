@@ -1,7 +1,7 @@
 import { migrateLegacyRoute, routeNow } from './router.js';
 import React from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
-import { statisticsBook } from "./api.js";
+import { builtInBooks } from "./api.js";
 import { savedToken } from "./authStorage.js";
 import { App } from "./App.jsx";
 import "./styles.css";
@@ -16,12 +16,16 @@ import "./sidebar.css";
 import "./logo.css";
 import "./dark-theme.css";
 import "./mobile-navigation.css";
+import "./reveal.css";
+import "./assistant.css";
 
 migrateLegacyRoute();
 function render() {
   const root = document.getElementById("root");
-  if (root.dataset.prerenderRoute === routeNow() && getLanguage() === "ru" && !savedToken()) {
-    hydrateRoot(root, <App publicBooks={[statisticsBook]} />);
+  const restoredCatalog = routeNow() === '/topics' && (history.state?.topicQuery ||
+    (history.state?.topicOpenId !== undefined && history.state.topicOpenId !== 1));
+  if (!restoredCatalog && root.dataset.prerenderRoute === routeNow() && getLanguage() === "ru" && !savedToken()) {
+    hydrateRoot(root, <App publicBooks={builtInBooks} />);
     return;
   }
   createRoot(root).render(

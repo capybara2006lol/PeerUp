@@ -128,3 +128,8 @@
   .book-detail-cover { max-width: 80px; }
   .book-detail-copy h1 { font-size: 28px; }
 }
+
+.faculty-reading { margin-top: 2rem; }
+.faculty-reading summary { cursor: pointer; font-weight: 700; }
+.faculty-reading li { margin-block: .65rem; }
+.faculty-reading a { color: var(--blue); text-decoration: underline; }

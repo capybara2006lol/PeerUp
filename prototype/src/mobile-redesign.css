@@ -14,7 +14,6 @@
 .site-header .top-menu .drawer-footer :is(button,a) { width: auto; }
 .welcome-illustration { display: none; }
 .home-quick,.home-recommended { padding: 34px clamp(38px, 5.4vw, 82px); background: #fff; }
-.home-quick { border-top: 1px solid #edf0f7; }
 .home-quick h2,.home-recommended h2 { margin: 0 0 18px; font-family: 'DM Sans',Arial,sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -.025em; }
 .home-quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
 .home-quick-grid :is(button,a) { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 120px; padding: 18px; border: 1px solid #e1e7f6; border-radius: 18px; background: #f2f5fe; color: #14284e; text-align: left; }

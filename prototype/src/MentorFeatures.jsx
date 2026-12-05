@@ -1,3 +1,5 @@
+import { PagePlaceholder } from './PagePlaceholder';
+import { revealOnScroll } from './reveal.js';
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDots, CheckCircle, Medal } from '@phosphor-icons/react';
 import { completeLessonRequest, createLessonRequest, decideLessonRequest, loadMentorLeaderboard,
@@ -24,10 +26,10 @@ export function MentorLeaderboard({ onNavigate, showBooking = true }) {
     <p className="eyebrow">СООБЩЕСТВО</p><h1>Рейтинг менторов</h1>
     <p className="feature-intro">За первый ответ на вопрос ментор получает 10 баллов.</p>
     {error && <p className="error" role="alert">{error}</p>}
-    {mentors === null && !error && <p>Загружаем менторов…</p>}
+    {mentors === null && !error && <PagePlaceholder/>}
     {mentors?.length === 0 && <div className="feature-empty">Одобренных менторов пока нет.</div>}
     {mentors?.length > 0 && <div className="leaderboard-list">{mentors.map((mentor, index) =>
-      <article className="leaderboard-row" key={mentor.id}>
+      <article ref={revealOnScroll} className="leaderboard-row" key={mentor.id}>
         <span className="leaderboard-rank">{index + 1}</span>
         <div className="leaderboard-person"><strong>{mentor.displayName}</strong><span>{roleName(mentor.role)} · {counted(mentor.answersCount, 'ответ', 'ответа', 'ответов')}{mentor.reviewCount > 0 ? ` · ★ ${mentor.averageRating} (${mentor.reviewCount})` : ''}</span></div>
         <strong className="leaderboard-points"><Medal size={20}/> {mentor.points} баллов</strong>

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BookBookmark, CaretDown } from '@phosphor-icons/
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { addBookmark, loadBookmarks, removeBookmark, savedToken, uploadedBookPdfUrl } from './api';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import Flipbook, { spreadStart } from './Flipbook';
 import { track } from './analytics.js';
 
 // The PDF includes 27 front-matter pages before the book's printed page 1.
@@ -53,6 +54,7 @@ function PdfPage({document,page,zoom,title='Statistics',pdfUrl,onRetry,report}){
 }
 
 export default function BookReader({initialNumber=null,book=null,catalog}){
+  useEffect(() => { document.title = `${book?.title || 'Statistics'} — PeerUp`; }, [book?.title]);
   const {chapters,sections,getSection}=catalog;
   const pdfUrl=uploadedBookPdfUrl(book?.id||'statistics');
   const initialSection=initialNumber?getSection(initialNumber):null;
@@ -61,6 +63,31 @@ export default function BookReader({initialNumber=null,book=null,catalog}){
   const [pdfDoc,setPdfDoc]=useState(null);
   const [pdfError,setPdfError]=useState(false);
   const [attempt,setAttempt]=useState(0);
+  const [flipMode, setFlipMode] = useState(true);
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 760px)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 760px)');
+    const update = () => setWide(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  const spread = flipMode && wide;
+  const first = spreadStart(page, spread);
+  const last = spread && first > 1 ? Math.min(first + 1, pdfDoc?.numPages || first) : first;
+  const previous = () => turnPage(spread && first > 2 ? first - 2 : first - 1);
+  const next = () => turnPage(last + 1);
+  useEffect(() => {
+    function handleKey(event) {
+      if (!pdfDoc || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          event.target.closest?.('input, select, textarea, [contenteditable=true]')) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        event.key === 'ArrowRight' ? next() : previous();
+      }
+    }
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [pdfDoc, first, last, spread]);
   const readerEvents=useRef(new Set());
   function report(name){
     if(readerEvents.current.has(name))return;
@@ -102,6 +129,12 @@ export default function BookReader({initialNumber=null,book=null,catalog}){
     }catch{setBookmarkError('Не удалось сохранить закладку. Попробуйте ещё раз.')}finally{setBookmarkBusy(false)}
   }
   const currentSection=book?null:[...sections].reverse().find(section=>pdfPageFor(section)<=page);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('peerup:reader-context', {
+      detail: { sectionNumber: currentSection?.number || null },
+    }));
+    return () => window.dispatchEvent(new CustomEvent('peerup:reader-context', { detail: { sectionNumber: null } }));
+  }, [currentSection?.number]);
   const currentChapter=chapters.find(chapter=>chapter.id===currentSection?.chapterId);
   useEffect(()=>{
     let cancelled=false;
@@ -113,6 +146,7 @@ export default function BookReader({initialNumber=null,book=null,catalog}){
       loadingTask=pdfjs.getDocument({
         url:pdfUrl,disableStream:true,
         disableAutoFetch:true,rangeChunkSize:65536,
+        wasmUrl:'/pdfjs/wasm/',
       });
       return loadingTask.promise;
     }).then(document=>{if(document&&!cancelled)setPdfDoc(document);else document?.destroy()}).catch(()=>{if(!cancelled){report('reader_error');setPdfError(true)}});
@@ -152,10 +186,13 @@ export default function BookReader({initialNumber=null,book=null,catalog}){
       <a className="pdf-viewer-back" href={book?`/book/${book.id}`:'/book/statistics'}><ArrowLeft size={18}/>О книге</a>
       <strong>{book?.title||'Statistics'}.pdf</strong>
       <LanguageSwitcher/>
+      <button type="button" className="reader-mode-toggle" onClick={() => { setFlipMode(!flipMode); setZoom(1); }}>
+        {flipMode ? 'Режим PDF' : 'Режим книги'}
+      </button>
       <button className={'pdf-bookmark-toggle'+(currentBookmark?' is-saved':'')} type="button" disabled={bookmarkBusy||!pdfDoc} onClick={toggleBookmark} aria-label={currentBookmark?'Удалить закладку':'Сохранить страницу'}><BookBookmark size={19}/>{currentBookmark?'Сохранено':'Закладка'}</button>
       <button className="pdf-bookmark-list-toggle" type="button" onClick={()=>setShowBookmarks(value=>!value)} aria-expanded={showBookmarks}>Мои закладки ({bookmarks.length})</button>
       {pdfDoc&&<div className="book-page-controls">
-        <div className="pdf-page-navigation"><button type="button" aria-label="Предыдущая страница" disabled={page<=1} onClick={()=>turnPage(page-1)}><ArrowLeft size={17}/></button><input key={page} aria-label="Номер страницы" type="number" min="1" max={pdfDoc.numPages} defaultValue={page} onBlur={event=>jumpToPage(event.currentTarget)} onKeyDown={event=>{if(event.key==='Enter')event.currentTarget.blur()}}/><span>из {pdfDoc.numPages}</span><button type="button" aria-label="Следующая страница" disabled={page>=pdfDoc.numPages} onClick={()=>turnPage(page+1)}><ArrowRight size={17}/></button></div>
+        <div className="pdf-page-navigation"><button type="button" aria-label="Предыдущая страница" disabled={first<=1} onClick={previous}><ArrowLeft size={17}/></button><input key={page} aria-label="Номер страницы" type="number" min="1" max={pdfDoc.numPages} defaultValue={page} onBlur={event=>jumpToPage(event.currentTarget)} onKeyDown={event=>{if(event.key==='Enter')event.currentTarget.blur()}}/><span>{last > first && <>{first}–{last} · </>}из {pdfDoc.numPages}</span><button type="button" aria-label="Следующая страница" disabled={last>=pdfDoc.numPages} onClick={next}><ArrowRight size={17}/></button></div>
         <div className="pdf-zoom-controls"><button type="button" aria-label="Уменьшить масштаб" disabled={zoom<=.75} onClick={()=>setZoom(value=>Math.max(.75,value-.25))}>−</button><span>{Math.round(zoom*100)}%</span><button type="button" aria-label="Увеличить масштаб" disabled={zoom>=2.5} onClick={()=>setZoom(value=>Math.min(2.5,value+.25))}>+</button></div>
       </div>}
     </div>
@@ -167,8 +204,11 @@ export default function BookReader({initialNumber=null,book=null,catalog}){
     </>}
     {pdfError
       ? <ReaderError message="Не удалось открыть книгу." onRetry={retry} pdfUrl={pdfUrl} page={page}/>
-      : pdfDoc
-        ? <PdfPage report={report} document={pdfDoc} page={page} zoom={zoom} pdfUrl={pdfUrl} onRetry={retry} title={book?.title||'Statistics'}/>
+      : pdfDoc && flipMode
+        ? <Flipbook pdf={pdfDoc} first={first} wide={wide} zoom={zoom} title={book?.title || 'Statistics'}
+            previous={previous} next={next} canNext={last < pdfDoc.numPages} onReady={report}
+            onError={() => setPdfError(true)}/>
+        : pdfDoc ? <PdfPage report={report} document={pdfDoc} page={page} zoom={zoom} pdfUrl={pdfUrl} onRetry={retry} title={book?.title||'Statistics'}/>
         : <div className="book-reader-state" role="status">Открываем PDF…</div>}
   </main>;
 }

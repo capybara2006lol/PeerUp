@@ -1,7 +1,30 @@
-prototype/node_modules/
-prototype/dist/
-prototype/.env
-prototype/.env.*
-prototype/public/books/*.pdf
+node_modules/
+dist/
+target/# Temporary files and generated artifacts
+.build/
+.codex-finalizer*/
+output/
+prototype/.playwright-cli/
 *.log
-backend/
+*.err.log
+__pycache__/
+*.pyc
+
+# Book PDFs - keep local unless redistribution is permitted
+prototype/public/books/*.pdf
+backend/data/
+
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
+
+*.log
+*.err.log
+__pycache__/
+*.pyc
+backend/.env.local

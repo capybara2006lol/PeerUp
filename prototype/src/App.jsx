@@ -1,13 +1,17 @@
+import { revealOnScroll } from './reveal.js';
 import { Logo } from './Logo';
-import { go, routeNow, migrateLegacyRoute } from './router.js';
+import { go, routeNow, listenForNavigation, focusRoute } from './router.js';
 import { track } from './analytics.js';
-const RecoveryPage = lazy(() => import('./RecoveryPage').then(module => ({ default: module.RecoveryPage })));
 import { topicNotes, topicExercises } from './topicNotes.js';
-import { lazy, Suspense, createContext, useContext, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { PagePlaceholder } from './PagePlaceholder';
+import { publicPages } from './publicPages.js';
+const RecoveryPage = lazy(() => import('./RecoveryPage').then(module => ({ default: module.RecoveryPage })));
 import { ArrowRight, ArrowLeft, Bell, BookOpen, BookBookmark, CalendarDots, CaretDown, ChatCircleDots, ChatCircleText, CheckCircle, DotsThreeCircle, GearSix, House, List, MagnifyingGlass, Medal, Question, SignOut, Star, Target, UserCircle, UsersThree, X } from '@phosphor-icons/react';
 const BookReader = lazy(() => import('./BookReader'));
+import { AssistantChat } from './AssistantChat';
 import { chapters as initialChapters, relatedLessons } from './bookCatalog';
-import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookCoverUrl, loadNotifications, readNotification, readAllNotifications } from './api';
+import { createQuestion, loadCatalog, loadMentorQuestions, loadStudentQuestions, answerQuestion, register, login, loadMe, logout, savedToken, loadUsers, changeUserRole, updateProfile, requestMentorRole, rejectMentorRequest, loadBooks, builtInBooks, loadAdminBooks, uploadBook, setBookPublished, uploadedBookCoverUrl, loadNotifications, readNotification, readAllNotifications } from './api';
 import { canAnswer, canManageUsers, roleLabels } from './roles';
 const AccessGate = lazy(() => import('./AuthUI').then(module => ({ default: module.AccessGate })));
 const AdminUsers = lazy(() => import('./AuthUI').then(module => ({ default: module.AdminUsers })));
@@ -28,7 +32,7 @@ const GoalsPage = lazy(() => import('./GoalUI').then(module => ({default: module
 const MentorDetailPage = lazy(() => import('./MentorProfileUI').then(module => ({ default: module.MentorDetailPage })));
 import { NotificationsPage, NotificationToast } from './NotificationUI';
 import { KnowledgePage, SubjectPage, EmptyMaterialsPage, isMaterialCategory } from './KnowledgeUI';
-import { booksForSubject, subjectById, subjectForBook } from './knowledgeCatalog';
+import { booksForSubject, booksForFaculty, faculties, subjectById } from './knowledgeCatalog';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeToggle } from './ThemeToggle';
 import { getLanguage, t } from './i18n.js';
@@ -170,7 +174,7 @@ function Header({menuOpen,onMenuToggle,user,unreadCount=0,showMenu=true}){
 }
 function SiteFooter(){
   return <footer className="site-footer has-mobile-nav" aria-label="Информация о PeerUp">
-    <div className="site-footer-inner">
+    <div className="site-footer-inner" ref={revealOnScroll}>
       <div className="site-footer-brand"><Logo/><p>Изучай материалы, находи нужные темы и задавай вопросы наставникам.</p></div>
       <nav className="site-footer-links" aria-label="Разделы сайта"><h2>Разделы</h2>
         <a href="/knowledge">База знаний</a><a href="/topics">Темы</a><a href="/ask">Задать вопрос</a><a href="/mentors">Рейтинг менторов</a>
@@ -195,54 +199,64 @@ function Home({user,onSearchIntent}){
       <div className="welcome-copy">
         <p className="welcome-kicker">Добро пожаловать в PeerUp</p>
         <h1>Учись в своём темпе.</h1>
-        <p className="welcome-lead">Выбирай предмет, изучай материалы и спрашивай наставника, когда нужна помощь.</p>
         <a className="cta" href="/knowledge">База знаний <ArrowRight size={20}/></a>
       </div>
       <picture className="welcome-art"><source media="(max-width: 800px)" srcSet="/assets/hero-graduation-640.webp 640w, /assets/hero-graduation.webp 1199w" sizes="(max-width: 540px) 58vw, 330px"/><source media="(min-width: 801px)" srcSet="/assets/hero-study-720.webp 720w, /assets/hero-study.webp 1024w" sizes="(min-width: 1101px) calc(43vw - 110px), 43vw"/><img className="welcome-photo" src="/assets/hero-study.webp" alt="" fetchPriority="high"/></picture>
     </section>
-    <section className="home-quick" aria-label="Популярные функции"><h2>Популярные функции</h2><div className="home-quick-grid">
+    <section className="home-quick" aria-label="Популярные функции"><h2>Популярные функции</h2><div className="home-quick-grid" ref={revealOnScroll}>
       {[{label:'Рейтинг менторов',path:'/mentors',icon:Star},{label:user?.role==='STUDENT'?'Мои цели':'Темы',path:user?.role==='STUDENT'?'/goals':'/topics',icon:Target},{label:'Задать вопрос',path:'/ask',icon:ChatCircleDots},{label:'База знаний',path:'/knowledge',icon:BookBookmark}].map(item=>{const Icon=item.icon;return <a key={item.path} href={item.path}><Icon size={32} weight="regular"/><span>{item.label}</span></a>})}
     </div></section>
-    <section id="topic-search" className="welcome-find" aria-label="Поиск темы">
+    <section ref={revealOnScroll} id="topic-search" className="welcome-find" aria-label="Поиск темы">
       <div className="welcome-find-heading"><h2>Найти тему</h2><p>Поиск по темам статистики</p></div>
       <label className="welcome-search" htmlFor="welcome-topic-search"><MagnifyingGlass size={22}/><input id="welcome-topic-search" onFocus={onSearchIntent} aria-label="Поиск темы" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Название или номер темы"/></label>
       {normalized&&<div className="welcome-results" aria-live="polite">{matches.length?matches.map(section=><a key={section.number} href={`/section/${section.number}`}><span>{section.number}</span><strong>{section.title}</strong><small>Книга, с. {section.page}</small><ArrowRight size={17}/></a>):<p>Тема не найдена.</p>}</div>}
       {normalized&&<TopicMentors chapterIds={[...new Set(matches.map(section=>section.chapterId))]} sectionNumber={matches.length===1?matches[0].number:null}/>}
     </section>
-    <section className="home-recommended" aria-label="Рекомендуемые материалы"><div className="home-section-title"><h2>Рекомендуемые материалы</h2><a href={'/knowledge'}>Все <ArrowRight size={19}/></a></div><div className="home-materials">
+    <section className="home-recommended" aria-label="Рекомендуемые материалы"><div className="home-section-title"><h2>Рекомендуемые материалы</h2><a href={'/knowledge'}>Все <ArrowRight size={19}/></a></div><div className="home-materials" ref={revealOnScroll}>
       <a className="home-material" href={'/book/statistics'}><img loading="lazy" decoding="async" src="/assets/statistics-cover-360.webp" alt="Обложка книги Statistics"/><span>Книга</span><strong>Statistics</strong><small>McClave & Sincich</small></a>
       <a className="home-material" href={'/topics'}><img loading="lazy" decoding="async" src="/assets/hero-statistics-460.webp" alt="Учебные материалы по статистике"/><span>Темы</span><strong>Основы статистики</strong><small>Содержание курса</small></a>
     </div></section>
-    <section className="home-help-banner"><div><h2>Нужна помощь с темой?</h2><p>Задай вопрос наставнику.</p></div><a href={'/ask'}>Задать вопрос <ArrowRight size={18}/></a></section>
+    <section ref={revealOnScroll} className="home-help-banner"><div><h2>Нужна помощь с темой?</h2><p>Задай вопрос наставнику.</p></div><a href={'/ask'}>Задать вопрос <ArrowRight size={18}/></a></section>
   </main>;
 }
 
 function UploadedCover({book, className=''}) {
-  return book.hasCover
-    ? <img className={className} src={uploadedBookCoverUrl(book.id)} alt={`Обложка книги ${book.title}`}/>
+  return book.coverUrl || book.hasCover
+    ? <img className={className} src={book.coverUrl || uploadedBookCoverUrl(book.id)} alt={`Обложка книги ${book.title}`}/>
     : <div className={'uploaded-book-cover ' + className}><span>PEERUP · {book.subject}</span><strong>{book.title}</strong><small>{book.authors}</small></div>;
 }
 
-function Books({subject=subjectById('statistics'),uploadedBooks=[],bookError=''}){
+function Books({subject, faculty, uploadedBooks=[], furtherReading=[], bookError=''}){
   const {chapters,sections}=useCatalog();
-  const subjectBooks=booksForSubject(uploadedBooks, subject);
-  const statisticsBook=subjectBooks.find(book=>book.id===statisticsBookId);
-  const otherBooks=subjectBooks.filter(book=>book.id!==statisticsBookId);
-  const count=subjectBooks.length;
+  const books = subject ? booksForSubject(uploadedBooks, subject) : uploadedBooks;
+  const statisticsBook=books.find(book=>book.id===statisticsBookId);
+  const otherBooks=books.filter(book=>book.id!==statisticsBookId);
+  const count=books.length;
   return <main className="books-page">
-    <div className="books-heading"><a className="back" href={`/subjects/${subject.id}`}><ArrowLeft size={18}/>{subject.title}</a><h1>Книги</h1><p>{formatCount(count, 'book')}</p></div>
+    <div className="books-heading">
+      <a className="back" href={subject ? `/subjects/${subject.id}` : '/knowledge'}><ArrowLeft size={18}/>{subject?.title || 'Факультеты'}</a>
+      <h1>{faculty?.code || 'Книги'}</h1>
+      {faculty && <p>{faculty.name}</p>}
+      <p>{formatCount(count, 'book')}</p>
+    </div>
     <div className="books-inner">
       <section className="books-collection" aria-label="Библиотека PeerUp">
         {bookError && <p className="books-error" role="alert">Не удалось загрузить новые книги. Попробуй обновить страницу.</p>}
         {count===0&&<p className="books-empty">Книг пока нет.</p>}
-        <div className="books-grid">{statisticsBook&&<article className="book-card">
+        <div className="books-grid">{statisticsBook&&<article ref={revealOnScroll} className="book-card">
           <a className="book-cover-button" href={'/book/statistics'} aria-label="Открыть книгу Statistics"><img src="/assets/statistics-cover.webp" alt="Обложка книги Statistics, 12-е издание"/></a>
-          <div className="book-card-body"><h3>{statisticsBook.title}</h3><p>{statisticsBook.authors}</p><span>{t('12-е издание')} · {formatCount(chapters.length, 'chapter')} · {formatCount(sections.length, 'topic')}</span><a className="book-card-read" href={'/book/statistics/read'}><BookOpen size={18}/>Читать книгу</a><a className="book-card-about" href={'/book/statistics'}>О книге <ArrowRight size={16}/></a></div>
-        </article>}{otherBooks.map(book => <article className="book-card" key={book.id}>
+          <div className="book-card-body"><h3>{statisticsBook.title}</h3><p>{statisticsBook.authors}</p><span>{t('12-е издание')} · {formatCount(chapters.length, 'chapter')} · {formatCount(sections.length, 'topic')}</span><a className="book-card-read" href={'/book/statistics/read'}><BookOpen size={18}/>Начать читать</a><a className="book-card-about" href={'/book/statistics'}>О книге <ArrowRight size={16}/></a></div>
+        </article>}{otherBooks.map(book => <article ref={revealOnScroll} className="book-card" key={book.id}>
           <a className="book-cover-button" href={`/book/${book.id}`} aria-label={`Открыть книгу ${book.title}`}><UploadedCover book={book}/></a>
-          <div className="book-card-body"><h3>{book.title}</h3><p>{book.authors}</p><span>{book.subject} · PDF</span><a className="book-card-read" href={`/book/${book.id}/read`}><BookOpen size={18}/>Читать книгу</a><a className="book-card-about" href={`/book/${book.id}`}>О книге <ArrowRight size={16}/></a></div>
+          <div className="book-card-body"><h3>{book.title}</h3><p>{book.authors}</p><span>{book.courseLabel || book.subject} · PDF</span><a className="book-card-read" href={`/book/${book.id}/read`}><BookOpen size={18}/>Начать читать</a><a className="book-card-about" href={`/book/${book.id}`}>О книге <ArrowRight size={16}/></a></div>
         </article>)}</div>
       </section>
+      {furtherReading.length > 0 && <details className="faculty-reading">
+        <summary>Дополнительно для IBA</summary>
+        <ul>{furtherReading.map(book => <li key={book.id}>
+          <a href={`/book/${book.id}`}>{book.title}</a>
+        </li>)}</ul>
+      </details>}
     </div>
   </main>;
 }
@@ -253,19 +267,19 @@ function BookDetail({book=null}){
   const title=book?.title||'Statistics';
   const readerPath=isStatistics?'/book/statistics/read':`/book/${book.id}/read`;
   return <main className="book-detail-page">
-    <a className="back" href={isStatistics?'/subjects/statistics/books':`/subjects/${subjectForBook(book).id}/books`}><ArrowLeft size={18}/>К книгам</a>
+    <a className="back" href="/books"><ArrowLeft size={18}/>К книгам</a>
     <section className="book-detail-layout" aria-label={`О книге ${title}`}>
       {isStatistics?<img className="book-detail-cover" src="/assets/statistics-cover.webp" alt="Обложка книги Statistics, 12-е издание"/>:<UploadedCover book={book} className="book-detail-cover"/>}
       <div className="book-detail-copy">
         <p className="eyebrow">{isStatistics?'FUNDAMENTAL OF STATISTICS':book.subject}</p>
         <h1>{title}</h1>
         <p className="book-detail-authors">{book?.authors||'James T. McClave · Terry Sincich'}</p>
-        <p className="book-detail-meta">{isStatistics?<>12-е издание · 904 страницы · {((book?.pdfSize || 27338805)/1048576).toFixed(1)} MiB · {formatCount(chapters.length, 'chapter')}</>:<>PDF · {Math.max(1,Math.round(book.pdfSize/1024/1024))} МБ</>}</p>
+        <p className="book-detail-meta">{isStatistics?<>12-е издание · 904 страницы · {((book?.pdfSize || 27338805)/1048576).toFixed(1)} MiB · {formatCount(chapters.length, 'chapter')}</>:<>{book.courseLabel && <>{book.courseLabel} · </>}{book.pageCount && <>{book.pageCount} стр. · </>}PDF · {Math.max(1,Math.round(book.pdfSize/1024/1024))} МБ</>}</p>
       </div>
-      <div className="book-detail-more">
+      <div ref={revealOnScroll} className="book-detail-more">
         <h2>О книге</h2>
         <p className="book-detail-description">{book?.description||'Учебник по статистике: сбор и описание данных, вероятность, проверка гипотез и регрессия. Для студентов 1–2 курсов.'}</p>
-        <a className="cta" href={readerPath}>Читать книгу<ArrowRight size={20}/></a>
+        <a className="cta" href={readerPath}>Начать читать<ArrowRight size={20}/></a>
       </div>
     </section>
   </main>;
@@ -273,9 +287,12 @@ function BookDetail({book=null}){
 
 function Catalog(){
   const {chapters, sections, getChapter}=useCatalog();
-  const [query,setQuery]=useState('');
+  const [query,setQuery]=useState(()=>globalThis.history?.state?.topicQuery ?? '');
   useEffect(()=>{if(!query.trim())return;const timer=setTimeout(()=>track('topic_search'),400);return()=>clearTimeout(timer)},[query]);
-  const [openId,setOpenId]=useState(1);
+  const [openId,setOpenId]=useState(()=>globalThis.history?.state?.topicOpenId === undefined ? 1 : history.state.topicOpenId);
+  useEffect(()=>{
+    history.replaceState({...history.state, topicQuery:query, topicOpenId:openId}, '');
+  },[query,openId]);
   const normalized=query.trim().toLocaleLowerCase('ru');
   const matches=normalized ? sections.filter(section => {
     const chapter=getChapter(section.chapterId);
@@ -287,7 +304,7 @@ function Catalog(){
     <p className="catalog-book-title">McClave & Sincich · Statistics, 12th edition</p>
     <p className="catalog-meta">{formatCount(chapters.length, 'chapter')} · {formatCount(sections.length, 'topic')}</p>
     <label className="catalog-search"><MagnifyingGlass size={23}/><span className="sr-only">Поиск темы</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Найти тему: медиана, вероятность, p-value…"/></label>
-    <div className="catalog-main compact-catalog">{normalized ? <>{matches.length ? <div className="search-results">{matches.map(section=><a key={section.number} className="section-row" href={`/section/${section.number}`}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>{getChapter(section.chapterId).title}</em></span><ArrowRight size={20}/></a>)}</div> : <div className="catalog-empty">Тема не найдена.</div>}</> : chapters.map(chapter=><section className="chapter-card" key={chapter.id}><button className="chapter-toggle" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span className="chapter-index">{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><small>{chapter.sections.length} тем</small><ArrowRight size={19}/></button>{openId===chapter.id&&<div className="chapter-sections">{chapter.sections.map(section=><a key={section.number} className="section-row" href={`/section/${section.number}`}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>С. {section.page} книги</em></span><ArrowRight size={19}/></a>)}</div>}</section>)}
+    <div className="catalog-main compact-catalog">{normalized ? <>{matches.length ? <div className="search-results">{matches.map(section=><a key={section.number} className="section-row" href={`/section/${section.number}`}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>{getChapter(section.chapterId).title}</em></span><ArrowRight size={20}/></a>)}</div> : <div className="catalog-empty">Тема не найдена.</div>}</> : chapters.map(chapter=><section ref={revealOnScroll} className="chapter-card" key={chapter.id}><button className="chapter-toggle" aria-expanded={openId===chapter.id} onClick={()=>setOpenId(openId===chapter.id?null:chapter.id)}><span className="chapter-index">{String(chapter.id).padStart(2,'0')}</span><strong>{chapter.title}</strong><small>{chapter.sections.length} тем</small><ArrowRight size={19}/></button>{openId===chapter.id&&<div className="chapter-sections">{chapter.sections.map(section=><a key={section.number} className="section-row" href={`/section/${section.number}`}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>С. {section.page} книги</em></span><ArrowRight size={19}/></a>)}</div>}</section>)}
     </div>
     {normalized&&<TopicMentors chapterIds={[...new Set(matches.map(section=>section.chapterId))]} sectionNumber={matches.length===1?matches[0].number:null}/>}
   </main>;
@@ -297,9 +314,10 @@ function ChapterPage({id}){
   const {getChapter}=useCatalog();
   const chapter=getChapter(id);
   if(!chapter)return <main className="page"><h1>Глава не найдена</h1><a className="back" href={'/topics'}>К содержанию</a></main>;
-  return <main className="page chapter-page"><a className="back" href={'/topics'}><ArrowLeft size={18}/>Все темы</a><p className="eyebrow">Глава {chapter.id}</p><h1>{chapter.title}</h1><div className="chapter-page-list">{chapter.sections.map(section=><a key={section.number} className="section-row" href={`/section/${section.number}`}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>С. {section.page} книги</em></span><ArrowRight size={20}/></a>)}</div></main>;
+  return <main className="page chapter-page"><a className="back" href={'/topics'}><ArrowLeft size={18}/>Все темы</a><p className="eyebrow">Глава {chapter.id}</p><h1>{chapter.title}</h1><div className="chapter-page-list">{chapter.sections.map(section=><a ref={revealOnScroll} key={section.number} className="section-row" href={`/section/${section.number}`}><span className="section-number">{section.number}</span><span><strong>{section.title}</strong><em>С. {section.page} книги</em></span><ArrowRight size={20}/></a>)}</div></main>;
 }
 
+const exampleSlugs = {'2.4':'mean-median', '2.5':'standard-deviation', '3.5':'conditional-probability'};
 function SectionPage({number,onAsk}){
   const {getChapter,getSection}=useCatalog();
   const section=getSection(number);
@@ -314,13 +332,14 @@ function SectionPage({number,onAsk}){
       <article className="section-content">
         <p className="eyebrow">Глава {chapter.id} · § {number}</p>
         <h1>{section.title}</h1>
-        <div className="section-primary-actions"><a className="section-book-link" href={`/book/statistics/read/${number}`}>
+        <div ref={revealOnScroll} className="section-primary-actions"><a className="section-book-link" href={`/book/statistics/read/${number}`}>
           <span className="section-book-icon"><BookOpen size={30} weight="regular" aria-hidden="true"/></span>
           <span className="section-book-copy"><small>STATISTICS · 12-Е ИЗДАНИЕ</small><strong>Открыть страницу темы в книге</strong><span>McClave & Sincich · § {number} · с. {section.page}</span></span>
           <ArrowRight size={24} aria-hidden="true"/>
         </a><CTA onClick={()=>onAsk(number)}>Задать вопрос</CTA></div>
         {topicNotes[number]?.map(line=><p key={line}>{t(line)}</p>)}
-        {topicExercises[number]&&<div className="topic-exercise"><strong>Попробуй сам</strong><p>{t(topicExercises[number].prompt)}</p><details><summary>Показать решение</summary><p>{t(topicExercises[number].answer)}</p></details></div>}
+        {exampleSlugs[number] && <p><a className="link" href={`/${getLanguage()}/examples/${exampleSlugs[number]}.html`}>{t('Пример с решением')} <ArrowRight size={17}/></a></p>}
+        {topicExercises[number]&&<div ref={revealOnScroll} className="topic-exercise"><strong>Попробуй сам</strong><p>{t(topicExercises[number].prompt)}</p><details><summary>Показать решение</summary><p>{t(topicExercises[number].answer)}</p></details></div>}
         <div className="section-footer">{next&&<a className="outline-button" href={`/section/${next.number}`}>Следующая тема: {next.number} <ArrowRight size={17}/></a>}</div>
         <TopicMentors chapterIds={[chapter.id]} sectionNumber={number} showEmptyAction={false}/>
       </article>
@@ -388,7 +407,7 @@ function StudentQuestion({question}){const {getSection}=useCatalog();if(!questio
 function MentorQueue({questions,showScore}){const {getSection}=useCatalog();const open=questions.filter(question=>!question.answer);const [id,setId]=useState(open[0]?.id);const selected=open.find(question=>question.id===id)||open[0];return <main className="page"><h1>Вопросы студентов</h1>{showScore&&<MentorScoreCard onNavigate={go}/>}<div className="mentor-layout"><div className="rows">{open.length?open.map(question=><button key={question.id} className={'mentor-row '+(selected?.id===question.id?'selected':'')} onClick={()=>setId(question.id)}><small>{questionContext(question,getSection).title}</small><h2>{short(question.text)}</h2><ArrowRight size={22}/></button>):<div className="empty"><CheckCircle size={35}/><h2>Новых вопросов нет</h2></div>}</div>{selected&&<aside className="blue-panel mentor-preview"><span className="pill">{questionContext(selected,getSection).title}</span><p>{selected.text}</p><a className="link" href={questionContext(selected,getSection).route}>Открыть тему <ArrowRight size={18}/></a><a className="cta" href={'/mentor/question/'+selected.id}>Ответить<ArrowRight size={20}/></a></aside>}</div></main>}
 function MentorAnswer({question,onAnswer,showScore}){const {getSection}=useCatalog();const [answer,setAnswer]=useState('');const [error,setError]=useState('');if(!question)return <main className="page"><h1>Вопрос не найден</h1></main>;async function submit(event){event.preventDefault();if(answer.trim().length<25){setError('Напиши ответ подробнее.');return}try{await onAnswer(question.id,answer.trim())}catch(problem){setError(problem.message)}}return <main className="page"><a className="back" href={'/mentor'}><ArrowLeft size={18}/>Все вопросы</a><div className="form-layout single"><div><p className="eyebrow">{questionContext(question,getSection).title}</p><h1>Ответ студенту</h1><div className="student-message">{question.text}</div><a className="link" href={questionContext(question,getSection).route}>Открыть тему <ArrowRight size={18}/></a><form className="form" onSubmit={submit}><label htmlFor="answer-text">Ответ</label><textarea id="answer-text" rows="8" value={answer} onChange={event=>setAnswer(event.target.value)} placeholder="Объясни решение и следующий шаг"/>{error&&<p role="alert" className="error">{error}</p>}<CTA type="submit">Отправить ответ</CTA>{showScore&&<p className="answer-points-note">За первый ответ вы получите 10 баллов.</p>}</form></div></div></main>}
 
-export function App({initialRoute, publicBooks=[]}={}){
+export function App({initialRoute, publicBooks=builtInBooks}={}){
   const [catalog,setCatalog]=useState(initialCatalog);
   const [route,setRoute]=useState(()=>initialRoute ?? routeNow());
   const [navOpen,setNavOpen]=useState(false);
@@ -482,16 +501,13 @@ export function App({initialRoute, publicBooks=[]}={}){
     return ()=>{active=false};
   },[route,authReady]);
   useEffect(()=>{
-    const expired=()=>{setUser(null);setQuestions([]);setMentorQuestions([]);setUsers([]);setAdminBooks([]);setNotificationFeed({items:[],unreadCount:0})};
+    const expired=()=>{for(const key of Object.keys(sessionStorage))if(key.startsWith('peerup:assistant:'))sessionStorage.removeItem(key);setUser(null);setQuestions([]);setMentorQuestions([]);setUsers([]);setAdminBooks([]);setNotificationFeed({items:[],unreadCount:0})};
     addEventListener('peerup:auth-expired',expired);
     return ()=>removeEventListener('peerup:auth-expired',expired);
   },[]);
-  useEffect(()=>{
-    const changed=()=>{migrateLegacyRoute(); setRoute(routeNow()); setNavOpen(false)};
-    addEventListener('popstate',changed);
-    addEventListener('hashchange',changed);
-    return ()=>{removeEventListener('popstate',changed);removeEventListener('hashchange',changed)};
-  },[]);
+  const content = useRef(null);
+  useEffect(()=>listenForNavigation(path=>{setRoute(path);setNavOpen(false)}),[]);
+  useLayoutEffect(()=>focusRoute(content.current,route),[route]);
   useEffect(()=>{
     if(user?.role!=='STUDENT'||!(route==='/my-questions'||route.startsWith('/question/')))return;
     let active=true;
@@ -540,6 +556,7 @@ export function App({initialRoute, publicBooks=[]}={}){
   }
   async function signOut(){
     try { await logout(); } catch { /* The local token is cleared even if the server is offline. */ }
+    if(user?.id)sessionStorage.removeItem(`peerup:assistant:${user.id}`);
     setUser(null);
     setQuestions([]);
     setMentorQuestions([]);
@@ -604,7 +621,26 @@ export function App({initialRoute, publicBooks=[]}={}){
   const gatedGuest=authReady && !user && /^\/(ask(?:-topic)?|book-lesson|profile|notifications|goals|question|my-questions|mentor|admin)(?:\/|$)/.test(route);
   const lastVisit=useRef('');
   useEffect(()=>{
-    if(gatedGuest || !/^\/(?:$|help$|topics$|knowledge$|subjects\/|books$|book\/|mentors(?:\/|$)|section\/|chapter\/)/.test(route)){
+    const metadata = publicPages.find(([path])=>path===route);
+    const dynamicBook = /^\/book\/[^/]+$/.test(route) && uploadedBooks.find(book=>book.id===route.split('/')[2]);
+    const mentorRoute = /^\/mentors(?:\/[^/]+)?$/.test(route);
+    if(!gatedGuest && (metadata || dynamicBook || mentorRoute)){
+      const canonical = 'https://peerup.uz'+route;
+      const sameDocument = document.querySelector('link[rel=canonical]')?.href === canonical;
+      if(!sameDocument || metadata || dynamicBook){
+        const title=(metadata?.[1] || dynamicBook?.title || (route==='/mentors'?'Рейтинг менторов':'Профиль ментора'))+' — PeerUp';
+        const description=metadata?.[2] || dynamicBook?.description || 'Менторы PeerUp';
+        document.title=title;
+        const link=document.querySelector('link[rel=canonical]') || document.createElement('link');
+        link.rel='canonical'; link.href=canonical; document.head.append(link);
+        for(const [name,value] of Object.entries({description,'og:title':title,'og:url':canonical,'og:description':description,'og:type':'website','og:image':'https://peerup.uz/assets/hero-statistics.webp'})){
+          const attr=name==='description'?'name':'property';
+          const tag=document.querySelector(`meta[${attr}="${name}"]`) || document.createElement('meta');
+          tag.setAttribute(attr,name); tag.content=value; document.head.append(tag);
+        }
+      }
+      document.querySelector('meta[name=robots]')?.remove();
+    }else{
       document.title=(document.querySelector('main h1')?.textContent || 'PeerUp')+' — PeerUp';
       document.head.querySelectorAll('link[rel=canonical], meta[property^="og:"], meta[name=description]').forEach(node=>node.remove());
       const robots=document.querySelector('meta[name=robots]') || document.createElement('meta');
@@ -618,15 +654,16 @@ export function App({initialRoute, publicBooks=[]}={}){
     if(newPath && route==='/register')track('signup_start');
     if(newPath && /^\/book-lesson(?:\/|$)/.test(route))track('booking_start');
     if(gatedGuest)track('auth_gate_view');
-  },[route,gatedGuest,catalog,id]);
+  },[route,gatedGuest,catalog,id,uploadedBooks]);
   function gated(view,allowed,title){
-    if(!authReady)return <main className="auth-page">Проверяем вход…</main>;
+    if(!authReady)return <PagePlaceholder/>;
     if(!user)return <AccessGate route={route} title={title} onLogin={()=>{sessionStorage.setItem('peerup:return',route);setReturnTo(route);go('/login')}} onRegister={()=>{sessionStorage.setItem('peerup:return',route);setReturnTo(route);go('/register')}} onKnowledge={()=>go('/knowledge')}/>;
     if(!allowed)return <AccessGate denied onKnowledge={()=>go('/knowledge')}/>;
     return view;
   }
   const statisticsBook=uploadedBooks.find(book=>book.id===statisticsBookId);
-  const missingStatisticsBook=<main className="page"><h1>{bookError?'Книги временно недоступны':booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><a className="link" href={'/knowledge'}>База знаний <ArrowRight size={18}/></a></main>;
+  const missingStatisticsBook=!bookError&&!booksReady?<PagePlaceholder/>:<main className="page"><h1>{bookError?'Книги временно недоступны':booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><a className="link" href={'/knowledge'}>База знаний <ArrowRight size={18}/></a></main>;
+  const faculty = faculties.find(item => item.path === route);
   let page;
   if(route==='/'||route==='/#how')page=<Home user={user} onSearchIntent={()=>setSearchStarted(true)}/>;
   else if(route==='/help')page=<main className="page service-help"><h1>Помощь и данные аккаунта</h1>
@@ -643,7 +680,13 @@ export function App({initialRoute, publicBooks=[]}={}){
   else if(route==='/goals')page=gated(<GoalsPage onNavigate={go}/>,user?.role==='STUDENT','Войди, чтобы открыть цели');
   else if(route==='/goals/new')page=gated(<GoalCreatePage catalog={catalog} onNavigate={go} onToast={showToast}/>,user?.role==='STUDENT','Войди, чтобы создать цель');
   else if(route.startsWith('/goals/'))page=gated(<GoalDetailPage key={route} id={route.split('/')[2]} onNavigate={go} onToast={showToast}/>,user?.role==='STUDENT','Войди, чтобы открыть план');
-  else if(route==='/knowledge')page=<KnowledgePage onNavigate={go} uploadedBooks={uploadedBooks}/>;
+  else if(route==='/knowledge')page=<KnowledgePage uploadedBooks={uploadedBooks}/>;
+  else if(faculty)page=<Books
+    faculty={faculty}
+    uploadedBooks={booksForFaculty(uploadedBooks, faculty)}
+    furtherReading={uploadedBooks.filter(book => book.alsoFor?.includes(faculty.code))}
+    bookError={bookError}
+  />;
   else if(route.startsWith('/subjects/')){
     const [, , subjectId, category]=route.split('/');
     const subject=subjectById(subjectId);
@@ -660,7 +703,7 @@ export function App({initialRoute, publicBooks=[]}={}){
     const parts=route.split('/');
     const book=uploadedBooks.find(item=>item.id===parts[2]);
     page=book?(parts[3]==='read'?<BookReader catalog={catalog} key={route} book={book}/>:<BookDetail book={book}/>)
-      :<main className="page"><h1>{booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><a className="link" href={'/knowledge'}>База знаний <ArrowRight size={18}/></a></main>;
+      :!bookError&&!booksReady?<PagePlaceholder/>:<main className="page"><h1>{bookError?'Книги временно недоступны':booksReady?'Книга не найдена':'Загружаем книгу…'}</h1><a className="link" href={'/knowledge'}>База знаний <ArrowRight size={18}/></a></main>;
   }
   else if(route==='/topics')page=<Catalog/>;
   else if(route.startsWith('/chapter/'))page=<ChapterPage id={id}/>;
@@ -691,7 +734,8 @@ export function App({initialRoute, publicBooks=[]}={}){
     {showSidebar&&<Sidebar route={route} open={navOpen} onClose={()=>setNavOpen(false)} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount}/>}
     {showSidebar&&navOpen&&<button type="button" className="sidebar-backdrop" aria-label="Закрыть меню" onClick={()=>setNavOpen(false)}/>}
     {showSidebar&&<MobileNavigation route={route} user={user} onLogout={signOut} unreadCount={notificationFeed.unreadCount} open={navOpen} onClose={()=>setNavOpen(false)}/>}
-    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} unreadCount={notificationFeed.unreadCount} showMenu={!adminRoute}/>}{(apiError||(catalogError&&(route==='/topics'||route.startsWith('/chapter/')||route.startsWith('/section/'))))&&<p className="api-error" role="alert">{apiError||catalogError}</p>}<Suspense fallback={<p role="status">Загружаем…</p>}>{page}</Suspense>{showSidebar&&<SiteFooter/>}</div>
+    <div className="app-main">{!pdfRoute&&<Header menuOpen={navOpen} onMenuToggle={()=>setNavOpen(value=>!value)} user={user} unreadCount={notificationFeed.unreadCount} showMenu={!adminRoute}/>}{(apiError||(catalogError&&(route==='/topics'||route.startsWith('/chapter/')||route.startsWith('/section/'))))&&<p className="api-error" role="alert">{apiError||catalogError}</p>}<div key={route} ref={content} className="route-content" tabIndex={-1}><Suspense fallback={<PagePlaceholder/>}>{page}</Suspense></div>{showSidebar&&<SiteFooter/>}</div>
     <NotificationToast message={toast} onClose={()=>setToast(null)}/>
+    {!adminRoute&&<AssistantChat key={user?.id||'guest'} route={route} user={user} onNavigate={go}/>}
   </div></CatalogContext.Provider>;
 }

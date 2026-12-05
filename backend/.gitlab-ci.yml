@@ -1,0 +1,9 @@
+image: maven:3.9-eclipse-temurin-21
+
+stages:
+  - test
+
+test:
+  stage: test
+  script:
+    - mvn -B test

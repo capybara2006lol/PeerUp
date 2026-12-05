@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowRight, BookOpen, Chalkboard, ChartBar, PlayCircle } from '@phosphor-icons/react';
-import { booksForSubject, subjects } from './knowledgeCatalog';
+import { revealOnScroll } from './reveal.js';
+import { ArrowLeft, ArrowRight, BookOpen, Chalkboard, GraduationCap, PlayCircle } from '@phosphor-icons/react';
+import { booksForSubject, booksForFaculty, faculties } from './knowledgeCatalog';
 import { formatCount } from './formatCount';
 
 const categories = [
@@ -8,16 +9,16 @@ const categories = [
   { id: 'videos', title: 'Видео', icon: PlayCircle },
 ];
 
-export function KnowledgePage({ onNavigate, uploadedBooks = [] }) {
+export function KnowledgePage({ uploadedBooks = [] }) {
   return <main className="knowledge-page">
-    <div className="knowledge-heading"><p className="eyebrow">БАЗА ЗНАНИЙ</p><h1>Предметы</h1></div>
+    <div className="knowledge-heading"><p className="eyebrow">БАЗА ЗНАНИЙ</p><h1>Факультеты</h1></div>
     <div className="knowledge-content"><div className="knowledge-subjects">
-      {subjects.map(subject => <a className="knowledge-subject-card" key={subject.id} href={`/subjects/${subject.id}`}>
-        <span className="knowledge-subject-icon"><ChartBar size={32} weight="regular"/></span>
-        <span className="knowledge-subject-copy"><small>ПРЕДМЕТ</small><strong>{subject.title}</strong><span>{subject.course}</span><em>{formatCount(booksForSubject(uploadedBooks, subject).length, 'book')}</em></span>
+      {faculties.map(faculty => <a ref={revealOnScroll} className="knowledge-subject-card" key={faculty.code} href={faculty.path}>
+        <span className="knowledge-subject-icon"><GraduationCap size={32} weight="regular"/></span>
+        <span className="knowledge-subject-copy"><strong>{faculty.code}</strong><span>{faculty.name}</span><em>{formatCount(booksForFaculty(uploadedBooks, faculty).length, 'book')}</em></span>
         <ArrowRight className="knowledge-card-arrow" size={22}/>
       </a>)}
-    </div></div>
+    </div><a className="link" href="/books">Все книги <ArrowRight size={16}/></a></div>
   </main>;
 }
 
@@ -25,8 +26,8 @@ export function SubjectPage({ subject, onNavigate, uploadedBooks = [] }) {
   const bookCount = booksForSubject(uploadedBooks, subject).length;
   return <main className="knowledge-page">
     <div className="knowledge-heading">
-      <a className="back" href={'/knowledge'}><ArrowLeft size={18}/>Все предметы</a>
-      <p className="eyebrow">ПРЕДМЕТ</p><h1>{subject.title}</h1><p>{subject.course}</p>
+      <a className="back" href={'/knowledge'}><ArrowLeft size={18}/>База знаний</a>
+      <p className="eyebrow">{subject.availability}</p><h1>{subject.title}</h1><p>{subject.course}</p>
     </div>
     <div className="knowledge-content">
       <h2 className="knowledge-section-title">Материалы</h2>
@@ -34,7 +35,7 @@ export function SubjectPage({ subject, onNavigate, uploadedBooks = [] }) {
         const Icon = category.icon;
         const count = category.id === 'books' ? bookCount : 0;
         if (category.id !== 'books' && count === 0) return null;
-        return <a className="knowledge-material-card" key={category.id} href={`/subjects/${subject.id}/${category.id}`}>
+        return <a ref={revealOnScroll} className="knowledge-material-card" key={category.id} href={`/subjects/${subject.id}/${category.id}`}>
           <span className="knowledge-material-icon"><Icon size={30} weight="regular"/></span>
           <strong>{category.title}</strong><span>{count ? formatCount(count, 'book') : 'Пока нет материалов'}</span>
           <ArrowRight size={20} className="knowledge-material-arrow"/>

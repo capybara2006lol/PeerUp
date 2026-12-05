@@ -1,0 +1,354 @@
+{
+  "1.1": [
+    "What does statistics study?",
+    "Statistika nimani o'rganadi?"
+  ],
+  "1.2": [
+    "Where are statistics used?",
+    "Statistik ma'lumotlar qayerda qo'llaniladi?"
+  ],
+  "1.3": [
+    "Basic Concepts",
+    "Asosiy tushunchalar"
+  ],
+  "1.4": [
+    "Data Types",
+    "Ma'lumotlar turlari"
+  ],
+  "1.5": [
+    "How data is collected",
+    "Ma'lumotlar qanday yig'iladi"
+  ],
+  "1.6": [
+    "Critical Thinking and Ethics",
+    "Tanqidiy fikrlash va axloq"
+  ],
+  "2.1": [
+    "Categorical data",
+    "Kategorik ma'lumotlar"
+  ],
+  "2.2": [
+    "Graphs for numerical data",
+    "Raqamli ma'lumotlar uchun grafiklar"
+  ],
+  "2.3": [
+    "Sum sign",
+    "Yig'indi belgisi"
+  ],
+  "2.4": [
+    "Mean, median and mode",
+    "O'rtacha, median va rejim"
+  ],
+  "2.5": [
+    "Measures of scatter",
+    "Tarqalish o'lchovlari"
+  ],
+  "2.6": [
+    "How to understand standard deviation",
+    "Standart og'ish qanday tushuniladi"
+  ],
+  "2.7": [
+    "Position of value in group",
+    "Guruhdagi qiymatning o'rni"
+  ],
+  "2.8": [
+    "Outliers, box plot and z-score",
+    "Chiqib ketishlar, quti syujeti va z-skor"
+  ],
+  "2.9": [
+    "Relationship between two variables",
+    "Ikki o'zgaruvchi o'rtasidagi munosabat"
+  ],
+  "2.10": [
+    "How graphs can be misleading",
+    "Qanday qilib grafiklar noto'g'ri bo'lishi mumkin"
+  ],
+  "3.1": [
+    "Events and probability",
+    "Hodisalar va ehtimollik"
+  ],
+  "3.2": [
+    "Union and intersection",
+    "Birlashma va kesishish"
+  ],
+  "3.3": [
+    "Opposite event",
+    "Qarama-qarshi hodisa"
+  ],
+  "3.4": [
+    "Addition rule",
+    "Qo'shish qoidasi"
+  ],
+  "3.5": [
+    "Conditional probability",
+    "Shartli ehtimollik"
+  ],
+  "3.6": [
+    "Independent events",
+    "Mustaqil hodisalar"
+  ],
+  "3.7": [
+    "Random sample",
+    "Tasodifiy namuna"
+  ],
+  "3.8": [
+    "Rules for counting outcomes",
+    "Natijalarni hisoblash qoidalari"
+  ],
+  "3.9": [
+    "Bayes formula",
+    "Bayes formulasi"
+  ],
+  "4.1": [
+    "Types of random variables",
+    "Tasodifiy o'zgaruvchilarning turlari"
+  ],
+  "4.2": [
+    "Discrete distribution",
+    "Diskret taqsimot"
+  ],
+  "4.3": [
+    "Expectation",
+    "Kutish"
+  ],
+  "4.4": [
+    "Binomial distribution",
+    "Binomiy taqsimot"
+  ],
+  "4.5": [
+    "Poisson distribution",
+    "Puasson taqsimoti"
+  ],
+  "4.6": [
+    "Hypergeometric distribution",
+    "Gipergeometrik taqsimot"
+  ],
+  "5.1": [
+    "Continuous distributions",
+    "Doimiy taqsimotlar"
+  ],
+  "5.2": [
+    "Uniform distribution",
+    "Yagona taqsimlash"
+  ],
+  "5.3": [
+    "Normal distribution",
+    "Oddiy taqsimot"
+  ],
+  "5.4": [
+    "Normality check",
+    "Oddiylikni tekshirish"
+  ],
+  "5.5": [
+    "Approximation of the binomial distribution",
+    "Binomiy taqsimotning yaqinlashishi"
+  ],
+  "5.6": [
+    "Exponential distribution",
+    "Eksponensial taqsimot"
+  ],
+  "6.1": [
+    "What is sampling distribution",
+    "Namuna taqsimoti nima"
+  ],
+  "6.2": [
+    "Unbiased and Accurate",
+    "Xolis va aniq"
+  ],
+  "6.3": [
+    "Sample average and CPT",
+    "O'rtacha namuna va CPT"
+  ],
+  "7.1": [
+    "What exactly are we assessing?",
+    "Biz aniq nimani baholaymiz?"
+  ],
+  "7.2": [
+    "Interval for average: z",
+    "O'rtacha uchun interval: z"
+  ],
+  "7.3": [
+    "Interval for average: t",
+    "O'rtacha uchun interval: t"
+  ],
+  "7.4": [
+    "Interval for beat",
+    "Beat uchun interval"
+  ],
+  "7.5": [
+    "Required Sample Size",
+    "Kerakli namuna hajmi"
+  ],
+  "7.6": [
+    "Interval for variance",
+    "Dispersiya uchun interval"
+  ],
+  "8.1": [
+    "How does a statistical test work?",
+    "Statistik test qanday ishlaydi?"
+  ],
+  "8.2": [
+    "Formulation of hypotheses",
+    "Gipotezalarni shakllantirish"
+  ],
+  "8.3": [
+    "Test for average: z",
+    "O'rtacha test: z"
+  ],
+  "8.4": [
+    "What does p-value mean?",
+    "P-qiymati nimani anglatadi?"
+  ],
+  "8.5": [
+    "Test for average: t",
+    "O'rtacha uchun test: t"
+  ],
+  "8.6": [
+    "Test for share",
+    "Ulashish uchun sinov"
+  ],
+  "8.7": [
+    "Error of the second type",
+    "Ikkinchi turdagi xato"
+  ],
+  "8.8": [
+    "Test for variance",
+    "Farqlanish uchun test"
+  ],
+  "9.1": [
+    "Parameter for comparison",
+    "Taqqoslash uchun parametr"
+  ],
+  "9.2": [
+    "Two independent averages",
+    "Ikki mustaqil o'rtacha"
+  ],
+  "9.3": [
+    "Paired observations",
+    "Juftlashgan kuzatishlar"
+  ],
+  "9.4": [
+    "Two independent lobes",
+    "Ikki mustaqil lob"
+  ],
+  "9.5": [
+    "Two sample size",
+    "Ikki namuna o'lchami"
+  ],
+  "9.6": [
+    "Comparison of Variances",
+    "Farqlarni solishtirish"
+  ],
+  "10.1": [
+    "Study planning",
+    "O'qishni rejalashtirish"
+  ],
+  "10.2": [
+    "One-way ANOVA",
+    "Bir tomonlama ANOVA"
+  ],
+  "10.3": [
+    "Multiple comparisons",
+    "Ko'p taqqoslash"
+  ],
+  "10.4": [
+    "Block design",
+    "Blok dizayni"
+  ],
+  "10.5": [
+    "Two factors",
+    "Ikki omil"
+  ],
+  "11.1": [
+    "Probabilistic model",
+    "Ehtimoliy model"
+  ],
+  "11.2": [
+    "Least squares method",
+    "Eng kichik kvadratlar usuli"
+  ],
+  "11.3": [
+    "Model Prerequisites",
+    "Model talablari"
+  ],
+  "11.4": [
+    "Significance of slope",
+    "Nishabning ahamiyati"
+  ],
+  "11.5": [
+    "Correlation and R²",
+    "Korrelyatsiya va R²"
+  ],
+  "11.6": [
+    "Assessment and forecast",
+    "Baholash va prognoz"
+  ],
+  "11.7": [
+    "Full example analysis",
+    "To'liq misol tahlili"
+  ],
+  "12.1": [
+    "Multi-factor model",
+    "Ko'p faktorli model"
+  ],
+  "12.2": [
+    "Odds estimation",
+    "Imkoniyatlarni baholash"
+  ],
+  "12.3": [
+    "Usefulness of the model as a whole",
+    "Bir butun sifatida modelning foydaliligi"
+  ],
+  "12.4": [
+    "Model forecast",
+    "Model prognozi"
+  ],
+  "12.5": [
+    "Interaction of factors",
+    "Faktorlarning o'zaro ta'siri"
+  ],
+  "12.6": [
+    "Nonlinear terms",
+    "Nochiziqli atamalar"
+  ],
+  "12.7": [
+    "Categories in Regression",
+    "Regressiyadagi toifalar"
+  ],
+  "12.8": [
+    "Mixed models",
+    "Aralash modellar"
+  ],
+  "12.9": [
+    "Comparing Nested Models",
+    "Ichki modellarni solishtirish"
+  ],
+  "12.10": [
+    "Step by step selection",
+    "Bosqichma-bosqich tanlash"
+  ],
+  "12.11": [
+    "Residue analysis",
+    "Qoldiq tahlili"
+  ],
+  "12.12": [
+    "Common Regression Pitfalls",
+    "Umumiy regressiya tuzoqlari"
+  ],
+  "13.1": [
+    "Many categories",
+    "Ko'p toifalar"
+  ],
+  "13.2": [
+    "Table of one characteristic",
+    "Bir xarakteristikaning jadvali"
+  ],
+  "13.3": [
+    "Conjugation table",
+    "Konjugatsiya jadvali"
+  ],
+  "13.4": [
+    "Chi-square restrictions",
+    "Chi-kvadrat cheklovlari"
+  ]
+}

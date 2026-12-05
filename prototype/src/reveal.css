@@ -1,0 +1,40 @@
+/* Reserve space while a route chunk or its first rows are loading. */
+html { scrollbar-gutter: stable; }
+.route-content { min-width: 0; min-height: calc(100svh - 96px); }
+.route-content:focus { outline: none; }
+.pdf-mode .route-content { min-height: 100dvh; }
+.page-placeholder { padding: clamp(24px, 4vw, 64px); display: grid; gap: 16px; align-content: start; }
+.page .page-placeholder { padding: 12px 0; }
+.page-placeholder > [aria-hidden] { background: currentColor; opacity: .09; border-radius: 10px; }
+.placeholder-title { width: min(56%, 340px); height: 38px; }
+.placeholder-line { width: min(80%, 520px); height: 16px; }
+.placeholder-card { width: min(100%, 800px); height: 130px; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes peerup-page-in {
+    from { opacity: .4; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .route-content {
+    animation: peerup-page-in 200ms ease-out;
+  }
+
+  @keyframes peerup-scroll-in {
+    from { opacity: .45; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  [data-reveal="waiting"] { opacity: .45; transform: translateY(8px); }
+  [data-reveal="entering"] {
+    animation: peerup-scroll-in 600ms cubic-bezier(.25,.46,.45,.94);
+  }
+  [data-reveal="waiting"]:focus-within {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

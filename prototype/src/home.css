@@ -1,3 +1,5 @@
+.app-shell:has(.welcome-page) > .app-sidebar { border-right: 0; }
+.app-main:has(> .route-content > .welcome-page) > .site-header { border-bottom: 0; }
 .welcome-page { min-height: calc(100vh - 84px); background: #fffefa; }
 .welcome-hero { display: grid; grid-template-columns: minmax(0, 57%) minmax(0, 43%); min-height: 620px; }
 .welcome-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 68px clamp(38px, 5.4vw, 82px); }
@@ -28,6 +30,13 @@
   .welcome-copy { padding: 48px 36px; }
   .welcome-copy h1 { font-size: clamp(48px, 5vw, 65px); }
   .welcome-photo { min-height: 540px; }
+}
+
+@media (min-width: 801px) {
+  .welcome-hero { min-height: 0; }
+  .welcome-copy { justify-content: flex-start; padding-block: clamp(64px, 5vw, 80px); }
+  .welcome-art { position: relative; }
+  .welcome-photo { position: absolute; inset: 0; min-height: 0; max-height: none; }
 }
 
 @media (max-width: 800px) {

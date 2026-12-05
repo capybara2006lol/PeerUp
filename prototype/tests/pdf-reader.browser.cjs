@@ -26,7 +26,7 @@ async function checkReader() {
       await page.route('**/api/v1/books', route => route.abort()); // Static library fallback.
       await page.goto(new URL('/#/book/statistics', base).href);
       const workerResponse = page.waitForResponse(r => /pdf\.worker[^/]+\.mjs$/.test(r.url()));
-      await page.getByRole('link', { name: 'Читать книгу' }).click();
+      await page.getByRole('link', { name: 'Начать читать' }).click();
       const worker = await workerResponse;
       assert.equal(worker.status(), 200);
       assert.match(worker.headers()['content-type'], /javascript/);

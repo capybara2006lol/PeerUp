@@ -1,3 +1,5 @@
+import { PagePlaceholder } from './PagePlaceholder';
+import { revealOnScroll } from './reveal.js';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Certificate, Medal, Star, Trophy, X } from '@phosphor-icons/react';
 import { loadMentorProfile, saveMentorProfile, saveMentorReview } from './api';
@@ -64,7 +66,7 @@ export function MentorProfileEditor({ user, onNavigate, onToast }) {
   return <section className="mentor-editor" aria-label="Публичный профиль ментора">
     <div className="mentor-editor-heading"><div><p className="eyebrow">ДЛЯ СТУДЕНТОВ</p><h2>Профиль ментора</h2></div><a className="link" href={`/mentors/${user.id}`}>Посмотреть профиль <ArrowRight size={17}/></a></div>
     {error && <p className="auth-error" role="alert">{error}</p>}
-    {!profile && !error && <p>Загружаем профиль…</p>}
+    {!profile && !error && <PagePlaceholder/>}
     {profile && <>
       <div className="mentor-editor-rating"><span><Medal size={20}/>{profile.points} баллов · {counted(profile.answersCount, 'ответ', 'ответа', 'ответов')}</span><span><Star size={20}/>{profile.averageRating == null ? 'Нет оценок' : `${profile.averageRating} / 5 · ${counted(profile.reviewCount, 'отзыв', 'отзыва', 'отзывов')}`}</span></div>
       <form onSubmit={submit} className="mentor-edit-form">
@@ -81,7 +83,7 @@ export function MentorProfileEditor({ user, onNavigate, onToast }) {
 
 function PublicItems({ title, values, icon: Icon }) {
   if (!values.length) return null;
-  return <section className="mentor-public-section"><h2><Icon size={23}/>{title}</h2><div className="mentor-public-items">{values.map((item, index) => <div className="mentor-public-item" key={`${item.title}-${index}`}>
+  return <section ref={revealOnScroll} className="mentor-public-section"><h2><Icon size={23}/>{title}</h2><div className="mentor-public-items">{values.map((item, index) => <div className="mentor-public-item" key={`${item.title}-${index}`}>
     <strong>{item.title}</strong><span>{[item.organization, item.year].filter(Boolean).join(' · ')}</span>
     {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">Посмотреть ссылку <ArrowRight size={15}/></a>}
   </div>)}</div></section>;
@@ -115,17 +117,17 @@ export function MentorDetailPage({ mentorId, user, onNavigate, onToast }) {
   return <main className="page mentor-public-page">
     <a className="back" href={'/mentors'}><ArrowLeft size={18}/>Все менторы</a>
     {error && <p className="auth-error" role="alert">{error}</p>}
-    {!profile && !error && <p>Загружаем профиль…</p>}
+    {!profile && !error && <PagePlaceholder/>}
     {profile && <>
       <p className="eyebrow">МЕНТОР PEERUP</p><h1>{profile.displayName}</h1>
       <div className="mentor-public-metrics"><div><Medal size={24}/><strong>{profile.points}</strong><span>баллов · {counted(profile.answersCount, 'ответ', 'ответа', 'ответов')}</span></div><div><Star size={24}/><strong>{profile.averageRating == null ? '—' : `${profile.averageRating} / 5`}</strong><span>{counted(profile.reviewCount, 'отзыв', 'отзыва', 'отзывов')}</span></div></div>
-      <section className="mentor-public-section"><h2>О себе</h2><p>{profile.bio || 'Ментор пока не добавил описание.'}</p></section>
-      {!!profile.expertiseChapters?.length && <section className="mentor-public-section"><h2>Темы, с которыми помогает</h2><p>{profile.expertiseChapters.map(id=>chapters.find(chapter=>chapter.id===id)?.title).filter(Boolean).join(' · ')}</p></section>}
+      <section ref={revealOnScroll} className="mentor-public-section"><h2>О себе</h2><p>{profile.bio || 'Ментор пока не добавил описание.'}</p></section>
+      {!!profile.expertiseChapters?.length && <section ref={revealOnScroll} className="mentor-public-section"><h2>Темы, с которыми помогает</h2><p>{profile.expertiseChapters.map(id=>chapters.find(chapter=>chapter.id===id)?.title).filter(Boolean).join(' · ')}</p></section>}
       <p>{profile.languages || 'Язык занятия пока не указан.'}</p>
       <PublicItems title="Достижения" values={profile.achievements} icon={Trophy}/>
       <PublicItems title="Сертификаты" values={profile.certificates} icon={Certificate}/>
       {profile.role === 'MENTOR' && (!user || user.role === 'STUDENT') && <a className="cta mentor-book-action" href={`/book-lesson/${mentorId}`}>Выбрать время Zoom-урока <ArrowRight size={18}/></a>}
-      <section className="mentor-public-section mentor-review-section"><h2>Отзывы</h2>
+      <section ref={revealOnScroll} className="mentor-public-section mentor-review-section"><h2>Отзывы</h2>
         {profile.canReview ? <form className="mentor-review-form" onSubmit={submit}>
           <h3>{profile.myReview ? 'Изменить свой отзыв' : 'Оставить отзыв'}</h3>
           <label>Оценка<select value={rating} onChange={event => setRating(event.target.value)}>{[5,4,3,2,1].map(value => <option value={value} key={value}>{value} из 5</option>)}</select></label>

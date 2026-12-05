@@ -1,5 +1,6 @@
 import { track } from './analytics.js';
 import { clearToken, rememberToken, rememberUser, savedToken } from './authStorage.js';
+import { curatedBooks, curatedBookById } from './curatedBooks.js';
 
 export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 const statisticsPdfUrl = (typeof window !== 'undefined' ? window.PEERUP_CONFIG?.statisticsPdfUrl : null)
@@ -18,10 +19,15 @@ async function request(path, options = {}) {
   let response;
   try {
     response = await fetch(`${apiBaseUrl}/api/v1${path}`, { ...options, headers, cache: 'no-store' });
-  } catch {
+  } catch (error) {
+    if (path === '/assistant/chat' && error?.name === 'TimeoutError')
+      throw new Error('Ответ занимает слишком много времени. Попробуй ещё раз.');
     throw new Error('Нет соединения с сервером PeerUp. Попробуй ещё раз позже.');
   }
   if (!response.ok) {
+    if (path === '/assistant/chat' && response.status === 401) {
+      throw new Error('Чат PeerUp временно недоступен. Попробуй позже.');
+    }
     if (response.status === 401 && token && !path.startsWith('/auth/login')
       && response.headers.get('content-type')?.includes('application/json')) {
       clearToken();
@@ -43,6 +49,10 @@ async function request(path, options = {}) {
       throw new Error('Это время уже занято или действие недоступно. Обнови расписание.');
     if (response.status === 409 && path.startsWith('/goals')) throw new Error('Цель в архиве. Верни её в активные, чтобы отмечать темы.');
     if (response.status === 409) throw new Error('Этот адрес уже зарегистрирован или действие недоступно.');
+    if (path === '/assistant/chat' && response.status === 429) throw new Error('Слишком много сообщений. Попробуй через минуту.');
+    if (path === '/assistant/chat' && response.status === 503) throw new Error('AI-помощник пока не настроен на сервере.');
+    if (path === '/assistant/chat' && response.status === 504) throw new Error('Ответ занимает слишком много времени. Попробуй ещё раз.');
+    if (path === '/assistant/chat' && response.status === 502) throw new Error('AI-помощник временно недоступен. Попробуй позже.');
     throw new Error(`Сервер не смог выполнить запрос (${response.status}).`);
   }
   if (![202, 204].includes(response.status) && !response.headers.get('content-type')?.includes('application/json')) {
@@ -69,6 +79,9 @@ export async function logout() {
 }
 
 export const loadCatalog = () => request('/chapters');
+export const sendAssistantMessage = fields => request('/assistant/chat', {
+  method: 'POST', body: JSON.stringify(fields), signal: AbortSignal.timeout(35000),
+});
 export const loadGoals = () => request('/goals');
 export const loadGoal = id => request(`/goals/${encodeURIComponent(id)}`);
 export const createGoal = fields => request('/goals', { method: 'POST', body: JSON.stringify(fields) });
@@ -78,14 +91,20 @@ export const setGoalTopic = (id, sectionNumber, completed) => request(
 );
 export const archiveGoal = id => request(`/goals/${encodeURIComponent(id)}/archive`, { method: 'POST' });
 export const restoreGoal = id => request(`/goals/${encodeURIComponent(id)}/restore`, { method: 'POST' });
-export const loadBooks = () => request('/books').catch(() => [statisticsBook]);
+export const builtInBooks = [statisticsBook, ...curatedBooks];
+export const loadBooks = () => request('/books')
+  .then(items => [...items, ...curatedBooks.filter(book => !items.some(item => item.id === book.id))])
+  .catch(() => builtInBooks);
 export const loadAdminBooks = () => request('/admin/books');
 export const uploadBook = formData => request('/admin/books', { method: 'POST', body: formData });
 export const setBookPublished = (id, published) => request(`/admin/books/${id}/published`, {
   method: 'PATCH', body: JSON.stringify({ published }),
 });
 export const uploadedBookPdfUrl = id => id === 'statistics'
-  ? statisticsPdfUrl : `${apiBaseUrl}/api/v1/books/${encodeURIComponent(id)}/pdf`;
+  ? statisticsPdfUrl
+  : (typeof window !== 'undefined' ? window.PEERUP_CONFIG?.bookPdfUrls?.[id] : null)
+    || curatedBookById(id)?.pdfUrl
+    || `${apiBaseUrl}/api/v1/books/${encodeURIComponent(id)}/pdf`;
 export const uploadedBookCoverUrl = id => `${apiBaseUrl}/api/v1/books/${encodeURIComponent(id)}/cover`;
 export const loadStudentQuestions = () => request('/questions');
 export const createQuestion = ({ text, lesson, section }) => request('/questions', {

@@ -1,0 +1,12 @@
+.flip-area { position:relative; flex:1; min-height:0; overflow:hidden; background:#202536; }
+.flip-area .flip-stage { position:absolute; inset:0; padding:0; display:flex; overflow:auto; background:#202536; }
+.flip-sheet { position:relative; display:flex; align-items:center; flex:none; margin:auto; perspective:1800px; box-shadow:0 12px 32px #080b1666; }
+.flip-stage .flip-sheet canvas { display:block; align-self:center; margin:0; box-shadow:none; }
+.flip-sheet.paired::after { content:''; position:absolute; inset:0 auto 0 50%; width:26px; transform:translateX(-50%); pointer-events:none; background:linear-gradient(90deg,transparent,#0002 46%,#0004 50%,#0001 58%,transparent); }
+.page-curl { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.flip-loading { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); border-radius:20px; padding:5px 12px; background:#202536; color:white; font-size:12px; pointer-events:none; }
+.flip-edge { position:absolute; top:50%; transform:translateY(-50%); border:0; border-radius:50%; width:38px; height:38px; display:grid; place-items:center; background:#363d51; color:white; cursor:pointer; }
+.flip-edge.prev { left:4px; } .flip-edge.next { right:4px; } .flip-edge:disabled { visibility:hidden; }
+@media(max-width:759px){ .flip-edge { display:none; } }
+.pdf-viewer-page:has(.flip-area) { height:100dvh; min-height:0; }
+.reader-mode-toggle { padding:6px 10px; border:1px solid #9ba5b6; background:transparent; color:inherit; border-radius:8px; font:inherit; font-size:13px; white-space:nowrap; cursor:pointer; } .pdf-viewer-bar:has(.reader-mode-toggle) { flex-wrap:wrap; }

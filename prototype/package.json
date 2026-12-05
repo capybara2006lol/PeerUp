@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/prepare-pdfjs-assets.mjs",
+    "prebuild": "node scripts/prepare-pdfjs-assets.mjs",
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs && node scripts/prepare-sites-build.mjs",
     "preview": "vite preview",

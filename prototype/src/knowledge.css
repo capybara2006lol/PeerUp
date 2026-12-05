@@ -10,7 +10,7 @@
 .knowledge-subject-card:hover, .knowledge-material-card:hover { border-color: #8eafe5; box-shadow: 0 14px 32px rgba(7, 21, 63, .09); transform: translateY(-2px); }
 .knowledge-subject-icon, .knowledge-material-icon { display: grid; place-items: center; flex: none; width: 68px; height: 68px; border-radius: 18px; background: #eaf2ff; color: var(--blue); }
 .knowledge-subject-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.knowledge-subject-copy small { color: var(--blue); font-size: 11px; }
+.knowledge-subject-copy small { color: var(--blue); font-size: 11px; font-weight: 700; letter-spacing: .02em; }
 .knowledge-subject-copy strong { margin: 9px 0 3px; font-family: 'Playfair Display', Georgia, serif; font-size: 32px; line-height: 1.15; }
 .knowledge-subject-copy > span { color: var(--muted); font-size: 14px; }
 .knowledge-subject-copy em { margin-top: 18px; color: #52617a; font-size: 13px; font-style: normal; }
@@ -26,5 +26,5 @@
 .knowledge-empty h2 { margin: 19px 0 5px; font-size: 30px; }
 .knowledge-empty p { margin: 0 0 20px; color: var(--muted); }
 @media (max-width: 950px) { .knowledge-material-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 650px) { .knowledge-heading { padding: 24px; } .knowledge-content { padding: 24px 24px 60px; } .knowledge-subjects, .knowledge-material-grid { grid-template-columns: minmax(0, 1fr); } .knowledge-subject-card { min-width: 0; min-height: 175px; padding: 20px; gap: 14px; } .knowledge-subject-icon { width: 55px; height: 55px; } .knowledge-subject-copy>span { overflow-wrap: anywhere; } .knowledge-material-card { min-height: 185px; } .knowledge-empty { padding: 25px; } }
+@media (max-width: 650px) { .knowledge-heading { padding: 24px; } .knowledge-content { padding: 24px 24px 60px; } .knowledge-subjects, .knowledge-material-grid { grid-template-columns: minmax(0, 1fr); } .knowledge-subject-card { min-width: 0; min-height: 175px; padding: 20px; gap: 14px; } .knowledge-subject-icon { width: 55px; height: 55px; } .knowledge-subject-copy strong { font-size: 27px; } .knowledge-subject-copy>span { overflow-wrap: anywhere; } .knowledge-material-card { min-height: 185px; } .knowledge-empty { padding: 25px; } }
 @media (max-width: 360px) { .knowledge-subject-card { padding: 15px; gap: 10px; } .knowledge-subject-copy strong { font-size: 27px; } .knowledge-card-arrow { display: none; } }
